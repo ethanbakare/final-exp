@@ -183,6 +183,44 @@ export default function TracePage() {
             zoom: 0.78;
           }
         }
+
+        /* While the mic banner stands above it, the card is shorter on phones:
+           Upload and Speak stay whole above Safari's address bar (100svh ends
+           there). --trace-above is what stands over the card: the page's
+           padding, the banner and the gap. */
+        @media (max-width: 768px) {
+          .trace-page {
+            --trace-above: 161px;
+          }
+          :global(.trace-page:has(.enable-card, .blocked-card) .text-box.text-box) {
+            --trace-textbox-height: clamp(
+              220px,
+              (100svh - var(--site-nav-h, 0px) - var(--trace-above) - 12px) / var(--trace-card-zoom) -
+                var(--trace-button-height) - 20px,
+              500px
+            );
+          }
+        }
+        @media (max-width: 429px) {
+          .trace-page {
+            --trace-above: 153px;
+          }
+        }
+        @media (max-width: 389px) {
+          .trace-page {
+            --trace-above: 143px;
+          }
+        }
+        @media (max-width: 359px) {
+          .trace-page {
+            --trace-above: 133px;
+          }
+        }
+        @media (max-width: 339px) {
+          .trace-page {
+            --trace-above: 126px;
+          }
+        }
       `}</style>
     </>
   );
