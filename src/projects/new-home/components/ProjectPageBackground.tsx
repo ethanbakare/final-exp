@@ -28,6 +28,15 @@ import React from 'react';
 
 export type ProjectBackgroundVariant = 'ai-confidence' | 'clipstream' | 'trace';
 
+/* Phones: Safari colours its own bars above and below like the page's
+   background colour. There the frame is edge to edge, so the bars take the
+   variant's colour; for the picture, the colour of its lower edge. */
+const PHONE_BARS: Record<ProjectBackgroundVariant, string> = {
+  'ai-confidence': '#FCEFF2',
+  clipstream: '#F0EBEB',
+  trace: '#965935',
+};
+
 const ProjectPageBackground: React.FC<{
   variant: ProjectBackgroundVariant;
   children?: React.ReactNode;
@@ -53,6 +62,12 @@ const ProjectPageBackground: React.FC<{
       html,
       body {
         background-color: #ffffff;
+      }
+      @media (max-width: 768px) {
+        html,
+        body {
+          background-color: ${PHONE_BARS[variant]};
+        }
       }
     `}</style>
     <style jsx>{`
