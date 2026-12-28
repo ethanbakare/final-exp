@@ -1109,7 +1109,7 @@ export const MediumConfidenceBadge: React.FC<Omit<ConfidenceBadgeProps, 'variant
 );
 
 export const HighConfidenceBadge: React.FC<HighConfidenceBadgeProps> = (props) => (
-  <BaseConfidenceBadge {...{...props, text: "All words are 100% confident"}} variant="high" />
+  <BaseConfidenceBadge {...{...props, text: "All words are 90%+ confident"}} variant="high" />
 );
 
 interface ConfidenceTooltipProps {

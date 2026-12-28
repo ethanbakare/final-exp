@@ -18,7 +18,7 @@
  *      inside mediaRecorder.onstop
  *   3. Drop the `cancelSignal` + `runIdRef` parameters from
  *      useDeepgramProcessing
- *   4. Drop the `signal: cancelSignal` from the transcribe fetch
+ *   4. Drop the two `cancelSignal` lines above the transcribe fetch
  *   5. Drop the post-await isStillCurrentRun guards + AbortError swallow
  *   6. Drop the SpeechConfidenceStateOptions interface
  *   7. Drop the cancelSignal/runIdRef destructure in useSpeechConfidenceState
@@ -87,6 +87,27 @@ export function useAudioRecording(
   const [error, setError] = useState<string | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const streamRef = useRef<MediaStream | null>(null);
+  // Bumped by every start and release, so a microphone the browser grants
+  // late can tell that nobody is waiting for it any more.
+  const attemptRef = useRef(0);
+
+  // Turn the microphone off and drop whatever it heard. The handlers come off
+  // first: stop() still delivers a last chunk and an onstop afterwards.
+  const releaseMicrophone = useCallback(() => {
+    attemptRef.current += 1;
+    const recorder = mediaRecorderRef.current;
+    if (recorder) {
+      recorder.ondataavailable = recorder.onerror = recorder.onstop = null;
+      if (recorder.state !== 'inactive') recorder.stop();
+    }
+    streamRef.current?.getTracks().forEach(track => track.stop());
+    mediaRecorderRef.current = null;
+    streamRef.current = null;
+    audioChunksRef.current = [];
+  }, []);
+
+  useEffect(() => releaseMicrophone, [releaseMicrophone]);
 
   const startRecording = useCallback(async () => {
     // [DEMO-SHOWCASE] Capture runId at attach time. The onstop closure
@@ -94,6 +115,8 @@ export function useAudioRecording(
     // (new run started) bails out instead of committing the abandoned
     // run's blob.
     const myRun = runIdRef?.current ?? 0;
+    releaseMicrophone();
+    const attempt = attemptRef.current;
 
     try {
       setAudioData(null);
@@ -110,6 +133,11 @@ export function useAudioRecording(
           autoGainControl: true
         }
       });
+      if (attempt !== attemptRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
+      streamRef.current = stream;
       
       if (!stream.getAudioTracks() || stream.getAudioTracks().length === 0) {
         throw new Error('No audio track available. Please check your microphone configuration.');
@@ -136,7 +164,8 @@ export function useAudioRecording(
 
       mediaRecorder.onerror = () => {
         setError('Error during recording. Please try again.');
-        stopRecording();
+        releaseMicrophone();
+        setIsRecording(false);
       };
 
       mediaRecorder.onstop = () => {
@@ -163,6 +192,8 @@ export function useAudioRecording(
       mediaRecorder.start(1000);
       setIsRecording(true);
     } catch (err) {
+      if (attempt !== attemptRef.current) return;
+      releaseMicrophone();
       const errorMessage = err instanceof Error ? err.message : 'Unknown error';
       let userFriendlyMessage = 'Microphone permission denied or not available';
       
@@ -201,8 +232,8 @@ export function useAudioRecording(
     setAudioData(null);
     setError(null);
     setIsRecording(false);
-    audioChunksRef.current = [];
-  }, []);
+    releaseMicrophone();
+  }, [releaseMicrophone]);
 
   return {
     isRecording,
@@ -230,6 +261,14 @@ export function useDeepgramProcessing(
   const [isProcessing, setIsProcessing] = useState(false);
   const [result, setResult] = useState<TranscriptionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const requestRef = useRef<AbortController | null>(null);
+
+  const cancelRequest = useCallback(() => {
+    requestRef.current?.abort();
+    requestRef.current = null;
+  }, []);
+
+  useEffect(() => cancelRequest, [cancelRequest]);
 
   const processAudio = useCallback(async (audioBlob: Blob) => {
     if (!audioBlob || audioBlob.size === 0) {
@@ -239,10 +278,18 @@ export function useDeepgramProcessing(
 
     // [DEMO-SHOWCASE] Capture runId at the start of the operation. Compare
     // on every post-await boundary; if a new run has started, bail without
-    // writing. Standalone use: runIdRef is undefined → predicate is always
-    // true → guards are no-ops.
+    // writing. Standalone use: runIdRef is undefined → only the request
+    // itself is compared.
     const myRun = runIdRef?.current ?? 0;
-    const isStillCurrentRun = () => !runIdRef || myRun === runIdRef.current;
+    cancelRequest();
+    const request = new AbortController();
+    requestRef.current = request;
+    const isStillCurrentRun = () =>
+      requestRef.current === request && (!runIdRef || myRun === runIdRef.current);
+
+    // [DEMO-SHOWCASE] The showcase's signal ends this request too.
+    if (cancelSignal?.aborted) request.abort();
+    cancelSignal?.addEventListener('abort', () => request.abort(), { once: true });
 
     setIsProcessing(true);
     setError(null);
@@ -264,7 +311,7 @@ export function useDeepgramProcessing(
       const response = await fetch('/api/ai-confidence-tracker/transcribe', {
         method: 'POST',
         body: formData,
-        signal: cancelSignal, // [DEMO-SHOWCASE]
+        signal: request.signal,
       });
       if (!isStillCurrentRun()) return; // [DEMO-SHOWCASE]
 
@@ -302,12 +349,14 @@ export function useDeepgramProcessing(
         setIsProcessing(false);
       }
     }
-  }, [cancelSignal, runIdRef]);
+  }, [cancelSignal, runIdRef, cancelRequest]);
 
   const resetProcessing = useCallback(() => {
+    cancelRequest();
+    setIsProcessing(false);
     setResult(null);
     setError(null);
-  }, []);
+  }, [cancelRequest]);
 
   return {
     isProcessing,

@@ -374,7 +374,8 @@ export const IntegratedDeepCard: React.FC<IntegratedDeepCardProps> = ({
         <div className={`transcript-data ${isCollapsed ? 'hidden' : ''}`}>
           <div className="mastercon-badge">
             {isHighConfidenceState ? (
-              <HighConfidenceBadge />
+              // Without word scores there is nothing to claim.
+              transcriptionResult?.words.length ? <HighConfidenceBadge /> : null
             ) : (
               orderedBadges.map((badge, index) => (
                 <div

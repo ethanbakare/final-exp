@@ -538,7 +538,7 @@ const DeepLibrary: React.FC = () => {
               <h3 className="component-title">High Confidence</h3>
               <HighConfidenceBadge />
               <p className="description-text">
-                Visual indicator showing all words are 100% confident
+                Visual indicator showing all words are 90%+ confident
               </p>
             </div>
           </div>
