@@ -207,7 +207,9 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
-      const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+      // The first of these this browser can record; none: its own choice
+      const mimeType = ['audio/webm', 'audio/mp4'].find((type) => MediaRecorder.isTypeSupported(type));
+      const mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
 
       audioChunksRef.current = [];
       mediaRecorder.ondataavailable = (event) => {
@@ -222,7 +224,8 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
       stream?.getTracks().forEach((track) => track.stop());
       if (micRequestRef.current !== request) return;
       micRequestRef.current = null;
-      showError('Enable mic access to record');
+      // With a stream the microphone was allowed: then it is the recording that can't begin
+      showError(stream ? "This browser can't record" : 'Enable mic access to record');
     }
   };
 
@@ -244,7 +247,8 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
 
     mediaRecorder.stream.getTracks().forEach((track) => track.stop());
 
-    const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+    const mimeType = mediaRecorder.mimeType.split(';')[0] || 'audio/webm';
+    const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
 
     // Pre-send validation: reject tiny/empty recordings
     if (audioChunksRef.current.length === 0 || audioBlob.size < MIN_AUDIO_BLOB_SIZE) {
@@ -262,7 +266,7 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
       const response = await fetch('/api/trace/parse-voice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ base64Audio, mimeType: 'audio/webm' }),
+        body: JSON.stringify({ base64Audio, mimeType }),
         signal: cancelSignal, // [DEMO-SHOWCASE]
       });
       const limited = await limitMessage(response, 'Recording too long for the demo');
