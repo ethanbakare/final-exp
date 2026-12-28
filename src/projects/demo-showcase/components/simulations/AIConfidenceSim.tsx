@@ -19,6 +19,7 @@ const MOCK_WORDS = [
 const MOCK_HIGHLIGHTS = MOCK_WORDS
   .map((w, i) => ({ wordId: i, confidenceLevel: w.category, percentage: `${Math.round(w.confidence * 100)}%` }))
   .filter(h => h.confidenceLevel !== 'high');
+const NO_HIGHLIGHTS: typeof MOCK_HIGHLIGHTS = []; // one and the same at every render
 
 // ─── Timing (ms) ────────────────────────────────────────────
 // Each phase duration is measured so progress bar fills accurately.
@@ -131,7 +132,7 @@ export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart 
   const navState: NavState = simState;
   const textState: TextState = simState;
   const transcriptText = showResults ? MOCK_TRANSCRIPT : '';
-  const highlights = showResults ? MOCK_HIGHLIGHTS : [];
+  const highlights = showResults ? MOCK_HIGHLIGHTS : NO_HIGHLIGHTS;
   const isHighConfidenceState = highlights.length === 0 && transcriptText.length > 0;
 
   const getOrderedBadges = () => {

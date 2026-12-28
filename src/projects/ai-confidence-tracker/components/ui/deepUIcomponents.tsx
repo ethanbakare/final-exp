@@ -197,11 +197,15 @@ interface HighlightedTextProps {
   onWordInteraction?: (wordId: number | null) => void;
 }
 
+// One and the same empty list: a new one at every render starts the measuring below over, without end
+const NO_WORDS: string[] = [];
+const NO_HIGHLIGHTS: HighlightItem[] = [];
+
 export const HighlightedText: React.FC<HighlightedTextProps> = ({
   text = "The quick brown fox jumps over the lazy dog",
-  highlightWords = [],
+  highlightWords = NO_WORDS,
   defaultConfidenceLevel = 'low',
-  highlights = [],
+  highlights = NO_HIGHLIGHTS,
   className = '',
   activeWordId,
   onWordInteraction
@@ -369,6 +373,26 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
     }
   };
   
+  // The words are measured again when their font has arrived and when their room changes
+  const [measured, setMeasured] = useState(0);
+  useEffect(() => {
+    const box = textContainerRef.current;
+    if (!box) return;
+    const again = () => setMeasured(n => n + 1);
+    let width = box.clientWidth;
+    const room = new ResizeObserver(() => {
+      if (box.clientWidth === width) return;
+      width = box.clientWidth;
+      again();
+    });
+    room.observe(box);
+    document.fonts.addEventListener('loadingdone', again);
+    return () => {
+      room.disconnect();
+      document.fonts.removeEventListener('loadingdone', again);
+    };
+  }, []);
+
   useEffect(() => {
     if (!textContainerRef.current) return;
     
@@ -579,7 +603,7 @@ export const HighlightedText: React.FC<HighlightedTextProps> = ({
       setHighlightPositions(positions);
     }, 0);
     
-  }, [text, highlightWords, highlights, defaultConfidenceLevel]);
+  }, [text, highlightWords, highlights, defaultConfidenceLevel, measured]);
   
   return (
     <div className={styles.container}>
