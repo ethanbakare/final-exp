@@ -121,7 +121,7 @@ export const MorphingDoneToProcessingButton: React.FC<MorphingDoneToProcessingBu
    ============================================ */
 
 interface MorphingCopyToCheckButtonProps {
-  onClick?: () => void;  // Called when copy button is clicked (not on auto-revert)
+  onClick?: () => void | Promise<boolean>;  // Called when copy button is clicked (not on auto-revert); false: not copied, no tick
   className?: string;
   disabled?: boolean;
 }
@@ -134,13 +134,12 @@ export const MorphingCopyToCheckButton: React.FC<MorphingCopyToCheckButtonProps>
   // Internal state - starts as 'copy', switches to 'check' on click
   const [state, setState] = useState<'copy' | 'check'>('copy');
 
-  const handleClick = () => {
+  const handleClick = async () => {
     // Prevent clicks when disabled or already in check state
     if (disabled || state === 'check') return;
     
-    // Switch to check state and notify parent
-    setState('check');
-    onClick?.();
+    // Notify parent; the tick comes only when the text was copied
+    if ((await onClick?.()) !== false) setState('check');
   };
 
   // Auto-revert timer: Returns to 'copy' state after delay

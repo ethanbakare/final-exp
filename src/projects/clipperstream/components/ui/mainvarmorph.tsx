@@ -33,7 +33,7 @@ interface RecordNavBarVarMorphingProps {
   variant?: AnimationVariant;  // NEW: Controls animation behavior
   onRecordClick?: () => void;
   onCloseClick?: () => void;
-  onCopyClick?: () => void;
+  onCopyClick?: () => void | Promise<boolean>;
   onDoneClick?: () => void;
   onStructureClick?: () => void;
   audioAnalyser?: AnalyserNode | null;

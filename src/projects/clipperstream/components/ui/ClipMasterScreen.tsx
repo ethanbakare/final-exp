@@ -12,6 +12,7 @@ import { useOfflineRecording } from '../../hooks/useOfflineRecording';
 // PHASE 6 (v2.6.0): Auto-generate parent titles
 import { useParentTitleGenerator } from '../../hooks/useParentTitleGenerator';
 import { deleteAudio, clearAllAudio, getAudio } from '../../services/audioStorage';
+import { copyText } from '../../utils/copyText';
 import { generateClipId } from '../../utils/id';
 import { today } from '../../utils/date';
 import { logger } from '../../utils/logger';
@@ -1008,13 +1009,19 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     if (isRecording) finishRecording(true);
   });
 
-  const handleCopyClick = () => {
+  const handleCopyClick = async () => {
     // Copy displayedcontent to clipboard - uses derived copyableContent
-    if (copyableContent) {
-      navigator.clipboard.writeText(copyableContent);
-      // Always show copy toast for manual copy
+    if (!copyableContent) return false;
+    const copied = await copyText(copyableContent);
+    if (copied) {
+      setCopyToastText(undefined);
       setShowCopyToast(true);
+    } else {
+      setShowCopyToast(false);
+      setErrorToastMessage("Couldn't copy the text");
+      setShowErrorToast(true);
     }
+    return copied;
   };
 
   // Dismiss toast
@@ -1206,7 +1213,9 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         const textToCopy = updatedClip.currentView === 'raw'
           ? updatedClip.rawText
           : updatedClip.formattedText;
-        navigator.clipboard.writeText(textToCopy);
+        // Refused is no fault here: nobody tapped, so it only points to the button
+        const copied = await copyText(textToCopy);
+        setCopyToastText(copied ? undefined : 'Ready. Press copy');
         setShowCopyToast(true);
       }
 

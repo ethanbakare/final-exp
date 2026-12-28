@@ -9,6 +9,7 @@ import { ClipModalOverlay } from './ClipModalOverlay';
 import { ClipDeleteModalFull, ClipRenameModalFull } from './clipModal';
 import { ToastNotification } from './ClipToast';
 import { Clip, useClipStore } from '../../store/clipStore';
+import { copyText } from '../../utils/copyText';
 import { isRefusal, REFUSALS } from '../../utils/transcriptionRetry';
 
 // Display-specific clip type with derived properties
@@ -105,6 +106,7 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
 
   // Toast notification state
   const [showCopyToast, setShowCopyToast] = useState(false);
+  const [copied, setCopied] = useState(true);
 
   // Portal container for dropdowns to render into (contained within this screen)
   const portalContainerRef = useRef<HTMLDivElement>(null);
@@ -313,10 +315,11 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
   const handleCopyClick = useCallback((clipId: string) => {
     const clip = clips.find(c => c.id === clipId);
     if (clip?.content) {
-      navigator.clipboard.writeText(clip.content);
-      console.log('Copied to clipboard:', clip.content);
-      // Show copy toast
-      setShowCopyToast(true);
+      // Says that it was copied only when it was
+      copyText(clip.content).then(done => {
+        setCopied(done);
+        setShowCopyToast(true);
+      });
     }
   }, [clips]);
 
@@ -447,7 +450,8 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
           <ToastNotification
             isVisible={showCopyToast}
             onDismiss={handleDismissToast}
-            type="copy"
+            type={copied ? 'copy' : 'error'}
+            text={copied ? undefined : "Couldn't copy the text"}
           />
 
           {/* ============================================
