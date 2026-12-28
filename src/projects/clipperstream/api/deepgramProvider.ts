@@ -207,6 +207,11 @@ export async function transcribeAudio(
     
     const errorMessage = err instanceof Error ? err.message : 'Unknown error occurred';
     
+    // The sound itself was refused: keep the status, the route tells this apart from an outage
+    if (err instanceof UpstreamHttpError && [400, 413, 415, 422].includes(err.status)) {
+      throw err;
+    }
+    
     // HTTP 401 - Unauthorized
     if (errorMessage.includes('401') || errorMessage.includes('Unauthorized')) {
       throw new Error('Invalid API key. Please check your Deepgram API key configuration.');

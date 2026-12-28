@@ -9,6 +9,7 @@ import { ClipModalOverlay } from './ClipModalOverlay';
 import { ClipDeleteModalFull, ClipRenameModalFull } from './clipModal';
 import { ToastNotification } from './ClipToast';
 import { Clip, useClipStore } from '../../store/clipStore';
+import { isRefusal, REFUSALS } from '../../utils/transcriptionRetry';
 
 // Display-specific clip type with derived properties
 type DisplayClip = Clip & {
@@ -171,7 +172,7 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
     const hasTranscribingChildren = children.some(c => c.status === 'transcribing');
     const hasPendingChildren = children.some(c => c.status === 'pending-child');
     const hasRetryPendingChildren = children.some(c => c.status === 'pending-retry');
-    const hasAudioCorruptedChildren = children.some(c => c.status === 'audio-corrupted');
+    const corruptedChild = children.find(c => c.status === 'audio-corrupted');
     const hasVpnBlockedChildren = children.some(c =>
       c.status === 'pending-retry' && c.lastError === 'dns-block'
     );
@@ -188,13 +189,14 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
       derivedLastError = 'dns-block';  // Propagate VPN error to parent
     } else if (hasRetryPendingChildren) {
       derivedStatus = 'pending-retry';
-    } else if (hasAudioCorruptedChildren) {
+    } else if (corruptedChild) {
       derivedStatus = 'audio-corrupted';
+      derivedLastError = corruptedChild.lastError;  // The list says why
     } else if (hasPendingChildren) {
       derivedStatus = 'pending-child';
     } else if (hasNoAudioDetectedChildren) {
-      // No other active/pending children - show as completed
-      derivedStatus = null;
+      // Only a recording without any text says so; one with text shows as completed
+      derivedStatus = clip.content ? null : 'no-audio-detected';
     }
 
     // ✅ KEEP EXISTING: Derive spinner state from HTTP activity
@@ -400,7 +402,7 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
                 );
 
                 // ✅ Map Zustand status to ClipListItem status
-                const listItemStatus: 'pending' | 'transcribing' | 'retry-pending' | 'vpn-blocked' | 'audio-corrupted' | null =
+                const listItemStatus: 'pending' | 'transcribing' | 'retry-pending' | 'vpn-blocked' | 'audio-corrupted' | 'no-audio-detected' | null =
                   displayClip.status === 'transcribing'
                     ? 'transcribing'
                   : displayClip.status === 'pending-retry' && displayClip.lastError === 'dns-block'
@@ -409,6 +411,8 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
                     ? 'retry-pending'  // Normal retry (white, "Retrying soon...")
                   : displayClip.status === 'audio-corrupted'
                     ? 'audio-corrupted'  // Permanent error (red)
+                  : displayClip.status === 'no-audio-detected'
+                    ? 'no-audio-detected'
                   : displayClip.status === 'pending-child'
                     ? 'pending'  // Waiting to transcribe
                   : null;
@@ -421,6 +425,7 @@ export const ClipHomeScreen: React.FC<ClipHomeScreenProps> = ({
                     title={displayClip.title}
                     date={displayClip.date}
                     status={listItemStatus}
+                    errorText={isRefusal(displayClip.lastError) ? REFUSALS[displayClip.lastError] : undefined}
                     isActiveRequest={displayClip.isActiveRequest}
                   fullWidth={true}  /* Responsive: fills VN_List container */
                   onClick={onClipClick}

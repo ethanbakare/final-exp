@@ -3,33 +3,53 @@ import { logger } from './logger';
 
 const log = logger.scope('TranscriptionRetry');
 
+// The recording itself was refused: it is sent once, stays, and only a tap sends it again.
+// The words the note and the list show for each reason.
+export const REFUSALS = {
+  'refused': 'Audio corrupted',              // can't be read
+  'too-large': 'Recording too large',
+  'wrong-format': 'Format not supported',
+  'unclear': 'Waiting to transcribe'         // refused without a reason we know: claim nothing
+};
+export type Refusal = keyof typeof REFUSALS;
+export const isRefusal = (error?: string | null): error is Refusal => !!error && error in REFUSALS;
+
 // ✅ FIXED: Export types for use in other files
 export interface TranscriptionResult {
   text: string;
-  error: 'network' | 'dns-block' | 'api-down' | 'validation' | null;
+  error: 'network' | 'dns-block' | 'api-down' | 'validation' | Refusal | null;  // validation = answered properly, but no speech in it
+  slowTries?: number;  // How many of these tries got no answer in time
 }
 
 export interface RetryOptions {
-  maxRapidAttempts: number;   // Always 3
-  useIntervals: boolean;      // false for live, true for pending
+  maxRapidAttempts: number;   // 3 the first time, 1 for a note that failed before
+  slowTriesLeft?: number;     // Stop after this many tries without an answer in time
   onProgress?: (attempt: number, total: number) => void;
+}
+
+// Too slow this often: the note is no longer sent by itself, only by a tap
+export const MAX_SLOW_TRIES = 5;
+
+// Waits between two tries for the waiting notes; the last one repeats.
+// The timer itself lives in useAutoRetry, so nothing is held up while waiting.
+export const RETRY_WAITS = [30, 60, 120, 300, 600, 900].map(seconds => seconds * 1000);
+
+// Two tabs can hold the same note (a duplicated tab): only one of them sends at a time.
+export async function oneTabAtATime(run: () => Promise<void>): Promise<void> {
+  if (navigator.locks) await navigator.locks.request('clipstream-send', run);
+  else await run();
 }
 
 /**
  * Attempt transcription with retry logic
  *
  * Used by:
- * - Live recordings: 3 rapid attempts only
- * - Pending clips: 3 rapid + interval attempts
+ * - Live recordings and pending clips: rapid attempts only
+ * - The waits between later tries are RETRY_WAITS (see useAutoRetry)
  *
  * Status behavior (set by caller, not this function):
  * - Caller sets status='transcribing' before calling this
- * - Status stays 'transcribing' throughout all rapid attempts (1-3)
- * - Status stays 'transcribing' throughout interval waits and attempts (4-6)
  * - After this returns with error, caller sets status='pending-retry'
- *
- * Future enhancement: Add callbacks for status updates during interval waits
- * to show 'retry-pending' between attempts, 'transcribing' during attempts
  *
  * NOTE: Circuit breaker will be added in v1.50
  * For now, this is basic retry logic only
@@ -41,11 +61,12 @@ export async function attemptTranscription(
   options: RetryOptions
 ): Promise<TranscriptionResult> {
 
-  const { maxRapidAttempts, useIntervals, onProgress } = options;
+  const { maxRapidAttempts, slowTriesLeft = MAX_SLOW_TRIES, onProgress } = options;
+  let slowTries = 0;
 
   // ============================================
-  // PHASE 1: RAPID ATTEMPTS (3 times, immediate)
-  // Status stays 'transcribing' throughout all 3 attempts
+  // RAPID ATTEMPTS (immediate)
+  // Status stays 'transcribing' throughout
   // ============================================
 
   for (let attempt = 1; attempt <= maxRapidAttempts; attempt++) {
@@ -60,6 +81,12 @@ export async function attemptTranscription(
     // SUCCESS
     if (result.text && result.text.length > 0) {
       log.info('Transcription succeeded', { attempt });
+      return result;
+    }
+
+    // NO SPEECH or REFUSED - A proper answer: asking again would get (and cost) the same
+    if (result.error === 'validation' || isRefusal(result.error)) {
+      log.info('Nothing to transcribe in the recording', { error: result.error });
       return result;
     }
 
@@ -83,77 +110,19 @@ export async function attemptTranscription(
     // ✅ SSR-safe: check typeof navigator first
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
       log.info('navigator.onLine is false, likely offline');
-      return { text: '', error: 'network' };
+      return { text: '', error: 'network', slowTries };
+    }
+
+    // TOO SLOW - Counted, so that a recording that always takes too long isn't sent for ever
+    if (result.slowTries) {
+      slowTries++;
+      if (slowTries >= slowTriesLeft) break;
     }
   }
 
   // All rapid attempts failed
   log.warn('All rapid attempts failed');
-
-  // ============================================
-  // PHASE 2: INTERVAL ATTEMPTS (if enabled)
-  // Status stays 'transcribing' during waits AND attempts
-  // Future: Add callback to switch to 'retry-pending' during waits
-  // ============================================
-
-  if (!useIntervals) {
-    log.info('Intervals disabled (live recording), stopping');
-    return { text: '', error: 'network' };
-  }
-
-  // Intervals: 30s, 1min, 2min
-  // NOTE: Fixed intervals chosen over exponential backoff for predictable UX
-  const intervals = [30000, 60000, 120000];
-
-  for (let i = 0; i < intervals.length; i++) {
-    const waitTime = intervals[i];
-    const attempt = maxRapidAttempts + i + 1;
-
-    log.info('Waiting before interval attempt', {
-      attempt,
-      waitSeconds: waitTime / 1000
-    });
-
-    // NOTE: Status stays 'transcribing' during this wait
-    // Future enhancement: caller could set 'retry-pending' here via callback
-    await sleep(waitTime);
-
-    // Check if still online before attempting (optimization)
-    // ✅ SSR-safe: check typeof navigator first
-    if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      log.info('Offline during wait, stopping');
-      return { text: '', error: 'network' };
-    }
-
-    if (onProgress) {
-      onProgress(attempt, maxRapidAttempts + intervals.length);
-    }
-
-    const result = await transcribeSingle(audioBlob);
-
-    // SUCCESS
-    if (result.text && result.text.length > 0) {
-      log.info('Interval attempt succeeded', { attempt });
-      return result;
-    }
-
-    // DNS/VPN ERROR
-    if (result.error === 'dns-block') {
-      log.warn('DNS error detected during intervals');
-      return result;
-    }
-
-    // API DOWN - Log and continue
-    // NOTE: Circuit breaker (v1.50) will add Whisper fallback here
-    if (result.error === 'api-down') {
-      log.warn('API down during interval attempt', { attempt });
-      // Continue to next attempt
-    }
-  }
-
-  // All attempts exhausted
-  log.error('All retry attempts exhausted');
-  return { text: '', error: 'network' };
+  return { text: '', error: 'network', slowTries };
 }
 
 /**
@@ -188,23 +157,51 @@ async function transcribeSingle(audioBlob: Blob): Promise<TranscriptionResult> {
         return { text: '', error: 'dns-block' };
       }
 
+      // The service listened and heard no speech, or got a recording with nothing in it
+      if (errorData.error === 'No speech detected' || errorData.error === 'No audio recorded') {
+        return { text: '', error: 'validation' };
+      }
+
+      // The recording was refused: the same again next time
+      if (status === 413) {
+        return { text: '', error: 'too-large' };
+      }
+      if (status === 415 || errorData.error === 'Invalid audio format') { // the latter: our route's own check
+        return { text: '', error: 'wrong-format' };
+      }
+      if (status === 422) {
+        return { text: '', error: 'refused' };
+      }
+      // 400 covers several reasons, and the route never reads the service's explanation
+      if (status === 400) {
+        return { text: '', error: 'unclear' };
+      }
+
+      // The service took too long (504: our own route did, waiting for it)
+      if (errorData.error === 'Connection timeout' || status === 504) {
+        return { text: '', error: 'network', slowTries: 1 };
+      }
+
       // API key issues - treat as API down
       if (status === 401 || status === 402) {
         return { text: '', error: 'api-down' };
       }
 
       // API down (server errors)
-      if (status === 500 || status === 502 || status === 504) {
+      if (status === 500 || status === 502) {
         return { text: '', error: 'api-down' };
       }
 
-      // Validation or unknown errors
-      return { text: '', error: 'validation' };
+      // Anything else is an error too, never silence
+      return { text: '', error: 'api-down' };
     }
 
     const data = await response.json();
 
-    if (!data.success || !data.transcript) {
+    if (!data.success || typeof data.transcript !== 'string') {
+      return { text: '', error: 'api-down' };
+    }
+    if (!data.transcript.trim()) {
       return { text: '', error: 'validation' };
     }
 
@@ -213,7 +210,7 @@ async function transcribeSingle(audioBlob: Blob): Promise<TranscriptionResult> {
   } catch (error) {
     // Timeout
     if (error instanceof Error && error.name === 'AbortError') {
-      return { text: '', error: 'network' };
+      return { text: '', error: 'network', slowTries: 1 };
     }
 
     // Network error (can't reach API route)
@@ -223,14 +220,6 @@ async function transcribeSingle(audioBlob: Blob): Promise<TranscriptionResult> {
 
     // Unknown error
     log.error('Unknown transcription error', error);
-    return { text: '', error: 'validation' };
+    return { text: '', error: 'api-down' };
   }
 }
-
-/**
- * Sleep utility
- */
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-

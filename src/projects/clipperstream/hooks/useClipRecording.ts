@@ -63,7 +63,7 @@ export interface UseClipRecordingReturn {
   isActiveRequest: boolean;  // Controls icon spinning during retry attempts
 
   // Actions
-  startRecording: () => Promise<void>;
+  startRecording: (delayMs?: number) => Promise<void>;
   stopRecording: () => Promise<StopRecordingResult>;
   transcribeRecording: (blobOverride?: Blob) => Promise<TranscriptionResult>;
   forceRetry: () => void;  // Allows tap-to-skip wait periods
@@ -126,12 +126,15 @@ export function useClipRecording(
   const durationTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const retryTimerRef = useRef<NodeJS.Timeout | null>(null);
   const stopRecordingResolverRef = useRef<((result: StopRecordingResult) => void) | null>(null);
+  // Bumped by every start, stop and unmount, so a microphone the browser grants
+  // late can tell that nobody is waiting for it any more.
+  const attemptRef = useRef(0);
 
   // ============================================
   // START RECORDING
   // ============================================
 
-  const startRecording = useCallback(async () => {
+  const startRecording = useCallback(async (delayMs = 0) => {
     // Browser environment check
     if (typeof window === 'undefined') {
       setError('Recording is only available in the browser');
@@ -148,6 +151,16 @@ export function useClipRecording(
     if (!window.isSecureContext) {
       setError('Microphone access requires a secure connection (HTTPS)');
       return;
+    }
+
+    // Record pressed twice: the first press is already recording
+    if (mediaRecorderRef.current?.state === 'recording') return;
+    const attempt = ++attemptRef.current;
+
+    // Waiting belongs to the attempt: whoever goes back or leaves meanwhile is not recorded
+    if (delayMs) {
+      await new Promise(resolve => setTimeout(resolve, delayMs));
+      if (attempt !== attemptRef.current) return;
     }
 
     try {
@@ -167,12 +180,21 @@ export function useClipRecording(
         }
       });
 
+      if (attempt !== attemptRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        return;
+      }
       mediaStreamRef.current = stream;
 
       // Create audio context for waveform visualization
       const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const context = new AudioContextClass();
       await context.resume();
+      if (attempt !== attemptRef.current) {
+        stream.getTracks().forEach(track => track.stop());
+        context.close();
+        return;
+      }
       audioContextRef.current = context;
 
       // Create analyser node
@@ -263,6 +285,7 @@ export function useClipRecording(
       }, 1000);
 
     } catch (err) {
+      if (attempt !== attemptRef.current) return;
       console.error('Error starting recording:', err);
 
       // Provide helpful error messages
@@ -284,6 +307,7 @@ export function useClipRecording(
   // ============================================
 
   const stopRecording = useCallback((): Promise<StopRecordingResult> => {
+    attemptRef.current += 1; // also when nothing is recording yet: the browser may still be asking
     return new Promise((resolve) => {
       // If not recording, resolve immediately with current state
       if (!mediaRecorderRef.current || mediaRecorderRef.current.state === 'inactive') {
@@ -580,6 +604,7 @@ export function useClipRecording(
   useEffect(() => {
     return () => {
       // Cleanup on unmount
+      attemptRef.current += 1;
       if (mediaStreamRef.current) {
         mediaStreamRef.current.getTracks().forEach(track => track.stop());
       }

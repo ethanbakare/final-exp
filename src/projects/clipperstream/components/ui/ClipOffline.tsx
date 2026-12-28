@@ -17,6 +17,7 @@ interface ClipOfflineProps {
   title?: string;            // Default: "Clip 001" (format: "Clip 00X")
   time?: string;             // Default: "0:26"
   status?: ClipOfflineStatus; // Default: 'waiting'
+  errorText?: string;        // Words for audio-corrupted when the reason is known
   onRetryClick?: () => void; // Called when retry button is clicked
   onTap?: () => void;        // Called when row is tapped (tap-to-skip)
   isTappable?: boolean;      // true = waiting (tappable), false = active attempt
@@ -65,6 +66,7 @@ export const ClipOffline: React.FC<ClipOfflineProps> = ({
   title = 'Clip 001',
   time = '0:26',
   status = 'waiting',
+  errorText = 'Audio corrupted',
   onRetryClick,
   onTap,
   isTappable = false,
@@ -78,10 +80,13 @@ export const ClipOffline: React.FC<ClipOfflineProps> = ({
   
   // Compute display title: append error description for permanent failure states
   const displayTitle = status === 'audio-corrupted' 
-    ? `${title} - Audio corrupted`
+    ? `${title} - ${errorText}`
     : status === 'no-audio-detected'
     ? `${title} - No audio detected`
     : title;
+  
+  // A silent or refused recording that a tap sends again shows the transcribe icon: a bin would promise deleting
+  const tapSendsAgain = (status === 'no-audio-detected' || status === 'audio-corrupted') && isTappable;
   
   return (
     <>
@@ -111,7 +116,7 @@ export const ClipOffline: React.FC<ClipOfflineProps> = ({
             {/* Icon Crossfade Container - All icons stacked, swap via opacity */}
             <div className="icon-crossfade-wrapper">
               {/* TranscribeBig Layer - Visible in waiting/retry-pending/transcribing, hidden in other states */}
-              <div className={`icon-layer transcribe-layer ${status !== 'extra-component' && status !== 'vpn-blocked' && status !== 'audio-corrupted' && status !== 'no-audio-detected' ? 'active' : ''} ${status === 'waiting' || status === 'retry-pending' ? 'waiting-opacity' : ''}`}>
+              <div className={`icon-layer transcribe-layer ${status !== 'extra-component' && status !== 'vpn-blocked' && ((status !== 'audio-corrupted' && status !== 'no-audio-detected') || tapSendsAgain) ? 'active' : ''} ${status === 'waiting' || status === 'retry-pending' || tapSendsAgain ? 'waiting-opacity' : ''}`}>
                 <TranscribeBig spinning={status === 'transcribing'} />
               </div>
               
@@ -126,12 +131,12 @@ export const ClipOffline: React.FC<ClipOfflineProps> = ({
               </div>
               
               {/* DeleteIcon Layer - Visible in audio-corrupted state (DUPLICATE of no-audio-detected) */}
-              <div className={`icon-layer delete-layer ${status === 'audio-corrupted' ? 'active' : ''}`}>
+              <div className={`icon-layer delete-layer ${status === 'audio-corrupted' && !tapSendsAgain ? 'active' : ''}`}>
                 <DeleteIcon />
               </div>
               
               {/* DeleteIcon Layer - Visible in no-audio-detected state */}
-              <div className={`icon-layer delete-layer ${status === 'no-audio-detected' ? 'active' : ''}`}>
+              <div className={`icon-layer delete-layer ${status === 'no-audio-detected' && !tapSendsAgain ? 'active' : ''}`}>
                 <DeleteIcon />
               </div>
             </div>

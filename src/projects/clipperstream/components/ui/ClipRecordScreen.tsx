@@ -26,7 +26,9 @@ export interface PendingClip {
   title: string;  // Default format: "Clip 001", "Clip 002", etc.
   time: string;
   status?: 'waiting' | 'retry-pending' | 'transcribing' | 'vpn-blocked' | 'audio-corrupted' | 'no-audio-detected';
+  errorText?: string;         // Why it was refused, instead of "Audio corrupted"
   isActiveRequest?: boolean;  // Controls icon spinning during retry attempts
+  canTryNow?: boolean;        // A tap on the row sends it now
 }
 
 type RecordScreenState = 'recording' | 'transcribed' | 'offline';
@@ -248,11 +250,12 @@ export const ClipRecordScreen: React.FC<ClipRecordScreenProps> = ({
                         title={clip.title}
                         time={clip.time}
                         status={clip.status}
+                        errorText={clip.errorText}
                         isActiveRequest={clip.isActiveRequest}
                         fullWidth={true}
                         onRetryClick={() => onTranscribeClick?.(clip.id)}
                         onTap={() => onTranscribeClick?.(clip.id)}
-                        isTappable={clip.status === 'transcribing' && !clip.isActiveRequest}
+                        isTappable={clip.canTryNow}
                       />
                     ))}
                   </div>

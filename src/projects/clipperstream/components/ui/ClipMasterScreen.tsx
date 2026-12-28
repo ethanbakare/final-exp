@@ -15,9 +15,15 @@ import { generateClipId } from '../../utils/id';
 import { today } from '../../utils/date';
 import { logger } from '../../utils/logger';
 // ✅ NEW IMPORTS for 043_v3
-import { attemptTranscription, TranscriptionResult } from '../../utils/transcriptionRetry';
+import { attemptTranscription, isRefusal, MAX_SLOW_TRIES, oneTabAtATime, REFUSALS, RETRY_WAITS, TranscriptionResult } from '../../utils/transcriptionRetry';
 
 const log = logger.scope('ClipMasterScreen');
+
+// A proper answer without text: the note says so, keeps its recording and waits for a tap
+const answeredWithoutText = (error: TranscriptionResult['error']): Pick<Clip, 'status' | 'lastError'> | null =>
+  error === 'validation' ? { status: 'no-audio-detected', lastError: null }
+  : isRefusal(error) ? { status: error === 'unclear' ? 'pending-child' : 'audio-corrupted', lastError: error }
+  : null;
 
 // ClipMasterScreen Component
 // Parent orchestrator that manages screen transitions and shared RecordBar
@@ -120,10 +126,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
   const getClipById = useClipStore((state) => state.getClipById);
   
   // Module-level state migration - now in Zustand
-  const isProcessingPending = useClipStore((state) => state.isProcessingPending);
   const setIsProcessingPending = useClipStore((state) => state.setIsProcessingPending);
-  const audioRetrievalAttempts = useClipStore((state) => state.audioRetrievalAttempts);
-  const setAudioRetrievalAttempt = useClipStore((state) => state.setAudioRetrievalAttempt);
   const deleteAudioRetrievalAttempt = useClipStore((state) => state.deleteAudioRetrievalAttempt);
   
   // Wrapper functions to match old API (backwards compat)
@@ -156,9 +159,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
 
   // PHASE 5 (v2.6.0): Move global flags to Zustand store
   // v2.7.0: activeHttpClipId moved to line 154 (used in useMemo for selectedPendingClips)
-  const setActiveHttpClipId = useClipStore((state) => state.setActiveHttpClipId);
   const activeTranscriptionParentId = useClipStore((state) => state.activeTranscriptionParentId);
-  const setActiveTranscriptionParentId = useClipStore((state) => state.setActiveTranscriptionParentId);
   const activeFormattingClipId = useClipStore((state) => state.activeFormattingClipId);
   const setActiveFormattingClipId = useClipStore((state) => state.setActiveFormattingClipId);
   
@@ -242,7 +243,10 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         title: child.pendingClipTitle || 'Pending',
         time: child.duration || '0:00',
         status: mappedStatus,
-        isActiveRequest: activeHttpClipId === child.id
+        errorText: isRefusal(child.lastError) ? REFUSALS[child.lastError] : undefined,
+        isActiveRequest: activeHttpClipId === child.id,
+        canTryNow: ((child.status === 'no-audio-detected' || isRefusal(child.lastError)) && !!child.audioId) ||
+          (navigator.onLine && (child.status === 'pending-child' || child.status === 'pending-retry'))
       };
     });
   }, [currentClipId, clips, activeHttpClipId]);
@@ -298,7 +302,6 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     startRecording: startRecordingHook,
     stopRecording: stopRecordingHook,
     transcribeRecording,
-    forceRetry,       // Allows tap-to-skip wait
     reset: resetRecording,
     // [DEMO-SHOWCASE] Drop argument on port — useClipRecording() with no args.
   } = useClipRecording(abortControllerRef.current.signal);
@@ -423,8 +426,8 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
       setActiveScreen('record');
       setAnimationVariant('morph');
 
-      // Small delay to allow screen transition, then start recording
-      setTimeout(() => startRecordingHook(), 200);
+      // Small delay to allow screen transition, then start recording (Back meanwhile calls it off)
+      startRecordingHook(200);
     }
 
     // Case 2: Recording from existing clip with content → APPEND mode
@@ -444,7 +447,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         // ✅ REMOVED: setSelectedClip(updatedClip) - selector will pick up the change automatically
       }
 
-      setTimeout(() => startRecordingHook(), 200);
+      startRecordingHook(200);
     }
 
     // ✅ NEW Case 2.5: Recording from pending clip (no content yet, but has audioId)
@@ -460,7 +463,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         clipId: selectedPendingClips[0].id,
         pendingTitle: selectedPendingClips[0].title
       });
-      setTimeout(() => startRecordingHook(), 200);
+      startRecordingHook(200);
     }
 
     // Case 3: Recording from record screen (no existing content AND no pending clip) → NEW clip
@@ -470,7 +473,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
       setAppendBaseContent('');
       setAnimationVariant('morph'); // CRITICAL: Ensure morph variant for recording
 
-      setTimeout(() => startRecordingHook(), 200);
+      startRecordingHook(200);
     }
   };
 
@@ -506,281 +509,170 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     }
   }, []);
 
-  // ✅ NEW: Helper - Get first pending clip in parent
-  function getFirstPendingClipInParent(parent: Clip): Clip | null {
-    const { clips: allClips } = useClipStore.getState();
-    const children = allClips.filter(c =>
-      c.parentId === parent.id && c.status === 'pending-child'
-    );
+  // What the user is looking at right now (a send can outlast the screen it began on)
+  const viewRef = useRef({ currentClipId, activeScreen, recordNavState });
+  useEffect(() => {
+    viewRef.current = { currentClipId, activeScreen, recordNavState };
+  }, [currentClipId, activeScreen, recordNavState]);
 
-    children.sort((a, b) => a.createdAt - b.createdAt);
-    return children[0] || null;
-  }
+  // A note answered in one tab must not be sent again by a duplicate of that tab
+  const sentChannelRef = useRef<BroadcastChannel | null>(null);
+  useEffect(() => {
+    if (typeof BroadcastChannel === 'undefined') return;
+    const channel = new BroadcastChannel('clipstream-sent');
+    channel.onmessage = ({ data }) => {
+      const { clips: allClips, updateClip: update } = useClipStore.getState();
+      const note = allClips.find(c => c.parentId && c.audioId === data.audioId);
+      if (!note) return;
+      update(note.id, { rawText: data.rawText, status: 'pending-child', lastError: null });
+      useClipStore.setState({ nextTryAt: 0 });
+    };
+    sentChannelRef.current = channel;
+    return () => channel.close();
+  }, []);
 
-  // ✅ NEW: Process all pending clips with parent rotation
-  const processAllPendingClips = useCallback(async () => {
-    // ✅ FIXED: Race condition guard
-    if (isProcessingPending) {
-      console.log('[ProcessPending] Already processing, skipping duplicate call');
-      return;
-    }
+  // Send the waiting notes. The first send is the probe for all of them: if it fails,
+  // the run ends and the next try is set (useAutoRetry holds the timer).
+  const processAllPendingClips = useCallback(async (tappedId?: string) => {
+    const store = useClipStore.getState;
+    const tooEarly = !tappedId && Date.now() < store().nextTryAt;
+    if (store().isProcessingPending || tooEarly || !navigator.onLine || store().getPendingClips().length === 0) return;
 
     setIsProcessingPending(true);
+    if (tappedId) useClipStore.setState({ retryStep: 0 });
 
-    try {
-      console.log('[ProcessPending] Starting');
+    // The recording was deleted meanwhile: its note goes too
+    const deletedMeanwhile = async (note: Clip) => {
+      if (getClipById(note.parentId!)) return false;
+      deleteClip(note.id);
+      await deleteAudio(note.audioId!);
+      return true;
+    };
 
-      // ✅ Access store methods directly from state (avoids stale closures)
-      const { clips: allClips, updateClip, deleteClip, getClipById } = useClipStore.getState();
+    const tryFailed = (note: Clip, error: TranscriptionResult['error']) => {
+      updateClip(note.id, { status: 'pending-child', lastError: null });
+      if (!navigator.onLine) return; // the 'online' event picks it up
 
-      // Find all pending children
-      const pendingChildren = allClips.filter(c =>
-        c.audioId && c.status === 'pending-child' && c.parentId
-      );
+      const { retryStep } = store();
+      const wait = RETRY_WAITS[Math.min(retryStep, RETRY_WAITS.length - 1)];
+      updateClip(note.id, { retryCount: (note.retryCount || 0) + 1 });
+      // "Retrying soon..." is only true for a short wait; after that it is "Waiting to transcribe"
+      const status = error === 'dns-block' || wait <= 120000 ? 'pending-retry' : 'pending-child';
+      store().getPendingClips().filter(c => c.retryCount)
+        .forEach(c => updateClip(c.id, { status, lastError: error }));
+      useClipStore.setState({ retryStep: retryStep + 1, lastFailAt: Date.now(), nextTryAt: Date.now() + wait });
+    };
 
-      if (pendingChildren.length === 0) {
-        console.log('[ProcessPending] No pending clips');
-        return;
-      }
-
-      // Group by parent
-      const parentIds = [...new Set(pendingChildren.map(c => c.parentId!))];
-      const parentQueue = parentIds.map(id => allClips.find(c => c.id === id)).filter(Boolean);
-
-      console.log('[ProcessPending] Found', parentQueue.length, 'parents');
-
-      // Process each parent
-      // NOTE: No max attempts - keeps retrying like Dropbox/Google sync
-      // Loop continues until all clips transcribe successfully or app closes
-      while (parentQueue.length > 0) {
-        const currentParent = parentQueue[0];
-        
-        // ✅ FIX: Null check for currentParent
-        if (!currentParent) {
-          console.error('[ProcessPending] Parent queue corrupted - no parent at index 0');
-          break;
-        }
-        
-        const firstClip = getFirstPendingClipInParent(currentParent);
-
-        if (!firstClip) {
-          // Parent has no more pending clips
-          parentQueue.shift();
-          continue;
-        }
-
-        console.log('[ProcessPending] Processing', currentParent.title, '|', firstClip.pendingClipTitle);
-
-        // ✅ FIXED: Retry audio retrieval before deleting (with exception handling)
-        let audioBlob: Blob | null = null;
-        try {
-          audioBlob = await getAudio(firstClip.audioId!);
-        } catch (err) {
-          console.error('[ProcessPending] IndexedDB error retrieving audio', err);
-          // Treat as corrupted audio
-          updateClip(firstClip.id, {
-            status: 'audio-corrupted',  // ✅ FIXED: Dedicated status (prevents retry loop)
-            transcriptionError: 'Failed to access audio storage'
-          });
-          deleteAudioRetrievalAttempt(firstClip.id);
-          // ✅ CORRECTED: Stay on same parent, process next pending clip
-          // getFirstPendingClipInParent() will automatically skip this clip (no longer 'pending-child')
-          continue;
-        }
-
-        if (!audioBlob) {
-          const retrievalAttempts = audioRetrievalAttempts.get(firstClip.id) || 0;
-
-          if (retrievalAttempts < 3) {
-            console.warn(`[ProcessPending] Audio not found (attempt ${retrievalAttempts + 1}/3), will retry later`);
-            setAudioRetrievalAttempt(firstClip.id, retrievalAttempts + 1);
-
-            // Skip this clip for now, try next parent
-            parentQueue.push(parentQueue.shift()!);
-            continue;
-          }
-
-          // After 3 attempts, mark as corrupted (DON'T delete)
-          console.error('[ProcessPending] Audio retrieval failed after 3 attempts, marking as corrupted');
-          updateClip(firstClip.id, {
-            status: 'audio-corrupted',  // ✅ FIXED: Dedicated status (prevents infinite loop)
+    const send = async (note: Clip, firstTime: boolean): Promise<boolean> => {
+      const audioBlob = await getAudio(note.audioId!).catch(() => null);
+      if (!audioBlob) {
+        // Gone for good, unless another tab has just had it transcribed
+        if (!getClipById(note.id)?.rawText) {
+          updateClip(note.id, {
+            status: 'audio-corrupted',
             transcriptionError: 'Audio file could not be retrieved from storage'
           });
-
-          // ✅ CORRECTED: Stay on same parent, process next pending clip
-          // getFirstPendingClipInParent() will skip this clip and return next 'pending-child'
-          // Only rotates to next parent when ALL clips are done/corrupted/no-audio-detected
-          deleteAudioRetrievalAttempt(firstClip.id);
-          continue;
         }
-
-        // ✅ Clear retrieval attempts on success
-        deleteAudioRetrievalAttempt(firstClip.id);
-
-        // Set status to 'transcribing'
-        // NOTE: Status stays 'transcribing' throughout all 3 rapid attempts
-        // Don't switch between attempts (would be jarring for UI)
-        // Only switches to 'pending-retry' after all rapid attempts fail
-        updateClip(firstClip.id, { status: 'transcribing' });
-
-        // ONE LOOP: Use shared retry logic
-        // - Attempts 1-3: Rapid (immediate) - status stays 'transcribing'
-        // - Attempts 4-6: Intervals (30s, 1min, 2min) - handled by interval logic in attemptTranscription
-        const result = await attemptTranscription(audioBlob, {
-          maxRapidAttempts: 3,
-          useIntervals: true,  // Use full retry (intervals enabled)
-          onProgress: (attempt, total) => {
-            console.log(`[ProcessPending] Attempt ${attempt}/${total}`);
-          }
-        });
-
-        // SUCCESS
-        if (result.text && result.text.length > 0) {
-          console.log('[ProcessPending] Success!');
-
-          // ✅ FIXED: Check if parent still exists before updating
-          const parentStillExists = getClipById(currentParent.id);
-          if (!parentStillExists) {
-            console.warn('[ProcessPending] Parent was deleted during transcription, deleting orphaned child');
-            deleteClip(firstClip.id);
-            if (firstClip.audioId) {
-              await deleteAudio(firstClip.audioId);
-            }
-            deleteAudioRetrievalAttempt(firstClip.id);
-            continue;
-          }
-
-          // ✅ FIXED (Bug #2): Fetch FRESH parent state before appending
-          // Prevents stale closure - each clip appends to the LATEST accumulated text
-          const freshParent = getClipById(currentParent.id);
-          if (!freshParent) {
-            console.warn('[ProcessPending] Parent was deleted during formatting, deleting orphaned child');
-            deleteClip(firstClip.id);
-            if (firstClip.audioId) {
-              await deleteAudio(firstClip.audioId);
-            }
-            deleteAudioRetrievalAttempt(firstClip.id);
-            continue;
-          }
-
-          // Format transcription
-          const formattedText = await formatChildTranscription(
-            firstClip.id,
-            result.text,
-            freshParent.formattedText
-          );
-
-          // ✅ ANIMATION FIX: Check if user is actively viewing this parent's record screen
-          const userIsViewing = currentClipId === currentParent.id && activeScreen === 'record';
-
-          // Update parent with FRESH data (safe - verified parent exists)
-          const updatedContent = {
-            rawText: freshParent.rawText
-              ? freshParent.rawText + '\n\n' + result.text
-              : result.text,
-            formattedText: freshParent.formattedText
-              ? freshParent.formattedText + ' ' + formattedText
-              : formattedText,
-            content: freshParent.formattedText
-              ? freshParent.formattedText + ' ' + formattedText
-              : formattedText,
-            // ✅ ANIMATION FIX: Set hasAnimated based on user presence
-            // - If viewing → undefined (ClipRecordScreen will animate, then set to true)
-            // - If away → true (skip animation - "just a file with text")
-            hasAnimated: userIsViewing ? undefined : true
-          } as Partial<Clip>;
-
-          updateClip(currentParent.id, updatedContent);
-
-          // ✅ FIX: Update nav bar if viewing this parent clip
-          // Uses FADE animation (like navigating to existing clip from home)
-          // Only update if not already in complete state (prevents flickering on subsequent clips)
-          if (currentClipId === currentParent.id && recordNavState !== 'complete') {
-            console.log('[ProcessPending] Current clip finished transcribing, updating nav bar');
-            setAnimationVariant('fade');  // ✅ Buttons fade in from their places (not morph)
-            setRecordNavState('complete');
-          }
-
-          // Delete child and audio
-          deleteClip(firstClip.id);
-          if (firstClip.audioId) {
-            await deleteAudio(firstClip.audioId);
-          }
-          // ✅ FIXED: Clean up retry tracking to prevent memory leak
-          deleteAudioRetrievalAttempt(firstClip.id);
-
-          // Continue with same parent (next clip)
-          continue;
-        }
-
-        // NO AUDIO DETECTED - Stay on same parent, skip to next clip
-        // Check for SPECIFIC validation error (not all validation errors!)
-        if (!result.text || result.text.length === 0) {
-          // Must check if this is specifically "no speech detected" error
-          // Other validation errors should rotate to next parent for retry
-          const isNoAudioError = result.error === 'validation';
-
-          if (isNoAudioError) {
-            console.warn('[ProcessPending] No audio detected, marking as no-audio-detected');
-            updateClip(firstClip.id, {
-              status: 'no-audio-detected',  // ✅ Permanent error (no retry)
-              transcriptionError: `No audio detected in ${firstClip.pendingClipTitle}`
-            });
-            deleteAudioRetrievalAttempt(firstClip.id);
-
-            // ✅ CRITICAL: Stay on same parent, process next pending clip
-            // getFirstPendingClipInParent() will skip this clip and return next 'pending-child'
-            // Only rotates when ALL clips are done/corrupted/no-audio-detected
-            continue;
-          }
-        }
-
-        // VPN ERROR - Don't rotate, wait for VPN to be disabled
-        // All 3 rapid attempts failed due to VPN → switch to 'pending-retry'
-        // UI will show "Blocked by VPN" (orange) based on lastError='dns-block'
-        if (result.error === 'dns-block') {
-          console.warn('[ProcessPending] VPN detected, waiting 30s');
-          updateClip(firstClip.id, {
-            status: 'pending-retry',  // Switch from 'transcribing' to 'pending-retry'
-            lastError: 'dns-block'    // UI maps this to 'vpn-blocked' display
-          });
-          await new Promise(resolve => setTimeout(resolve, 30000));
-          continue; // Don't rotate parent (VPN blocks all parents)
-        }
-
-        // LOOP FAILED - Rotate to next parent
-        // All 3 rapid attempts + interval attempts failed → switch to 'pending-retry'
-        // UI will show "Retrying soon..." based on status='pending-retry'
-        console.log('[ProcessPending] Loop failed, rotating parent');
-        updateClip(firstClip.id, {
-          status: 'pending-retry',  // Switch from 'transcribing' to 'pending-retry'
-          lastError: result.error
-        });
-
-        // Rotate to next parent (infinite retry until success)
-        parentQueue.push(parentQueue.shift()!);
+        return true;
       }
 
-      console.log('[ProcessPending] All pending clips processed');
+      updateClip(note.id, { status: 'transcribing' });
+      const slowBefore = note.slowTries || 0;
+      const result = await attemptTranscription(audioBlob, {
+        maxRapidAttempts: firstTime ? 3 : 1,
+        slowTriesLeft: MAX_SLOW_TRIES - slowBefore
+      });
 
+      if (result.text) {
+        // Kept on the note first, so a reload from here on doesn't send it again
+        updateClip(note.id, { rawText: result.text, status: 'pending-child', lastError: null });
+        sentChannelRef.current?.postMessage({ audioId: note.audioId, rawText: result.text });
+        useClipStore.setState({ retryStep: 0, nextTryAt: 0 });
+        await deletedMeanwhile(note);
+        return true;
+      }
+      const answered = answeredWithoutText(result.error);
+      if (answered) {
+        // A proper answer: the others go on, this one waits for a tap (its recording stays)
+        useClipStore.setState({ retryStep: 0, nextTryAt: 0 });
+        if (await deletedMeanwhile(note)) return true;
+        updateClip(note.id, {
+          ...answered,
+          transcriptionError: `${isRefusal(result.error) ? REFUSALS[result.error] : 'No audio detected'} in ${note.pendingClipTitle}`
+        });
+        return true;
+      }
+      updateClip(note.id, { slowTries: slowBefore + (result.slowTries || 0) });
+      tryFailed(note, result.error);
+      return false;
+    };
+
+    const addToRecording = async (note: Clip) => {
+      if (await deletedMeanwhile(note)) return;
+      updateClip(note.id, { status: 'transcribing' });
+      const formattedText = await formatChildTranscription(
+        note.id, note.rawText, getClipById(note.parentId!)?.formattedText
+      );
+      if (await deletedMeanwhile(note)) return;
+
+      const parent = getClipById(note.parentId!)!; // read after formatting: it may have grown
+      const view = viewRef.current;
+      const text = parent.formattedText ? parent.formattedText + ' ' + formattedText : formattedText;
+      updateClip(parent.id, {
+        rawText: parent.rawText ? parent.rawText + '\n\n' + note.rawText : note.rawText,
+        formattedText: text,
+        content: text,
+        // Viewing → undefined (ClipRecordScreen animates, then sets true); away → no animation
+        hasAnimated: view.currentClipId === parent.id && view.activeScreen === 'record' ? undefined : true
+      });
+      deleteClip(note.id);
+
+      // Buttons fade in (like opening an existing clip), but never under a running recording
+      if (view.currentClipId === parent.id && view.recordNavState === 'record') {
+        setAnimationVariant('fade');
+        setRecordNavState('complete');
+      }
+      await deleteAudio(note.audioId!);
+    };
+
+    try {
+      await oneTabAtATime(async () => {
+        let lastSent: Clip | undefined;
+        let failed = false;
+
+        for (;;) {
+          const notes = store().getPendingClips();
+          const unsent = notes.filter(c => !c.rawText);
+
+          // Texts go in in the order they were spoken, unless an earlier note can't be sent now
+          const ready = notes.find(c => c.rawText &&
+            (failed || !unsent.some(o => o.parentId === c.parentId && o.createdAt < c.createdAt)));
+          if (ready) {
+            await addToRecording(ready);
+            continue;
+          }
+          if (failed || unsent.length === 0) break;
+
+          // Probe: the tapped note, else the one tried least, so one bad recording can't hold up the rest.
+          // After that: the same recording first, then the others.
+          const leastTried = [...unsent].sort((a, b) => (a.retryCount || 0) - (b.retryCount || 0))[0];
+          const note = lastSent
+            ? unsent.find(c => c.parentId === lastSent!.parentId) || unsent[0]
+            : unsent.find(c => c.id === tappedId) || leastTried;
+          failed = !await send(note, !note.retryCount && !note.slowTries && store().retryStep === 0);
+          lastSent = note;
+        }
+      });
     } catch (error) {
       console.error('[ProcessPending] Error during processing', error);
-
+      store().clips.filter(c => c.parentId && c.status === 'transcribing')
+        .forEach(c => updateClip(c.id, { status: 'pending-child' }));
+      useClipStore.setState({ nextTryAt: Date.now() + RETRY_WAITS[0] });
     } finally {
       // ✅ FIXED: Always release lock
       setIsProcessingPending(false);
     }
-  }, [
-    formatChildTranscription,
-    setIsProcessingPending,
-    setAudioRetrievalAttempt,
-    deleteAudioRetrievalAttempt,
-    currentClipId,        // ✅ ADD: React state - MUST include for fresh value
-    activeScreen,         // ✅ ANIMATION FIX: React state - needed for user presence check
-    recordNavState,       // ✅ ADD: React state - needed to check current state
-    setRecordNavState,    // ✅ ADD: React setState - include for exhaustive-deps lint rule
-    setAnimationVariant,  // ✅ ADD: React setState - needed for fade animation
-  ]);  // ✅ FIXED: Include all dependencies
+  }, [formatChildTranscription, setIsProcessingPending, getClipById, updateClip, deleteClip]);
 
   // ✅ NEW: Register processAllPendingClips with Zustand store (MUST be after function definition)
   useEffect(() => {
@@ -962,7 +854,8 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     if (isAppendMode && currentClipId) {
       const clips = useClipStore.getState().clips;
       const pendingClipsInParent = clips.filter(c => 
-        c.parentId === currentClipId && c.status === 'pending-child'
+        c.parentId === currentClipId && c.audioId && (c.slowTries || 0) < MAX_SLOW_TRIES && !isRefusal(c.lastError) &&
+        (c.status === 'pending-child' || c.status === 'pending-retry' || c.status === 'transcribing')
       );
       
       if (pendingClipsInParent.length > 0) {
@@ -977,6 +870,8 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
           duration: recordedDuration,
           currentClipId
         });
+        // Not sent yet: one try now, and soon again if that fails
+        useClipStore.setState(state => ({ nextTryAt: 0, retryStep: Math.min(state.retryStep, 1) }));
         
         // Show audio saved toast
         setShowAudioToast(true);
@@ -993,7 +888,6 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     // 5. ✅ UPDATED: Use shared retry logic (Bug 4 fix: use TranscriptionResult)
     const result = await attemptTranscription(recordedBlob, {
       maxRapidAttempts: 3,
-      useIntervals: false,  // Live recording: 3 attempts only, no intervals
     });
 
     const { text: rawText, error: transcriptionError } = result;
@@ -1025,7 +919,8 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         handleOfflineRecording({
           audioId: recordedAudioId!,
           duration: recordedDuration,
-          currentClipId
+          currentClipId,
+          slowTries: result.slowTries
         });
 
         // Show audio saved toast
@@ -1038,10 +933,21 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         return;
       }
 
-      // Validation errors → Show error toast, stay in record state
-      if (transcriptionError === 'validation') {
-        setShowErrorToast(true);
-        setRecordNavState('record');
+      // No speech, or refused → say so and keep the recording: a tap can try it again
+      const answered = answeredWithoutText(transcriptionError);
+      if (answered) {
+        useClipStore.setState({ retryStep: 0, nextTryAt: 0 }); // the service answers
+        if (recordedAudioId) {
+          handleOfflineRecording({
+            audioId: recordedAudioId,
+            duration: recordedDuration,
+            currentClipId,
+            ...answered
+          });
+        }
+        if (isRefusal(transcriptionError)) setShowAudioToast(true); // "Audio saved for later"
+        else setShowErrorToast(true);
+        setRecordNavState(currentClipId && getClipById(currentClipId)?.content ? 'complete' : 'record');
         return;
       }
 
@@ -1051,13 +957,16 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
       return;
     }
 
+    // The service answers: whatever is waiting can go now
+    useClipStore.setState({ retryStep: 0, nextTryAt: 0 });
+
     // 6. Create clip or append (rawText is now guaranteed non-empty)
     if (isAppendMode && currentClipId) {
       const existingClip = getClipById(currentClipId);
       if (existingClip) {
         // Update Zustand - only update rawText, content updated when formatting completes
         updateClip(currentClipId, {
-          rawText: existingClip.rawText + ' ' + rawText,
+          rawText: existingClip.rawText ? existingClip.rawText + ' ' + rawText : rawText,
           status: 'formatting',
           createdAt: Date.now()  // Update timestamp so clip moves to top on home screen
         });
@@ -1162,126 +1071,14 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
     // NO auto-copy on toggle (per requirements)
   }, [selectedClip]);
 
-  // Manual retry transcription for failed clips
-  const handleRetryTranscription = useCallback(async (clipId: string) => {
-    const clip = clips.find(c => c.id === clipId);
-    if (!clip || !clip.audioId) {
-      log.warn('Cannot retry: clip or audioId not found', { clipId });
-      return;
-    }
-
-    log.info('Manual retry requested', {
-      clipId,
-      audioId: clip.audioId
-    });
-
-    // Update status to transcribing
-    log.info('Status transition', {
-      clipId,
-      from: clip.status,
-      to: 'transcribing',
-      trigger: 'manual-retry'
-    }        );
-
-        updateClipById(clipId, {
-      status: 'transcribing',
-      transcriptionError: undefined
-    });
-
-    // Set context for transcription completion
-    setCurrentClipId(clip.id);
-    setIsAppendMode(false);
-    setRecordNavState('processing');
-
-    // Get audio from IndexedDB and retry transcription
-    try {
-      // v2.5.3 FIX: Track which parent should show spinner
-      const parentId = clip.parentId || clipId;
-      setActiveTranscriptionParentId(parentId);
-
-      const audioBlob = await getAudio(clip.audioId);
-      if (!audioBlob) {
-        throw new Error('Audio not found in IndexedDB');
-      }
-
-      log.debug('Audio retrieved, starting transcription', {
-        audioId: clip.audioId,
-        size: audioBlob.size
-      });
-
-      // v2.5.4 CRITICAL FIX: Track THIS clip doing HTTP
-      log.debug('Setting activeHttpClipId for manual retry', {
-        clipId,
-        parentId
-      });
-      setActiveHttpClipId(clipId);
-
-      try {
-        // Transcribe using retrieved blob (HTTP happens here)
-      await transcribeRecording(audioBlob);
-
-      // Success - transcription will be handled by existing useEffect
-      log.info('Manual retry transcription initiated', {
-        clipId,
-        audioId: clip.audioId
-      });
-
-      } finally {
-        // v2.5.4 CRITICAL FIX: Clear HTTP tracking immediately after HTTP completes
-        log.debug('Clearing activeHttpClipId', {
-          clipId,
-          reason: 'HTTP complete'
-        });
-        setActiveHttpClipId(null);
-      }
-
-    } catch (error) {
-      log.error('Retry failed', { clipId, error });
-
-      log.info('Status transition', {
-        clipId,
-        from: 'transcribing',
-        to: 'pending-retry',
-        trigger: 'manual-retry-error'
-      });
-
-      updateClipById(clipId, {
-        status: 'pending-retry',  // ✅ FIX: Retryable error
-        lastError: 'network',
-        transcriptionError: error instanceof Error ? error.message : 'Retry failed'
-      });
-      setRecordNavState('record');
-    } finally {
-      // v2.5.3 FIX: Clear parent tracking
-      setActiveTranscriptionParentId(null);
-    }
-  }, [clips]);
-
-  // Smart retry handler - routes to forceRetry or handleRetryTranscription
+  // Tap on a waiting note: send it now (ignored while a send is running)
   const handleSmartRetry = useCallback((clipId: string) => {
-    const clip = clips.find(c => c.id === clipId);
-    if (!clip) {
-      log.warn('Cannot retry: clip not found', { clipId });
-      return;
-    }
-
-    // If clip is currently transcribing and we're in a wait period, use forceRetry
-    if (clip.status === 'transcribing' && !isActiveRequest && currentClipId === clipId) {
-      log.info('Tap-to-skip wait period', { clipId });
-      forceRetry();
-    } else if (clip.status === 'pending-retry') {  // ✅ FIX: Removed 'failed' (no longer exists)
-      // pending-retry clip - retry from IndexedDB
-      log.info('Manual retry from IndexedDB', { clipId, status: clip.status });
-      handleRetryTranscription(clipId);
-    } else {
-      log.warn('Cannot retry: invalid state', {
-        clipId,
-        status: clip.status,
-        isActiveRequest,
-        currentClipId
-      });
-    }
-  }, [clips, isActiveRequest, currentClipId, forceRetry, handleRetryTranscription]);
+    // A silent or refused one joins the waiting notes again; one that was always too slow gets one more try
+    const note = getClipById(clipId);
+    if (note?.status === 'no-audio-detected' || isRefusal(note?.lastError)) updateClip(clipId, { status: 'pending-child', lastError: null });
+    if ((note?.slowTries || 0) >= MAX_SLOW_TRIES) updateClip(clipId, { slowTries: MAX_SLOW_TRIES - 1 });
+    processAllPendingClips(clipId);
+  }, [processAllPendingClips, getClipById, updateClip]);
 
   // ============================================
   // EFFECTS - Auto-transcription and state management
@@ -1373,14 +1170,12 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
 
       console.info('[Formatting] Received formatted text for clip:', clipId);
 
-      // Update Zustand
+      // Read again after formatting: a waiting note may have joined this clip meanwhile
+      const textSoFar = getClipById(clipId)?.formattedText;
+      const text = textSoFar ? textSoFar + ' ' + formattedText : formattedText;
       updateClip(clipId, {
-        formattedText: isAppending
-          ? clip.formattedText + ' ' + formattedText
-          : formattedText,
-        content: isAppending
-          ? clip.content + ' ' + formattedText
-          : formattedText,
+        formattedText: text,
+        content: text,
         status: null  // Done!
       });
 
@@ -1408,10 +1203,13 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
 
           } catch (error) {
       console.error('[Formatting] Error formatting clip:', clipId, '| Error:', error);
-      // Fallback: use raw text as formatted
+      // Fallback: this recording's raw text joins what is already there. Read again, as above;
+      // other recordings of this clip may still be formatting and add their own text later
+      const textSoFar = getClipById(clipId)?.formattedText;
+      const text = textSoFar ? textSoFar + ' ' + rawText : rawText;
       updateClip(clipId, {
-        formattedText: clip.rawText,
-        content: clip.rawText,
+        formattedText: text,
+        content: text,
               status: null
             });
 

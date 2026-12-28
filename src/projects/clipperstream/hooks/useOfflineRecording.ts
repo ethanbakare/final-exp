@@ -3,7 +3,7 @@
 // Extracted from ClipMasterScreen.tsx Phase 2.5
 
 import { useCallback } from 'react';
-import { Clip } from '../store/clipStore';
+import { Clip, ClipStatus } from '../store/clipStore';
 import { getNextRecordingNumber } from '../services/clipStorage';
 import { PendingClip } from '../components/ui/ClipRecordScreen';
 import { logger } from '../utils/logger';
@@ -25,6 +25,9 @@ export interface UseOfflineRecordingReturn {
     audioId: string;
     duration: number;
     currentClipId: string | null;
+    status?: ClipStatus;
+    lastError?: Clip['lastError'];
+    slowTries?: number;
   }) => void;
 }
 
@@ -47,8 +50,11 @@ export const useOfflineRecording = (params: UseOfflineRecordingParams): UseOffli
     audioId: string;
     duration: number;
     currentClipId: string | null;
+    status?: ClipStatus;
+    lastError?: Clip['lastError'];
+    slowTries?: number;
   }) => {
-    const { audioId, duration, currentClipId } = recordingParams;
+    const { audioId, duration, currentClipId, status = 'pending-child', lastError, slowTries } = recordingParams;
 
     log.info('Handling offline recording', { audioId, duration, currentClipId });
 
@@ -142,7 +148,9 @@ export const useOfflineRecording = (params: UseOfflineRecordingParams): UseOffli
         id: firstChildId,
         title: parentClip.title,            // Inherit parent's title "Recording 01"
         date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        status: 'pending-child',            // Child status (filtered from home)
+        status,                             // Child status (filtered from home)
+        lastError,
+        slowTries,
         content: '',                        // No content yet (pending transcription)
         rawText: '',                        // Empty until transcribed
         formattedText: '',                  // Empty until formatted
@@ -206,7 +214,9 @@ export const useOfflineRecording = (params: UseOfflineRecordingParams): UseOffli
         id: childId,
         title: parentClip.title,            // ✅ Inherit parent's title "Recording 01"
         date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-        status: 'pending-child',            // Child status (filtered from home)
+        status,                             // Child status (filtered from home)
+        lastError,
+        slowTries,
         content: '',                        // No content yet (pending transcription)
         rawText: '',                        // Empty until transcribed
         formattedText: '',                  // Empty until formatted

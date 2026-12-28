@@ -249,6 +249,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     // Name + status only: provider/SDK error text never reaches logs or the browser.
     console.error('Error processing audio:', errorSummary(error));
     
+    // The recording itself was refused, here (formidable: over the size limit) or by the
+    // service: the same again next time, so the status says so instead of looking like an outage.
+    const tooLarge = (error as { httpCode?: number } | null)?.httpCode === 413;
+    const refusal = tooLarge ? 413 : upstreamStatusOf(error);
+    if (refusal && [400, 413, 415, 422].includes(refusal)) {
+      return res.status(refusal).json({
+        error: 'Recording refused',
+        details: 'The transcription service does not accept this recording.',
+        success: false
+      });
+    }
+
     // Provide more specific error messages based on the error type
     let errorType = 'Transcription failed';
     let details = 'The transcription service could not process this recording. Please try again.';

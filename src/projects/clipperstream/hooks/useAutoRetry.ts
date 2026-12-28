@@ -1,78 +1,71 @@
 import { useEffect } from 'react';
 import { useClipStore } from '../store/clipStore';
+import { RETRY_WAITS } from '../utils/transcriptionRetry';
 
 /**
  * Auto-Retry Background Service
  *
  * Runs at app root (never unmounts)
- * Listens to online/offline events
- * Triggers retry when: online AND pending clips exist
- *
- * Industry pattern: Background service independent of UI lifecycle
+ * Keeps ONE timer for all waiting notes, set to the store's nextTryAt.
+ * The timer rests while the tab is hidden or offline; coming online tries at once.
  */
 export function useAutoRetry(processAllPendingClips: () => Promise<void>) {
   useEffect(() => {
-    // ✅ FIXED: SSR-safe check
-    let isOnline = typeof navigator !== 'undefined' ? navigator.onLine : true;
-    // ✅ FIXED: Race condition guard (prevent concurrent execution)
-    let isHandlingOnlineEvent = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
 
-    const handleOnline = async () => {
-      // ✅ Guard against concurrent calls (e.g., WiFi flickering on/off/on)
-      if (isHandlingOnlineEvent) {
-        console.log('[Auto-Retry] Already handling online event, skipping duplicate');
-        return;
-      }
-
-      isHandlingOnlineEvent = true;
-      isOnline = true;
-      console.log('[Auto-Retry] Came online');
-
-      try {
-        // Check if there are pending clips
-        const clips = useClipStore.getState().clips;
-        const hasPendingClips = clips.some(c =>
-          c.audioId && c.status === 'pending-child'
-        );
-
-        if (hasPendingClips) {
-          console.log('[Auto-Retry] Pending clips detected, starting retry');
-          await processAllPendingClips();
+    // Labels that stopped being true: a send cut off by a reload is not transcribing,
+    // and nothing is retried (or blocked by a VPN) while offline.
+    const correctLabels = () => {
+      const { clips, isProcessingPending, updateClip } = useClipStore.getState();
+      for (const c of clips) {
+        const cutOff = c.status === 'transcribing' && !isProcessingPending;
+        const offline = c.status === 'pending-retry' && !navigator.onLine;
+        if (c.parentId && (cutOff || offline)) {
+          updateClip(c.id, { status: 'pending-child', lastError: null });
         }
-      } finally {
-        // ✅ Always release lock
-        isHandlingOnlineEvent = false;
       }
+    };
+
+    const setTimer = () => {
+      clearTimeout(timer);
+      const { isProcessingPending, nextTryAt, getPendingClips } = useClipStore.getState();
+      const resting = document.visibilityState === 'hidden' || !navigator.onLine;
+      if (isProcessingPending || resting || getPendingClips().length === 0) return;
+      const wait = Math.min(nextTryAt - Date.now(), RETRY_WAITS[RETRY_WAITS.length - 1]);
+      timer = setTimeout(() => {
+        // The wait is over, even if the computer's clock was set back meanwhile. Only then:
+        // every change of the store sets this timer again
+        if (Date.now() < useClipStore.getState().nextTryAt) useClipStore.setState({ nextTryAt: 0 });
+        processAllPendingClips();
+      }, Math.max(0, wait));
+    };
+
+    const handleOnline = () => {
+      // A connection that keeps dropping must not mean a try every time
+      const { lastFailAt } = useClipStore.getState();
+      useClipStore.setState({ retryStep: 0, nextTryAt: lastFailAt + RETRY_WAITS[0] });
+      processAllPendingClips(); // does nothing if it is too early or already sending
     };
 
     const handleOffline = () => {
-      isOnline = false;
-      console.log('[Auto-Retry] Went offline, retries will pause');
-      // No action needed - retries naturally fail when offline
+      correctLabels();
+      setTimer();
     };
 
-    // Listen to network events (instant detection, no polling)
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
+    document.addEventListener('visibilitychange', setTimer);
+    const unsubscribe = useClipStore.subscribe(setTimer); // new note, or a try has ended
 
-    // On mount: If already online and have pending clips, start immediately
-    if (isOnline) {
-      const clips = useClipStore.getState().clips;
-      const hasPendingClips = clips.some(c =>
-        c.audioId && c.status === 'pending-child'
-      );
-
-      if (hasPendingClips) {
-        console.log('[Auto-Retry] Already online with pending clips, starting retry');
-        processAllPendingClips();
-      }
-    }
+    correctLabels();
+    setTimer();
 
     return () => {
-      // ✅ FIXED: Was addEventListener, now correctly removeEventListener
+      clearTimeout(timer);
+      unsubscribe();
       window.removeEventListener('online', handleOnline);
       window.removeEventListener('offline', handleOffline);
+      document.removeEventListener('visibilitychange', setTimer);
     };
   }, [processAllPendingClips]);
 }
-

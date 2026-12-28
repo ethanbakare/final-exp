@@ -17,7 +17,8 @@ interface ClipListItemProps {
   id?: string;                              // Unique identifier for the clip
   title?: string;                           // Default: "Teach me to love myself"
   date?: string;                            // Default: "May 13, 2025" - Format: "Mon DD, YYYY"
-  status?: 'pending' | 'transcribing' | 'retry-pending' | 'vpn-blocked' | 'audio-corrupted' | null; // Default: null (completed, no status shown)
+  status?: 'pending' | 'transcribing' | 'retry-pending' | 'vpn-blocked' | 'audio-corrupted' | 'no-audio-detected' | null; // Default: null (completed, no status shown)
+  errorText?: string;                       // Words for audio-corrupted when the reason is known
   isActiveRequest?: boolean;                // Controls icon spinning (default: false) - Only applies when status='transcribing'
   onClick?: (id: string) => void;                  // Called when item is clicked (navigate to clip)
   onDotMenuClick?: () => void;
@@ -95,6 +96,7 @@ export const ClipListItem: React.FC<ClipListItemProps> = ({
   title = 'Teach me to love myself today and I will teach you to love yourself',
   date = 'May 13, 2025',
   status = null, // Default to completed (no status)
+  errorText = 'Audio corrupted',
   isActiveRequest = false,  // NEW: Default to false (icon static)
   onClick,
   onDotMenuClick,
@@ -360,8 +362,8 @@ export const ClipListItem: React.FC<ClipListItemProps> = ({
               </div>
             )}
 
-            {status === 'retry-pending' && (
-              <div className="status-frame retry-pending">
+            {(status === 'retry-pending' || status === 'no-audio-detected') && (
+              <div className={`status-frame ${status}`}>
                 <div className="status-icon-wrapper">
                   {/* Static icon - waiting between automatic retry attempts */}
                   <svg
@@ -382,7 +384,7 @@ export const ClipListItem: React.FC<ClipListItemProps> = ({
                   </svg>
                 </div>
                 <span className={`status-text ${styles.InterRegular13}`}>
-                  Retrying soon...
+                  {status === 'retry-pending' ? 'Retrying soon...' : 'No audio detected'}
                 </span>
               </div>
             )}
@@ -465,7 +467,7 @@ export const ClipListItem: React.FC<ClipListItemProps> = ({
                   </svg>
                 </div>
                 <span className={`status-text-audio-corrupted ${styles.InterRegular13}`}>
-                  Audio corrupted
+                  {errorText}
                 </span>
               </div>
             )}

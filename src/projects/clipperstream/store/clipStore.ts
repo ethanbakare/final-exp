@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { generateClipId } from '../utils/id';
 import { today } from '../utils/date';
+import { isRefusal, MAX_SLOW_TRIES, Refusal } from '../utils/transcriptionRetry';
 
 // ============================================================================
 // TYPES
@@ -13,8 +14,8 @@ export type ClipStatus =
   | 'formatting'  // Formatting API in progress
   | 'pending-child'  // Offline recording waiting to transcribe
   | 'pending-retry'  // Online but retrying after failures
-  | 'audio-corrupted'  // ✅ NEW: Audio retrieval failed from IndexedDB (permanent)
-  | 'no-audio-detected';  // ✅ NEW: No speech detected (permanent)
+  | 'audio-corrupted'  // Audio gone from IndexedDB (permanent), or refused by the service (lastError says why: a tap sends it again)
+  | 'no-audio-detected';  // No speech detected: recording is kept, only a tap sends it again
 
 export interface Clip {
   // Identity
@@ -43,11 +44,12 @@ export interface Clip {
 
   // Errors
   transcriptionError?: string;
-  lastError?: 'dns-block' | 'api-down' | 'network' | 'validation' | null;  // ✅ NEW: Track error type for UI
+  lastError?: 'dns-block' | 'api-down' | 'network' | 'validation' | Refusal | null;  // ✅ NEW: Track error type for UI
 
   // Retry tracking (for UI)
   nextRetryTime?: number;  // Unix timestamp for countdown timer
   retryCount?: number;     // Current attempt number for retry interval calculation
+  slowTries?: number;      // Tries without an answer in time; at MAX_SLOW_TRIES only a tap sends it
 
   // Animation tracking (for text sliding animation)
   hasAnimated?: boolean;  // ✅ NEW: Has text animation already played? (prevents re-animation on re-renders/unmounts)
@@ -74,6 +76,11 @@ export interface ClipStore {
   // Module-level state migration (from ClipMasterScreen)
   isProcessingPending: boolean;
   audioRetrievalAttempts: Map<string, number>;
+
+  // When the waiting notes may be tried again (one schedule for all of them)
+  nextTryAt: number;  // Unix timestamp, 0 = now
+  retryStep: number;  // Failed tries in a row = place in RETRY_WAITS
+  lastFailAt: number; // Unix timestamp of the last failed try while online
 
   // ACTIONS (methods to mutate state)
   addClip: (clip: Clip) => void;
@@ -107,7 +114,7 @@ export interface ClipStore {
   };
 
   // ✅ NEW: Auto-retry orchestration
-  processAllPendingClips: () => Promise<void>;
+  processAllPendingClips: (tappedId?: string) => Promise<void>;
 }
 
 // ============================================================================
@@ -145,6 +152,9 @@ export const useClipStore = create<ClipStore>()(
       // Module-level state migration
       isProcessingPending: false,
       audioRetrievalAttempts: new Map<string, number>(),
+      nextTryAt: 0,
+      retryStep: 0,
+      lastFailAt: 0,
 
       // ======================================================================
       // ACTIONS
@@ -204,9 +214,14 @@ export const useClipStore = create<ClipStore>()(
 
       getClipById: (id) => get().clips.find(c => c.id === id),
 
-      getPendingClips: () => get().clips.filter(c =>
-        c.status === 'pending-child' || c.status === 'pending-retry'
-      ),
+      // Every note that still has to be sent, oldest first (not those of a deleted recording)
+      getPendingClips: () => get().clips
+        .filter(c =>
+          (c.status === 'pending-child' || c.status === 'pending-retry') &&
+          (c.slowTries || 0) < MAX_SLOW_TRIES && !isRefusal(c.lastError) &&
+          c.audioId && get().clips.some(p => p.id === c.parentId)
+        )
+        .sort((a, b) => a.createdAt - b.createdAt),
 
       getChildrenOf: (parentId) => get().clips.filter(c =>
         c.parentId === parentId
