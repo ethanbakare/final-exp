@@ -1,6 +1,22 @@
 import fs from 'fs';
 import path from 'path';
 
+// Everything named NEXT_PUBLIC_ is sent to the browser, so a key must never be read under such a name.
+const CODE = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
+const PUBLIC_SECRET = /NEXT_PUBLIC_\w*(KEY|TOKEN|SECRET|PASSWORD)/;
+function refusePublicKeys(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      if (entry.name !== 'node_modules') refusePublicKeys(file);
+    } else if (CODE.test(entry.name) && PUBLIC_SECRET.test(fs.readFileSync(file, 'utf8'))) {
+      throw new Error(`${path.relative(import.meta.dirname, file)} reads a key under a NEXT_PUBLIC_ name: it would be sent to the browser.`);
+    }
+  }
+}
+const source = path.join(import.meta.dirname, 'src');
+if (process.env.NODE_ENV === 'production' && fs.existsSync(source)) refusePublicKeys(source);
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
