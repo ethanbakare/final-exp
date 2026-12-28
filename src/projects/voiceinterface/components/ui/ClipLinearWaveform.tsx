@@ -112,11 +112,12 @@ export const ClipLinearWaveform: React.FC<ClipLinearWaveformProps> = ({
   const dataArrayRef = useRef<Uint8Array<ArrayBuffer> | null>(null);
   const rafRef = useRef<number | null>(null);
 
-  // Load + watch the named profile from the studio-profiles API.
-  // Refetches on tab focus (covers playground-tab -> showcase-tab
-  // workflow) and polls every 2s while visible (covers live edits in
-  // a side-by-side window). JSON-equality short-circuit avoids any
-  // re-renders when nothing changed.
+  // Load the named profile from the studio-profiles API, once. While
+  // developing, also watch it: refetch on tab focus (covers
+  // playground-tab -> showcase-tab workflow) and poll every 2s while
+  // visible (covers live edits in a side-by-side window). Online the
+  // profile can't change under an open page. JSON-equality
+  // short-circuit avoids any re-renders when nothing changed.
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
@@ -141,6 +142,11 @@ export const ClipLinearWaveform: React.FC<ClipLinearWaveformProps> = ({
       }
     };
     load();
+    if (process.env.NODE_ENV !== 'development') {
+      return () => {
+        cancelled = true;
+      };
+    }
     const onVisible = () => {
       if (document.visibilityState === 'visible') load();
     };
