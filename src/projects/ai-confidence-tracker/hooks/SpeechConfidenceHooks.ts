@@ -4,8 +4,8 @@
  * ─────────────────────────────────────────────────────────────────────
  * This file contains kill-switch wiring for the demo-showcase carousel.
  * Standalone /ai-confidence-tracker usage is unchanged because every
- * showcase prop / ref is OPTIONAL — undefined inputs make every guard a
- * no-op.
+ * showcase prop / ref is OPTIONAL — undefined inputs switch off only the
+ * showcase's part of each guard. Cancel relies on the rest.
  *
  * To extract this project as a standalone app, every block tagged
  * `[DEMO-SHOWCASE]` is dead weight. To strip cleanly:
@@ -19,7 +19,9 @@
  *   3. Drop the `cancelSignal` + `runIdRef` parameters from
  *      useDeepgramProcessing
  *   4. Drop the two `cancelSignal` lines above the transcribe fetch
- *   5. Drop the post-await isStillCurrentRun guards + AbortError swallow
+ *   5. Drop the `runIdRef` half of isStillCurrentRun (with its `myRun`) and
+ *      the `cancelSignal?.aborted` check. KEEP the isStillCurrentRun guards
+ *      and the AbortError return: Cancel needs both
  *   6. Drop the SpeechConfidenceStateOptions interface
  *   7. Drop the cancelSignal/runIdRef destructure in useSpeechConfidenceState
  *   8. Drop the abort-listener effect block (stopRecordingRef +
@@ -313,10 +315,10 @@ export function useDeepgramProcessing(
         body: formData,
         signal: request.signal,
       });
-      if (!isStillCurrentRun()) return; // [DEMO-SHOWCASE]
+      if (!isStillCurrentRun()) return; // cancelled or replaced
 
       const data = await response.json();
-      if (!isStillCurrentRun()) return; // [DEMO-SHOWCASE]
+      if (!isStillCurrentRun()) return; // cancelled or replaced
 
       if (!response.ok) {
         const errorMessage = data.details || data.error || 'Unknown error occurred';
@@ -337,14 +339,14 @@ export function useDeepgramProcessing(
 
       setResult(data);
     } catch (err) {
-      // [DEMO-SHOWCASE] Deliberate cancellation — not a user-facing error.
+      // Deliberate cancellation — not a user-facing error.
       if (err instanceof Error && err.name === 'AbortError') return;
       if (cancelSignal?.aborted) return;
       if (!isStillCurrentRun()) return;
       const errorMessage = err instanceof Error ? err.message : 'Error processing audio';
       setError(errorMessage);
     } finally {
-      // [DEMO-SHOWCASE] Don't override state set by a newer run.
+      // Don't override state set by Cancel or a newer run.
       if (isStillCurrentRun()) {
         setIsProcessing(false);
       }
@@ -500,7 +502,7 @@ interface SpeechConfidenceProviderProps {
   // [DEMO-SHOWCASE] Optional showcase-side cancel signal. When it aborts,
   // the provider invokes stopRecording() + resetState() and aborts any
   // in-flight transcribe fetch. Standalone /ai-confidence-tracker usage
-  // omits this — guards become no-ops.
+  // omits this — Cancel works without it.
   cancelSignal?: AbortSignal;
   // [DEMO-SHOWCASE] Optional run-id ref from useRunId(). Rejects late
   // callbacks that belong to an abandoned run. Omit for standalone use.
