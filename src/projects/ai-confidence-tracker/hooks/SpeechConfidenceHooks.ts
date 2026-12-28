@@ -32,6 +32,7 @@
  * ─────────────────────────────────────────────────────────────────────
  */
 import React, { useState, useRef, useCallback, useEffect, createContext, useContext, ReactNode } from 'react';
+import { outOfSight, useOutOfSight, whenSeen } from '@/hooks/useOutOfSight';
 import { AppState, ErrorState, ReferenceSentence, TranscriptionResult } from '../types/SpeechConfidenceTypes';
 
 // ========================
@@ -135,7 +136,7 @@ export function useAudioRecording(
           autoGainControl: true
         }
       });
-      if (attempt !== attemptRef.current) {
+      if (attempt !== attemptRef.current || outOfSight()) {
         stream.getTracks().forEach(track => track.stop());
         return;
       }
@@ -188,7 +189,9 @@ export function useAudioRecording(
           return;
         }
 
-        setAudioData(audioBlob);
+        // Out of sight: kept, and sent when the page is seen again
+        if (outOfSight()) whenSeen().then(() => attempt === attemptRef.current && setAudioData(audioBlob));
+        else setAudioData(audioBlob);
       };
 
       mediaRecorder.start(1000);
@@ -229,6 +232,10 @@ export function useAudioRecording(
       setError('Recording state was inconsistent. Please try again.');
     }
   }, [isRecording]);
+
+  useOutOfSight(() => {
+    if (isRecording) stopRecording();
+  });
 
   const resetRecording = useCallback(() => {
     setAudioData(null);

@@ -23,6 +23,7 @@
  */
 
 import { useState, useRef, useCallback, useEffect } from 'react';
+import { outOfSight } from '@/hooks/useOutOfSight';
 import { storeAudio } from '../services/audioStorage';
 import { logger } from '../utils/logger';
 // ✅ CRITICAL: Import from transcriptionRetry to share type definition
@@ -180,7 +181,7 @@ export function useClipRecording(
         }
       });
 
-      if (attempt !== attemptRef.current) {
+      if (attempt !== attemptRef.current || outOfSight()) {
         stream.getTracks().forEach(track => track.stop());
         return;
       }
@@ -190,7 +191,7 @@ export function useClipRecording(
       const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const context = new AudioContextClass();
       await context.resume();
-      if (attempt !== attemptRef.current) {
+      if (attempt !== attemptRef.current || outOfSight()) {
         stream.getTracks().forEach(track => track.stop());
         context.close();
         return;

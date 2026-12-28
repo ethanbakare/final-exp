@@ -43,6 +43,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { outOfSight, useOutOfSight, whenSeen } from '@/hooks/useOutOfSight';
 import { AnimatedTextBox } from './ui/tracefinance-animated';
 import { TRNavbarV2 } from './ui/tracenavbar-v2';
 import { ClearButton } from './ui/tracebuttons';
@@ -202,7 +203,7 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
     let stream: MediaStream | undefined;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      if (micRequestRef.current !== request) {
+      if (micRequestRef.current !== request || outOfSight()) {
         stream.getTracks().forEach((track) => track.stop());
         return;
       }
@@ -238,6 +239,7 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
     await new Promise<void>((resolve) => {
       mediaRecorder.onstop = () => resolve();
     });
+    await whenSeen(); // out of sight: kept, and sent when the page is seen again
     if (!isStillCurrentRun(myRun)) return; // [DEMO-SHOWCASE]
 
     mediaRecorder.stream.getTracks().forEach((track) => track.stop());
@@ -304,6 +306,14 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
       setNavbarState('idle');
     }
   };
+
+  useOutOfSight(() => {
+    const recorder = mediaRecorderRef.current;
+    if (recorder?.state !== 'recording') return;
+    handleSendAudio();
+    recorder.stream.getTracks().forEach((track) => track.stop());
+    setNavbarState('processing_audio'); // the waveform lets go of its microphone too
+  });
 
   const handleCancelRecording = () => {
     micRequestRef.current = null;

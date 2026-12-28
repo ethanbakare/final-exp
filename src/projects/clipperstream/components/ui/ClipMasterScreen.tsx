@@ -4,6 +4,7 @@ import { ClipHomeScreen } from './ClipHomeScreen';
 import { ClipRecordScreen, PendingClip } from './ClipRecordScreen';
 import { RecordNavBarVarMorphing, RecordNavState } from './mainvarmorph';
 import { ToastNotification } from './ClipToast';
+import { useOutOfSight, whenSeen } from '@/hooks/useOutOfSight';
 import { useClipRecording } from '../../hooks/useClipRecording';
 // PHASE 4 (v2.6.0): Replace useClipState with Zustand
 import { useClipStore, Clip, ClipStatus } from '../../store/clipStore';
@@ -816,7 +817,7 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
   }, [cancelSignal]);
   // [DEMO-SHOWCASE] BLOCK END
 
-  const handleDoneClick = async () => {
+  const finishRecording = async (away: boolean) => {
     setRecordNavState('processing');
 
     // 1. Stop recording and wait for result
@@ -829,10 +830,14 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
       return;
     }
 
-    // 3. Check network status
+    // 3. Check network status. Out of sight it waits like an offline note: written down
+    // at once, sent when the page is seen again (a note that couldn't be saved stays here)
     const isOnline = navigator.onLine;
+    const waits = away && !!recordedAudioId;
+    if (away && !waits) await whenSeen();
 
-    if (!isOnline) {
+    if (!isOnline || waits) {
+      if (waits) useClipStore.setState(state => ({ nextTryAt: 0, retryStep: Math.min(state.retryStep, 1) }));
       handleOfflineRecording({
         audioId: recordedAudioId!,
         duration: recordedDuration,
@@ -998,6 +1003,10 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
   // ✅ REMOVED: setRecordNavState('complete') - moved to formatTranscriptionInBackground
   resetRecording();
   };
+  const handleDoneClick = () => finishRecording(false);
+  useOutOfSight(() => {
+    if (isRecording) finishRecording(true);
+  });
 
   const handleCopyClick = () => {
     // Copy displayedcontent to clipboard - uses derived copyableContent
