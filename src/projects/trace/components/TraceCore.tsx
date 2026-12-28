@@ -192,9 +192,20 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
   }, [entries]);
 
   // Voice recording handlers
+  // The open microphone request. Cancel and leaving clear it, so a microphone
+  // granted after that is switched off at once.
+  const micRequestRef = useRef<symbol | null>(null);
+
   const handleStartRecording = async () => {
+    if (micRequestRef.current || mediaRecorderRef.current?.state === 'recording') return;
+    const request = (micRequestRef.current = Symbol());
+    let stream: MediaStream | undefined;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (micRequestRef.current !== request) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       const mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
 
       audioChunksRef.current = [];
@@ -204,8 +215,12 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
 
       mediaRecorder.start();
       mediaRecorderRef.current = mediaRecorder;
+      micRequestRef.current = null;
       setNavbarState('recording');
     } catch {
+      stream?.getTracks().forEach((track) => track.stop());
+      if (micRequestRef.current !== request) return;
+      micRequestRef.current = null;
       showError('Enable mic access to record');
     }
   };
@@ -291,13 +306,18 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
   };
 
   const handleCancelRecording = () => {
+    micRequestRef.current = null;
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+      mediaRecorderRef.current.ondataavailable = null; // stop() still delivers a last chunk
       mediaRecorderRef.current.stop();
       mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
     }
     audioChunksRef.current = [];
     setNavbarState('idle');
   };
+  // Leaving the page is a cancel too (only refs and setters inside, so the first one will do).
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => handleCancelRecording, []);
 
   // Process a single image File through the receipt-parse pipeline.
   // Extracted from handleUploadClick so the same flow can be invoked
@@ -310,6 +330,7 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
     // [DEMO-SHOWCASE] Capture runId for the receipt-parse async chain.
     const myRun = runIdRef?.current ?? 0;
 
+    handleCancelRecording(); // a photo chosen meanwhile replaces the recording
     setNavbarState('processing_image');
 
     try {
