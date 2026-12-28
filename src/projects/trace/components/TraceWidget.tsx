@@ -26,7 +26,7 @@ import { useTraceSimLoop } from '@/projects/trace/hooks/useTraceSimLoop';
 const TRACE_DEMO_DAYS = [
   {
     date: '14th Jul',
-    total: '5246.99',
+    total: '632.70',
     merchants: [
       {
         merchantName: 'JOHN LEWIS',
@@ -39,7 +39,7 @@ const TRACE_DEMO_DAYS = [
       },
       {
         merchantName: 'TESCO',
-        merchantTotal: '52.18',
+        merchantTotal: '12.73',
         items: [
           { quantity: '3x', itemName: 'Organic Milk', netPrice: '2.50', discount: '0.50' },
           { quantity: '5x', itemName: 'Energy Drink', netPrice: '6.25' },
@@ -65,7 +65,7 @@ const TraceWidget: React.FC<TraceWidgetProps> = ({ animated = false }) => {
   // own dataset; when not, it returns the static populated state (no timers).
   const { days, grandTotal, navbarState, processingState } = useTraceSimLoop(
     TRACE_DEMO_DAYS,
-    '14.99',
+    '632.70',
     animated,
   );
 
