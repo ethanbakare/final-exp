@@ -170,6 +170,7 @@ const PAGE_NAMES: [string, string][] = [
   ['/portfolio2025/magmadeck', 'Magma'],
   ['/portfolio2025/actdeck', 'ACT'],
   ['/madeforhumans', 'Made for Humans'],
+  ['/about', 'About'],
 ];
 const pageNameFor = (pathname: string) => PAGE_NAMES.find(([r]) => underRoute(pathname, r))?.[1] ?? 'Menu';
 
@@ -300,6 +301,7 @@ type Props = {
  *  were measured with the bar hidden: pale behind the bar at the top of the page.
  *  /portfolio2025/activeledger and /logo open on a dark hero, so they stay dark. */
 const LIGHT_ROUTES = [
+  '/about',
   '/clipperstream',
   '/ai-confidence-tracker',
   '/trace',

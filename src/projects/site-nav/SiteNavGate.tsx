@@ -49,6 +49,7 @@ export const NAV_ALLOWED_PATHS = [
   // linked from CarouselBrand / ProjectsPage
   '/portfolio2025/eldugo', '/portfolio2025/logo', '/portfolio2025/activeledger',
   '/portfolio2025/magmadeck', '/portfolio2025/actdeck', '/madeforhumans',
+  '/about',
 ];
 
 export const isNavHidden = (pathname: string) => !NAV_ALLOWED_PATHS.includes(pathname);
