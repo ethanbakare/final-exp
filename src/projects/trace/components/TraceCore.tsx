@@ -192,12 +192,12 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
   }, [entries]);
 
   // Voice recording handlers
-  // The open microphone request. Cancel and leaving clear it, so a microphone
-  // granted after that is switched off at once.
+  // The newest microphone request. Cancel, leaving or pressing Speak again
+  // replaces it, so a microphone granted to an older one is switched off at once.
   const micRequestRef = useRef<symbol | null>(null);
 
   const handleStartRecording = async () => {
-    if (micRequestRef.current || mediaRecorderRef.current?.state === 'recording') return;
+    if (mediaRecorderRef.current?.state === 'recording') return;
     const request = (micRequestRef.current = Symbol());
     let stream: MediaStream | undefined;
     try {
