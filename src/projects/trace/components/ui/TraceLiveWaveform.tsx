@@ -347,6 +347,7 @@ export const TraceLiveWaveform = ({
       return
     }
 
+    let ended = false
     const setupMicrophone = async () => {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({
@@ -363,6 +364,11 @@ export const TraceLiveWaveform = ({
               autoGainControl: true,
             },
         })
+        // Granted after the recording ended or the page was left: off at once.
+        if (ended) {
+          stream.getTracks().forEach((track) => track.stop())
+          return
+        }
         streamRef.current = stream
         onStreamReady?.(stream)
 
@@ -391,6 +397,7 @@ export const TraceLiveWaveform = ({
     setupMicrophone()
 
     return () => {
+      ended = true
       if (streamRef.current) {
         streamRef.current.getTracks().forEach((track) => track.stop())
         streamRef.current = null
