@@ -349,27 +349,31 @@ export const TRNavbar: React.FC<TRNavbarProps> = ({
           align-items: center;
           justify-content: center;
           gap: var(--trace-spacing-sm);
-          transition: opacity 0.3s ease;
+          transition: opacity 0.08s linear; /* The old name leaves first ... */
         }
 
         /* Upload visible in idle - FIXED DARK COLOR */
         .upload-content {
           opacity: 1;
+          transition: opacity 0.18s ease 0.1s; /* ... then the new one comes, never both */
           color: var(--trace-border-primary); /* Fixed dark - no transition */
         }
         .left-morph-button.state-recording .upload-content,
         .left-morph-button.state-processing_image .upload-content {
           opacity: 0;
+          transition: opacity 0.08s linear;
           pointer-events: none;
         }
 
         /* Close visible in recording */
         .close-content {
           opacity: 0;
+          color: var(--trace-border-primary); /* Fixed dark - no transition */
           pointer-events: none;
         }
         .left-morph-button.state-recording .close-content {
           opacity: 1;
+          transition: opacity 0.18s ease 0.1s;
           pointer-events: auto;
         }
 
@@ -382,6 +386,7 @@ export const TRNavbar: React.FC<TRNavbarProps> = ({
         }
         .left-morph-button.state-processing_image .processing-image-content {
           opacity: 1;
+          transition: opacity 0.18s ease 0.1s;
           pointer-events: auto;
         }
 
@@ -486,16 +491,19 @@ export const TRNavbar: React.FC<TRNavbarProps> = ({
           align-items: center;
           justify-content: center;
           gap: var(--trace-spacing-sm);
-          transition: opacity 0.3s ease;
+          transition: opacity 0.08s linear; /* The old name leaves first ... */
         }
 
         /* Speak visible in idle */
         .speak-content {
           opacity: 1;
+          color: var(--trace-border-primary); /* Fixed dark: Safari starts the fade over while an inherited colour changes */
+          transition: opacity 0.18s ease 0.1s; /* ... then the new one comes, never both */
         }
         .right-morph-button.state-recording .speak-content,
         .right-morph-button.state-processing_audio .speak-content {
           opacity: 0;
+          transition: opacity 0.08s linear;
           pointer-events: none;
         }
 
@@ -507,6 +515,7 @@ export const TRNavbar: React.FC<TRNavbarProps> = ({
         }
         .right-morph-button.state-recording .sendaudio-content {
           opacity: 1;
+          transition: opacity 0.18s ease 0.1s;
           pointer-events: auto;
         }
         .right-morph-button.state-processing_audio .sendaudio-content {
@@ -523,6 +532,7 @@ export const TRNavbar: React.FC<TRNavbarProps> = ({
         }
         .right-morph-button.state-processing_audio .analysing-audio-content {
           opacity: 1;
+          transition: opacity 0.18s ease 0.1s;
           pointer-events: auto;
         }
 
