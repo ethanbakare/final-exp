@@ -5,6 +5,7 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, withinLimits } from '@/lib/demoLimits';
 import { parseReceiptImage, NotAReceiptError } from '@/projects/trace/services/geminiService';
 import type { ExpenseEntry } from '@/projects/trace/types/trace.types';
 
@@ -13,11 +14,11 @@ interface RequestBody {
   mimeType: string;
 }
 
-// Increase body size limit to 10MB for image uploads
+// Room for a photo, and about what the host accepts
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: '10mb',
+      sizeLimit: '4.4mb',
     },
   },
 };
@@ -32,6 +33,7 @@ export default async function handler(
     console.log('[TRACE API] parse-receipt: Invalid method:', req.method);
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!withinLimits(req, res, 'trace')) return;
 
   try {
     const { base64Image, mimeType } = req.body as RequestBody;
@@ -53,6 +55,7 @@ export default async function handler(
 
     console.log('[TRACE API] parse-receipt: Calling parseReceiptImage...');
     const entry = await parseReceiptImage(base64Image, mimeType);
+    countTry(req, 'trace');
     console.log('[TRACE API] parse-receipt: Successfully parsed entry:', entry.id);
 
     return res.status(200).json(entry);
@@ -60,6 +63,7 @@ export default async function handler(
   } catch (error) {
     // Not a receipt — return 422 with specific error type
     if (error instanceof NotAReceiptError) {
+      countTry(req, 'trace');
       console.log('[TRACE API] parse-receipt: Not a receipt');
       return res.status(422).json({ error: 'not_a_receipt' });
     }

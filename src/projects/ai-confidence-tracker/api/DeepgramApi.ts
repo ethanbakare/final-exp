@@ -21,7 +21,8 @@ const CONFIDENCE_THRESHOLDS = {
 export async function processAudioWithDeepgram(
   audioBuffer: Buffer, 
   mimeType: string,
-  apiKey: string
+  apiKey: string,
+  onLength?: (seconds: number) => void
 ): Promise<TranscriptionResult> {
   try {
     // Prepare request for Deepgram API
@@ -46,6 +47,7 @@ export async function processAudioWithDeepgram(
     }
     
     const data = await response.json();
+    onLength?.(Number(data?.metadata?.duration));
     
     // Process the Deepgram response
     return processDeepgramResponse(data as DeepgramResponse);

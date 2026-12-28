@@ -5,6 +5,7 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, withinLimits } from '@/lib/demoLimits';
 import { parseVoiceAudio, NoExpenseDetectedError } from '@/projects/trace/services/geminiService';
 import type { ExpenseEntry } from '@/projects/trace/types/trace.types';
 
@@ -13,11 +14,11 @@ interface RequestBody {
   mimeType: string;
 }
 
-// Increase body size limit to 10MB for audio uploads
+// Room for a few minutes of speech
 export const config = {
   api: {
     bodyParser: {
-      sizeLimit: '10mb',
+      sizeLimit: '4mb',
     },
   },
 };
@@ -32,6 +33,7 @@ export default async function handler(
     console.log('[TRACE API] parse-voice: Invalid method:', req.method);
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!withinLimits(req, res, 'trace')) return;
 
   try {
     const { base64Audio, mimeType } = req.body as RequestBody;
@@ -53,6 +55,7 @@ export default async function handler(
 
     console.log('[TRACE API] parse-voice: Calling parseVoiceAudio...');
     const entries = await parseVoiceAudio(base64Audio, mimeType);
+    countTry(req, 'trace');
     console.log('[TRACE API] parse-voice: Successfully parsed entries:', {
       count: entries.length,
       ids: entries.map((e) => e.id),
@@ -63,6 +66,7 @@ export default async function handler(
   } catch (error) {
     // No expense detected — return 422 with specific error type
     if (error instanceof NoExpenseDetectedError) {
+      countTry(req, 'trace');
       console.log('[TRACE API] parse-voice: No expense detected');
       return res.status(422).json({ error: 'no_expense' });
     }

@@ -38,6 +38,13 @@ export interface TokenRouteGuardOptions {
    * "production", before any other check. Default false.
    */
   devOnly?: boolean;
+  /**
+   * Also accept a page on the very host that answers, so that the route
+   * works without any allowlist (for the demo routes, see demoLimits).
+   */
+  ownHost?: boolean;
+  /** Answer when the limit is reached. Default { error: "Too many requests" }. */
+  tooMany?: Record<string, unknown>;
 }
 
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
@@ -133,6 +140,11 @@ function requestOrigin(req: NextApiRequest): string | null {
   return null;
 }
 
+function onOwnHost(req: NextApiRequest, origin: string): boolean {
+  const host = firstHeader(req.headers.host)?.toLowerCase();
+  return !!host && (origin === `https://${host}` || origin === `http://${host}`);
+}
+
 export function guardTokenRoute(
   req: NextApiRequest,
   res: NextApiResponse,
@@ -154,7 +166,8 @@ export function guardTokenRoute(
 
   if (process.env.NODE_ENV === "production") {
     const origin = requestOrigin(req);
-    if (!origin || !allowedOrigins().has(origin)) {
+    const own = !!origin && !!options.ownHost && onOwnHost(req, origin);
+    if (!origin || !(own || allowedOrigins().has(origin))) {
       res.status(403).json({ error: "Origin not allowed" });
       return false;
     }
@@ -171,7 +184,7 @@ export function guardTokenRoute(
     entry.count += 1;
     if (entry.count > limit) {
       res.setHeader("Retry-After", String(Math.ceil((entry.resetAt - now) / 1000)));
-      res.status(429).json({ error: "Too many requests" });
+      res.status(429).json(options.tooMany ?? { error: "Too many requests" });
       return false;
     }
   }

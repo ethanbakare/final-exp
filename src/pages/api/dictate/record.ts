@@ -2,6 +2,7 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import * as recorder from 'node-record-lpcm16';
 import WebSocket from 'ws';
+import { countTry, withinLimits } from '@/lib/demoLimits';
 
 let recordingInstance: recorder.Recording | null = null;
 let wsInstance: WebSocket | null = null;
@@ -37,6 +38,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   switch (action) {
     case 'start': {
+      if (!withinLimits(req, res, 'dictate')) return;
+      countTry(req, 'dictate');
       console.log('Starting new recording session');
       if (recordingInstance || wsInstance) {
         try {

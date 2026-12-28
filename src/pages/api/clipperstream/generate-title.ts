@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { generateClipTitle } from '../../../projects/clipperstream/api/titleGenerator';
 import { logger } from '../../../projects/clipperstream/utils/logger';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, TRIES_PER_DAY, withinLimits } from '@/lib/demoLimits';
 
 const log = logger.scope('API/generate-title');
 
@@ -30,6 +31,9 @@ interface ErrorResponse {
    API HANDLER
    ============================================ */
 
+// Texts made from a recording: room for every recording and its additions
+const TEXT_LIMITS = { perMinute: 20, perDay: TRIES_PER_DAY * 4, everybodyPerDay: 1200 };
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<TitleResponse | ErrorResponse>
@@ -45,6 +49,7 @@ export default async function handler(
       success: false
     });
   }
+  if (!withinLimits(req, res, 'generate-title', TEXT_LIMITS)) return;
 
   try {
     // Check for OpenAI API key
@@ -85,6 +90,7 @@ export default async function handler(
     log.debug('Calling title generator service');
     const title = await generateClipTitle(transcription, apiKey);
     
+    countTry(req, 'generate-title');
     log.info('Title generated successfully', { title });
     
     // Return the generated title

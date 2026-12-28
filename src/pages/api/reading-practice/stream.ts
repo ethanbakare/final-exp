@@ -3,6 +3,7 @@ import { NextApiResponse } from 'next'
 import OpenAI from 'openai'
 import { WebSocketServer } from 'ws'
 import { Socket } from 'net'
+import { countTry, withinLimits } from '@/lib/demoLimits'
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
@@ -28,6 +29,9 @@ export const config = {
 }
 
 export default function handler(req: NextApiRequest, res: NextApiResponse) {
+  if (!withinLimits(req, res, 'reading-practice')) return
+  countTry(req, 'reading-practice')
+
   if (!wss) {
     // Initialize WebSocket server
     wss = new WebSocketServer({ 

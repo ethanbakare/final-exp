@@ -3,6 +3,7 @@ import formidable, { Fields, Files } from 'formidable';
 import fs from 'fs';
 import { transcribeAudio } from '../../../projects/clipperstream/api/deepgramProvider';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, MAX_AUDIO_BYTES, withinLimits } from '@/lib/demoLimits';
 // TEMPORARY: For VPN testing
 import { transcribeWithWhisper } from '../../../projects/clipperstream/api/whisperProvider';
 
@@ -47,7 +48,7 @@ const parseForm = async (req: NextApiRequest): Promise<{
 }> => {
   return new Promise((resolve, reject) => {
     const form = formidable({
-      maxFileSize: 10 * 1024 * 1024, // 10MB limit
+      maxFileSize: MAX_AUDIO_BYTES,
     });
     
     form.parse(req, (err: Error | null, fields: Fields, files: Files) => {
@@ -69,6 +70,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       details: 'This endpoint only accepts POST requests'
     });
   }
+  if (!withinLimits(req, res, 'clipstream')) return;
 
   try {
     // TEMPORARY: Check for provider parameter (for VPN testing)
@@ -196,9 +198,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         throw new Error('OpenAI API key is not configured');
       }
       result = await transcribeWithWhisper(audioData, mimeType, openaiKey);
+      countTry(req, 'clipstream', result.duration);
     } else {
       console.log('[API] Using Deepgram provider');
-      result = await transcribeAudio(audioData, mimeType, deepgramKey);
+      result = await transcribeAudio(audioData, mimeType, deepgramKey, (seconds) => countTry(req, 'clipstream', seconds));
     }
 
     // Clean up temporary file

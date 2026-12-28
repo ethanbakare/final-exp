@@ -182,6 +182,7 @@ export async function parseReceiptImage(base64Image: string, mimeType: string): 
     },
     config: {
       responseMimeType: "application/json",
+      maxOutputTokens: 16000, // several times the longest receipt
       responseSchema: EXPENSE_SCHEMA,
       // Raised from 0 to give Gemini reasoning capacity for multi-step
       // currency detection (symbols → ISO codes → location context).
@@ -279,6 +280,7 @@ export async function parseVoiceAudio(base64Audio: string, mimeType: string): Pr
     },
     config: {
       responseMimeType: "application/json",
+      maxOutputTokens: 16000, // several times the longest receipt
       responseSchema: VOICE_ENTRIES_SCHEMA,
       // Unlike the receipt path (thinkingBudget: 0), the voice path
       // legitimately needs reasoning capacity: Gemini has to listen

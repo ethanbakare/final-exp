@@ -55,6 +55,7 @@ import { groupEntriesByDay } from '../utils/dataUtils';
 import { blobToBase64, fileToBase64 } from '../utils/fileUtils';
 import type { ExpenseEntry } from '../types/trace.types';
 import { SAMPLE_RECEIPTS, type SampleReceipt } from '../data/sample-receipts';
+import { limitMessage } from '../utils/limitMessage';
 
 // Minimum audio blob size (~1 second of webm audio)
 const MIN_AUDIO_BLOB_SIZE = 1000;
@@ -247,7 +248,13 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
         body: JSON.stringify({ base64Audio, mimeType: 'audio/webm' }),
         signal: cancelSignal, // [DEMO-SHOWCASE]
       });
+      const limited = await limitMessage(response, 'Recording too long for the demo');
       if (!isStillCurrentRun(myRun)) return; // [DEMO-SHOWCASE]
+      if (limited) {
+        showError(limited);
+        setNavbarState('idle');
+        return;
+      }
 
       if (!response.ok) {
         const data = await response.json().catch(() => ({}));
@@ -315,7 +322,13 @@ export const TraceCore: React.FC<TraceCoreProps> = ({
         body: JSON.stringify({ base64Image, mimeType: file.type }),
         signal: cancelSignal, // [DEMO-SHOWCASE]
       });
+      const limited = await limitMessage(response, 'Photo too large for the demo');
       if (!isStillCurrentRun(myRun)) return; // [DEMO-SHOWCASE]
+      if (limited) {
+        showError(limited);
+        setNavbarState('idle');
+        return;
+      }
 
       if (!response.ok) {
         showError("That doesn't look like a receipt");

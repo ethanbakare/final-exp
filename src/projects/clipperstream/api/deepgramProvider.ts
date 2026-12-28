@@ -49,7 +49,8 @@ function logError(...args: any[]) {
 export async function transcribeAudio(
   audioBuffer: Buffer,
   mimeType: string,
-  apiKey: string
+  apiKey: string,
+  onLength?: (seconds: number) => void
 ): Promise<TranscriptionResult> {
   // ========================================
   // INPUT VALIDATION
@@ -139,6 +140,7 @@ export async function transcribeAudio(
     const alternative = channel?.alternatives?.[0];
     const transcript = alternative?.transcript || '';
     const duration = result.metadata?.duration || 0;
+    onLength?.(duration); // also when nobody speaks in it
     
     log('📊 Transcription details:', {
       transcriptLength: transcript.length,

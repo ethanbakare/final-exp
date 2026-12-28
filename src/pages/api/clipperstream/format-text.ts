@@ -5,6 +5,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { formatTranscription } from '../../../projects/clipperstream/api/textFormatter';
 import { logger } from '../../../projects/clipperstream/utils/logger';
 import { errorSummary } from '@/lib/safeError';
+import { countTry, TRIES_PER_DAY, withinLimits } from '@/lib/demoLimits';
 
 const log = logger.scope('API/format-text');
 
@@ -24,6 +25,11 @@ interface ErrorResponse {
   success: false;
 }
 
+const MAX_TEXT = 12_000;
+
+// Texts made from a recording: room for every recording and its additions
+const TEXT_LIMITS = { perMinute: 20, perDay: TRIES_PER_DAY * 4, everybodyPerDay: 1200 };
+
 export default async function handler(
   req: NextApiRequest,
   res: NextApiResponse<FormatResponse | ErrorResponse>
@@ -39,6 +45,7 @@ export default async function handler(
       success: false
     });
   }
+  if (!withinLimits(req, res, 'format-text', TEXT_LIMITS)) return;
 
   try {
     // Check for OpenAI API key
@@ -58,10 +65,19 @@ export default async function handler(
     const { rawText, existingFormattedContext }: FormatRequest = req.body;
 
     // Validate raw text
-    if (!rawText || rawText.trim().length === 0) {
+    if (typeof rawText !== 'string' || rawText.trim().length === 0) {
       return res.status(400).json({
         error: 'Invalid request',
         details: 'Raw text cannot be empty',
+        success: false
+      });
+    }
+
+    // Far more than anybody says in five minutes
+    if (rawText.length > MAX_TEXT || (existingFormattedContext && typeof existingFormattedContext !== 'string')) {
+      return res.status(413).json({
+        error: 'Text too long',
+        details: 'This text is too long for the demo.',
         success: false
       });
     }
@@ -78,6 +94,7 @@ export default async function handler(
       existingFormattedContext
     );
 
+    countTry(req, 'format-text');
     log.info('Text formatted successfully');
 
     // Return formatted text

@@ -2,6 +2,7 @@ import type { NextApiRequest, NextApiResponse } from 'next';
 import formidable, { Fields, Files, File as FormidableFile } from 'formidable';
 import fs from 'fs';
 import { UpstreamHttpError, errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, MAX_AUDIO_BYTES, withinLimits } from '@/lib/demoLimits';
 
 // Disable body parser for file upload
 export const config = {
@@ -27,7 +28,7 @@ type ErrorResponse = {
  * Parse form data
  */
 const parseForm = async (req: NextApiRequest): Promise<{ fields: Fields; files: Files }> => {
-  const form = formidable({ keepExtensions: true });
+  const form = formidable({ keepExtensions: true, maxFileSize: MAX_AUDIO_BYTES });
   
   return new Promise((resolve, reject) => {
     form.parse(req, (err, fields, files) => {
@@ -47,6 +48,7 @@ export default async function handler(
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!withinLimits(req, res, 'voice-interface')) return;
 
   try {
     // Get API key
@@ -106,6 +108,7 @@ export default async function handler(
     const transcript = result.results?.channels?.[0]?.alternatives?.[0]?.transcript || '';
     const confidence = result.results?.channels?.[0]?.alternatives?.[0]?.confidence || 0;
     const duration = result.metadata?.duration || 0;
+    countTry(req, 'voice-interface', duration);
 
     if (!transcript) {
       return res.status(400).json({

@@ -2,6 +2,7 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { GameState } from '../../../projects/tictactoe/types/game';
 import { getAIMove, validateMove, AIPlayer } from '../../../projects/tictactoe/api/ArenaApi';
 import { errorSummary } from '@/lib/safeError';
+import { countTry, withinLimits } from '@/lib/demoLimits';
 
 // =============================================
 // T-09: Arena API Endpoint - AI Orchestration
@@ -38,6 +39,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(405).json({ error: 'Method not allowed' });
     return;
   }
+  if (!withinLimits(req, res, 'tictactoe', { perMinute: 60, perDay: 200, everybodyPerDay: 1500 })) return;
   
   try {
     const { gameState, currentPlayer, requestId }: AIRequestPayload = req.body;
@@ -60,6 +62,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     
     // Get AI move
     const aiResponse = await getAIMove(gameState, currentPlayer);
+    countTry(req, 'tictactoe');
     
     if (!aiResponse.success) {
       // aiResponse.error is ArenaApi's own text (status only, no provider body).

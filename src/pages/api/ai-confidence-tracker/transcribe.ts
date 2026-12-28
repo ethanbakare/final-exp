@@ -3,6 +3,7 @@ import formidable, { Fields, Files } from 'formidable';
 import fs from 'fs';
 import { processAudioWithDeepgram } from '../../../projects/ai-confidence-tracker/api/DeepgramApi';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
+import { countTry, MAX_AUDIO_BYTES, TOO_LONG_TEXT, withinLimits } from '@/lib/demoLimits';
 
 // Define the shape of formidable file to help TypeScript
 interface FormidableFile {
@@ -28,7 +29,7 @@ const parseForm = async (req: NextApiRequest): Promise<{
 }> => {
   return new Promise((resolve, reject) => {
     const form = formidable({
-      maxFileSize: 10 * 1024 * 1024, // 10MB limit
+      maxFileSize: MAX_AUDIO_BYTES,
     });
     
     form.parse(req, (err: Error | null, fields: Fields, files: Files) => {
@@ -42,6 +43,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
+  if (!withinLimits(req, res, 'confidence')) return;
 
   try {
     // Check for Deepgram API key
@@ -116,7 +118,8 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const result = await processAudioWithDeepgram(
       audioData,
       mimeType,
-      apiKey
+      apiKey,
+      (seconds) => countTry(req, 'confidence', seconds)
     );
 
     // Clean up temporary file
@@ -131,6 +134,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(200).json(result);
     
   } catch (error) {
+    // Over the size limit: the same again next time, so it says why.
+    if ((error as { httpCode?: number } | null)?.httpCode === 413) {
+      return res.status(413).json({ error: 'Recording too long', details: TOO_LONG_TEXT });
+    }
+
     // Name + status only: provider/SDK error text never reaches logs or the browser.
     console.error('Error processing audio:', errorSummary(error));
     

@@ -4,6 +4,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import * as recorder from 'node-record-lpcm16';
 import { Socket } from 'net';
 import { IncomingMessage } from 'http';
+import { countTry, withinLimits } from '@/lib/demoLimits';
 
 const wsServer = new WebSocketServer({ noServer: true });
 const clients = new Set<WebSocket>();
@@ -127,6 +128,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
   if (req.method === 'POST') {
     const action = req.body.action;
     if (action === 'start') {
+      if (!withinLimits(req, res, 'dictate')) return;
+      countTry(req, 'dictate');
       startRecording();
       res.json({ status: 'started' });
     } else if (action === 'stop') {
