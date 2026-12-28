@@ -13,7 +13,7 @@ const MOCK_ENTRIES = [
   {
     date: '13th Apr',
     dateOriginal: '2026-04-13',
-    total: '18.47',
+    total: '17.47',
     merchants: [
       {
         merchantName: 'Tesco',
@@ -79,7 +79,7 @@ export const TraceSim: React.FC<TraceSimProps> = ({ onLoopRestart }) => {
     at(PHASE_IDLE + PHASE_RECORDING + PHASE_PROCESSING, () => {
       setSimState('results');
       setDays(MOCK_ENTRIES);
-      setGrandTotal('18.47');
+      setGrandTotal('17.47');
     });
     at(PHASE_IDLE + PHASE_RECORDING + PHASE_PROCESSING + PHASE_RESULTS, () => {
       onLoopRestart?.();

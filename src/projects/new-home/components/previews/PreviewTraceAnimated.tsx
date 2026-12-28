@@ -5,7 +5,7 @@
  * loop: idle → recording → processing → results → pause → restart.
  * The loop itself lives in the shared useTraceSimLoop hook.
  *
- * Uses the existing £720.97 dummy data, NOT TraceSim's £18.47.
+ * Uses the existing £720.97 dummy data, NOT TraceSim's £17.47.
  */
 import React from 'react';
 import traceStyles from '@/projects/trace/styles/trace.module.css';

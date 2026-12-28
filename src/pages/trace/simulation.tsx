@@ -19,7 +19,7 @@ const MOCK_ENTRIES = [
   {
     date: '13th Apr',
     dateOriginal: '2026-04-13',
-    total: '18.47',
+    total: '17.47',
     merchants: [
       {
         merchantName: 'Tesco',
@@ -93,7 +93,7 @@ export default function TraceSimulation() {
       // Show results
       setSimState('results');
       setDays(MOCK_ENTRIES);
-      setGrandTotal('18.47');
+      setGrandTotal('17.47');
     });
     at(T4, () => {
       // Pause phase — clear entries, hold
