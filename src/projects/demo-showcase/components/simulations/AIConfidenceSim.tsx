@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import styles from '@/projects/ai-confidence-tracker/styles/ai-tracker.module.css';
 import { TranscriptBar } from '@/projects/ai-confidence-tracker/components/ui/transcript-bar';
 import { TranscriptBoxNav, NavState } from '@/projects/ai-confidence-tracker/components/ui/transcript-box-nav';
@@ -16,9 +16,12 @@ const MOCK_WORDS = [
   { word: "wishes",       confidence: 0.97, category: 'high' as const },
 ];
 
-const MOCK_HIGHLIGHTS = MOCK_WORDS
+export interface SimWord { word: string; confidence: number; category: 'low' | 'medium' | 'high' }
+
+const highlightsOf = (words: SimWord[]) => words
   .map((w, i) => ({ wordId: i, confidenceLevel: w.category, percentage: `${Math.round(w.confidence * 100)}%` }))
   .filter(h => h.confidenceLevel !== 'high');
+const MOCK_HIGHLIGHTS = highlightsOf(MOCK_WORDS);
 const NO_HIGHLIGHTS: typeof MOCK_HIGHLIGHTS = []; // one and the same at every render
 
 // ─── Timing (ms) ────────────────────────────────────────────
@@ -36,11 +39,22 @@ type SimState = 'initial' | 'recording' | 'processing' | 'results';
 
 interface AIConfidenceSimProps {
   onLoopRestart?: () => void;
+  /** Shows the result, standing still: no loop, no waiting. */
+  still?: boolean;
+  /** Another sentence than the usual one. Give the same list at every render. */
+  words?: SimWord[];
+  /** The line below the badges while none is chosen. */
+  hint?: string;
 }
 
-export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart }) => {
-  const [simState, setSimState] = useState<SimState>('initial');
-  const [isCollapsed, setIsCollapsed] = useState(true);
+export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({
+  onLoopRestart,
+  still = false,
+  words: ownWords,
+  hint = 'Hover over a badge to view confidence score',
+}) => {
+  const [simState, setSimState] = useState<SimState>(still ? 'results' : 'initial');
+  const [isCollapsed, setIsCollapsed] = useState(!still);
   const [activeWordId, setActiveWordId] = useState<number | null>(null);
   const [badgeStates, setBadgeStates] = useState<Map<number, boolean>>(new Map());
   const [modelCopyActiveWordId, setModelCopyActiveWordId] = useState<number | null>(null);
@@ -93,14 +107,16 @@ export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart 
 
   // ── Start on mount ────────────────────────────────────────
   useEffect(() => {
+    if (still) return;
     scheduleFrom(0);
     return () => clearTimers();
-  }, [scheduleFrom, clearTimers]);
+  }, [scheduleFrom, clearTimers, still]);
 
   // ── Hover pause/resume ────────────────────────────────────
   // When user hovers over the simulation, pause all timers so they
   // can interact with badges. Resume from the same point on leave.
   useEffect(() => {
+    if (still) return;
     if (isHovered && !isPausedRef.current) {
       isPausedRef.current = true;
       const elapsed = Date.now() - loopStartRef.current;
@@ -110,7 +126,7 @@ export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart 
       isPausedRef.current = false;
       scheduleFrom(elapsedBeforePauseRef.current);
     }
-  }, [isHovered, clearTimers, scheduleFrom]);
+  }, [isHovered, clearTimers, scheduleFrom, still]);
 
   // ── Interaction handlers ──────────────────────────────────
   const clearInteraction = useCallback(() => {
@@ -131,8 +147,10 @@ export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart 
   const showResults = simState === 'results';
   const navState: NavState = simState;
   const textState: TextState = simState;
-  const transcriptText = showResults ? MOCK_TRANSCRIPT : '';
-  const highlights = showResults ? MOCK_HIGHLIGHTS : NO_HIGHLIGHTS;
+  const transcript = ownWords ? ownWords.map(w => w.word).join(' ') : MOCK_TRANSCRIPT;
+  const ownHighlights = useMemo(() => (ownWords ? highlightsOf(ownWords) : MOCK_HIGHLIGHTS), [ownWords]);
+  const transcriptText = showResults ? transcript : '';
+  const highlights = showResults ? ownHighlights : NO_HIGHLIGHTS;
   const isHighConfidenceState = highlights.length === 0 && transcriptText.length > 0;
 
   const getOrderedBadges = () => {
@@ -170,7 +188,7 @@ export const AIConfidenceSim: React.FC<AIConfidenceSimProps> = ({ onLoopRestart 
       return { text: 'Press the clear button to start new transcription', hasHighlight: false };
     }
     if (modelCopyActiveWordId === null) {
-      return { text: 'Hover over a badge to view confidence score', hasHighlight: false };
+      return { text: hint, hasHighlight: false };
     }
     const word = getWordFromId(modelCopyActiveWordId);
     const percentage = getPercentageFromId(modelCopyActiveWordId);
