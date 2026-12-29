@@ -107,8 +107,9 @@ export const ComicwoxPage: React.FC = () => (
     <Wall />
     <p className={s.credits}>{end.small}</p>
     <style jsx global>{`
-      .gnav { transition: translate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }
-      html[data-menu='away'] .gnav { translate: 0 -120%; }
+      /* menu and row travel the same way, so nothing shows between them; the menu's shadow goes once it has left */
+      .gnav { transition: translate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1), opacity 0s; }
+      html[data-menu='away'] .gnav { translate: 0 calc(8px - var(--site-nav-h, 8px)); opacity: 0; transition-delay: 0s, 0.32s; }
       @media (prefers-reduced-motion: reduce) { .gnav { transition: none; } }
     `}</style>
   </WorkPage>
@@ -116,7 +117,7 @@ export const ComicwoxPage: React.FC = () => (
 
 /**
  * Once the row of steps sticks, the site's menu gives its place to it on the way down and comes back on the way up.
- * It stays while its phone panel is open or a key has reached it.
+ * It stays while its phone panel is open or a key has reached it, and it is back when the steps are over.
  */
 const useMenuGivesWay = (row: React.RefObject<HTMLElement | null>) => {
   useEffect(() => {
@@ -130,9 +131,11 @@ const useMenuGivesWay = (row: React.RefObject<HTMLElement | null>) => {
       last = y;
       const menu = document.querySelector('.gnav');
       const inUse = !!menu?.querySelector('[aria-expanded="true"], :focus-visible');
-      const start = (row.current?.parentElement?.getBoundingClientRect().top ?? 0) + y;
-      if (way > 0 && y > start && !inUse) root.dataset.menu = 'away';
-      else if (way < 0 || y <= start) show();
+      const steps = row.current?.parentElement?.getBoundingClientRect();
+      const start = (steps?.top ?? 0) + y;
+      const over = !!steps && steps.bottom <= 0;
+      if (way < 0 || y <= start || over) show();
+      else if (!inUse) root.dataset.menu = 'away';
     };
     const onFocus = (e: FocusEvent) => {
       if (e.target instanceof Element && e.target.closest('.gnav')) show();

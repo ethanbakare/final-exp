@@ -147,7 +147,7 @@
 /* a part of the page */
 .main { max-width: 1072px; margin: auto; padding-inline: 24px; }
 .part { max-width: 1000px; margin: auto; padding: clamp(64px, 7.5vw, 104px) 0; }
-.part[id] { scroll-margin-top: calc(var(--bar) - 8px); }
+.part[id] { scroll-margin-top: calc(var(--bar) - 20px); }
 .part h2 { font-size: clamp(28px, 2.5vw, 36px); line-height: 1.15; letter-spacing: -0.026em; }
 .part p { font-size: 18px; line-height: 1.5; color: var(--soft); margin-top: 16px; text-wrap: pretty; }
 div + .main > .part:first-child { border-top: 1px solid var(--line); }
