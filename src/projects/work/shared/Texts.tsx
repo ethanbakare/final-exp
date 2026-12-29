@@ -17,7 +17,7 @@ export const Opening: React.FC<{ texts: OpeningText }> = ({ texts }) => (
       <h1>{texts.title}</h1>
       <p className={s.lead}>{texts.lead}</p>
       <p className={s.state}>{texts.state}</p>
-      <Link className={s.textLink} href={texts.link.href}>{texts.link.text}</Link>
+      <Link className={s.textLink} href={texts.link.href} data-sure>{texts.link.text}</Link>
     </div>
     <div className={s.answers}>
       {texts.answers.map((a) => (

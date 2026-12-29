@@ -1,13 +1,13 @@
 /**
- * An iPhone drops the click of a tap when something on the page becomes visible at
- * that moment. If a finger was lifted on a control inside `root` and no click follows,
- * the control is pressed here; a late click of that same tap is ignored. A finger that
- * only stops a rolling page presses nothing, and links are left to the phone.
- * Returns the function that stops it.
+ * An iPhone drops the click of a tap when something on the page becomes visible at that
+ * moment. If a finger was lifted on a control inside `root` (the whole page if none is
+ * given) and no click follows, the control is pressed here; a late click of that same tap
+ * is ignored. A finger that only stops a rolling page presses nothing, and links are left
+ * to the phone, except those marked data-sure. Returns the function that stops it.
  */
-const CONTROLS = 'button,summary,label,input[type=checkbox]';
+const CONTROLS = 'button,summary,label,input[type=checkbox],a[data-sure]';
 
-export function startSureTap(root: HTMLElement): () => void {
+export function startSureTap(root: HTMLElement = document.body): () => void {
   let start: { el: HTMLElement; x: number; y: number; t: number } | null = null;
   let timer: number | undefined;
   let pressed: HTMLElement | null = null;
