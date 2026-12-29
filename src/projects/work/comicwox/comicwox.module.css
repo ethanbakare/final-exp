@@ -138,7 +138,6 @@
   border-top: 3px solid var(--line);
   transition: color 0.25s, border-color 0.25s;
 }
-.steps span { opacity: 0.6; margin-right: 0.5em; }
 /* only the step one is in is bright: a row that fills up would look like the slider */
 .done a { border-color: var(--passed); }
 .current a { color: var(--ink); border-color: var(--ink); }

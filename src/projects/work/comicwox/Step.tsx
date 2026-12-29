@@ -7,7 +7,7 @@ import s from './comicwox.module.css';
 
 type StepText = { step: string; title: string; text: string; built: string; able: string };
 
-/** Number, name, heading and text of a step; number and name are written as in the row of steps. */
+/** Number, name, heading and text of a step. */
 export const StepHead: React.FC<{ number: number; texts: StepText }> = ({ number, texts }) => (
   <>
     <p className={s.kicker}>

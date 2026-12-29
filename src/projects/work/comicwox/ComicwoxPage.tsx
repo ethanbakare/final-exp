@@ -178,12 +178,7 @@ const StepsRow: React.FC = () => {
       <ol>
         {STEPS.map((step, i) => (
           <li key={step.id} className={i < now ? s.done : i === now ? s.current : undefined}>
-            <a href={`#${step.id}`} aria-current={i === now ? 'step' : undefined} data-sure>
-              <bdi>
-                <span>{i + 1}</span>
-                {step.name}
-              </bdi>
-            </a>
+            <a href={`#${step.id}`} aria-current={i === now ? 'step' : undefined} data-sure>{step.name}</a>
           </li>
         ))}
       </ol>
