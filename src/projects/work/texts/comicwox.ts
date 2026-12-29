@@ -64,8 +64,8 @@ export const comicwox = {
   concept: {
     step: 'Concept',
     title: 'One brief, many answers',
-    text: 'AI agents design apart, from the same brief. Others look for faults in hands, sizes and gaps, and send the posters back until they hold. Then the system shows me the variants and tells me which one it would choose.',
-    built: 'Agents that design apart, and reviewers who don’t know whose work they see.',
+    text: 'Several AI agents each design from the same brief, without seeing each other’s work. Others check hands, sizes and gaps, and send posters back until they’re right. Then the system shows me the variants and tells me which one it would choose.',
+    built: 'Agents that design separately, and reviewers who don’t know whose work they see.',
     able: 'Judge its own work, and improve it before I see it.',
     stagesLabel: 'Stages of the concepts',
     /* a button shows the picture with its number, counted from 0 */
@@ -91,7 +91,7 @@ export const comicwox = {
   composition: {
     step: 'Composition',
     title: 'Tested before it is drawn',
-    text: 'The system came up with this one: a crowd lit by its phones. It tried the idea as dots, then as flat phones, before it drew the picture.',
+    text: 'The system had an idea: a crowd lit by its phones. It tried it as dots, then as flat shapes, before drawing the picture.',
     built: 'A rough stage before the drawing, checked at phone size.',
     able: 'Propose an idea, and test it before drawing it.',
     stagesLabel: 'Stages of the slide',
@@ -174,8 +174,8 @@ export const comicwox = {
   },
 
   rules: {
-    title: 'Each sticker left a rule',
-    text: 'The lessons were written down, so the next sticker could start from them.',
+    title: 'Every sticker taught it something',
+    text: 'Each lesson became a written rule, so the next sticker started from a better place.',
     list: [
       { day: '14 November', rule: 'Draw an icon with its own outline.', file: 'u1.webp', description: 'Rice ball, ramen and a game controller as stickers' },
       { day: '15 November', rule: 'Show it an approved sticker, not a description.', file: 'u2.webp', description: 'Cosplay is an art form, as a black sticker' },
@@ -189,7 +189,7 @@ export const comicwox = {
   review: {
     step: 'Review',
     title: 'When words fail, it draws',
-    text: 'The written instruction sent an arm up through the floor. By then the system checked its layouts and measured its objects, and it saw that words were the problem. So it sketched the right place on the poster and sent that along, unasked. All six new arms came in from the side.',
+    text: 'One arm came back growing out of the floor. The system saw that words weren’t enough, so it sketched the right place on the poster and sent that along, unasked. All six new arms came in from the side.',
     built: 'A layout check, reviewers with fixed roles, and a ruler for objects.',
     able: 'Turn a mistake into a rule, and enforce it itself.',
     stagesLabel: 'Before, sketch, after',
@@ -349,7 +349,7 @@ export const comicwox = {
       },
       {
         day: '16 December',
-        built: 'Designing apart, judging blind, measuring',
+        built: 'Separate designs, blind reviews, exact measuring',
         posts: [
           { day: '16 Dec', file: 't24.webp', description: 'Four comics for the holidays' },
           { day: '21 Dec', file: 't25.webp', description: 'Anime fan bingo, film' },
@@ -367,7 +367,7 @@ export const comicwox = {
 
   end: {
     title: 'Over 120 designs in two months',
-    text: 'Across 26 posts. The system brings the options, and I choose what goes out.',
+    text: 'Across 26 posts, from a system I designed and built. It brings the options, and I choose what goes out.',
     more: { text: 'See more projects', href: '/projects' },
     read: { text: 'readcomicwox.com', href: 'https://readcomicwox.com' },
     /* spoken by screen readers; the button itself shows a sign */
