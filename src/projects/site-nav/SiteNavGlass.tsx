@@ -105,6 +105,7 @@ export const GLASS_NAV_ITEMS: Item[] = [
   { key: 'home', label: 'Home', href: '/' },
   { key: 'projects', label: 'Projects', href: '/projects' },
   { key: 'demos', label: 'Demos', href: '/demo-showcase' },
+  { key: 'about', label: 'About', href: '/about' },
 ];
 
 
@@ -171,6 +172,9 @@ const PAGE_NAMES: [string, string][] = [
   ['/portfolio2025/actdeck', 'ACT'],
   ['/madeforhumans', 'Made for Humans'],
   ['/about', 'About'],
+  ['/work/trace', 'Trace'],
+  ['/work/ai-confidence', 'AI Confidence'],
+  ['/work/clipstream', 'Clipstream'],
 ];
 const pageNameFor = (pathname: string) => PAGE_NAMES.find(([r]) => underRoute(pathname, r))?.[1] ?? 'Menu';
 
@@ -302,6 +306,7 @@ type Props = {
  *  /portfolio2025/activeledger and /logo open on a dark hero, so they stay dark. */
 const LIGHT_ROUTES = [
   '/about',
+  '/work',
   '/clipperstream',
   '/ai-confidence-tracker',
   '/trace',
@@ -322,6 +327,10 @@ const DOCKED_NAV_H = 61;
  *  /trace: ProjectPageBackground drops its white margin at max-width 768px, leaving #965935
  *  behind the bar. */
 const PHONE_MID_ROUTES = ['/trace', '/ollama'];
+
+/** Pages that are light or dark after the visitor's own setting: the bar goes with them. */
+const SYSTEM_ROUTES = ['/about', '/work'];
+const DARK_MQ = '(prefers-color-scheme: dark)';
 const PHONE_MQ = '(max-width: 768px)';
 
 const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile = false, initialActive = 'projects', tone, autoTone: autoToneProp, initialMenuOpen = false, rim, tuning, dock = 'float', site }) => {
@@ -345,8 +354,18 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
     mq.addEventListener('change', on);
     return () => mq.removeEventListener('change', on);
   }, []);
+  // The same for the visitor's dark setting on SYSTEM_ROUTES.
+  const [systemDark, setSystemDark] = useState(false);
+  useLayoutEffect(() => {
+    const mq = window.matchMedia(DARK_MQ);
+    const on = () => setSystemDark(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const bySystem = !embedded && SYSTEM_ROUTES.some((r) => underRoute(router.pathname, r));
   const phoneMid = !embedded && PHONE_MID_ROUTES.some((r) => underRoute(router.pathname, r));
-  const resolvedTone: Tone = tone ?? autoTone ?? (phoneMid && phone ? 'mid' : routeTone);
+  const resolvedTone: Tone = tone ?? autoTone ?? (phoneMid && phone ? 'mid' : bySystem && systemDark ? 'dark' : routeTone);
   const siteTuning = site ? (resolvedTone === 'light' ? site.light : site.dark) : undefined;
   const barRef = useRef<HTMLDivElement>(null);
   const docked = dock === 'docked' && variant === 'clay';
@@ -566,7 +585,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
 
   const activeLabel = GLASS_NAV_ITEMS.find((i) => i.key === active)?.label ?? (embedded ? 'Menu' : pageNameFor(router.pathname));
 
-  const flip = phoneMid && !tone && routeTone === 'light';
+  const flip = !tone && routeTone === 'light' && (phoneMid ? { query: PHONE_MQ, cls: 'tm' } : bySystem ? { query: DARK_MQ, cls: 'td' } : null);
   return (
     <>
     <div
@@ -1819,10 +1838,10 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
     </div>
     {flip && (
       // Server-rendered HTML only: runs while the page is parsed, before first paint, so a phone
-      // never shows the light frost for a frame. React then agrees (phone state above).
+      // (or a dark page) never shows the light frost for a frame. React then agrees (states above).
       <script
         dangerouslySetInnerHTML={{
-          __html: `(function(){var s=document.currentScript,g=s&&s.previousElementSibling;if(g&&window.matchMedia(${JSON.stringify(PHONE_MQ)}).matches){g.className=g.className.replace(/(^| )tl( |$)/,'$1tm$2');${tuning ? '' : `g.setAttribute('style',${JSON.stringify(tuningCss(site?.dark))});`}}})();`,
+          __html: `(function(){var s=document.currentScript,g=s&&s.previousElementSibling;if(g&&window.matchMedia(${JSON.stringify(flip.query)}).matches){g.className=g.className.replace(/(^| )tl( |$)/,'$1${flip.cls}$2');${tuning ? '' : `g.setAttribute('style',${JSON.stringify(tuningCss(site?.dark))});`}}})();`,
         }}
       />
     )}
