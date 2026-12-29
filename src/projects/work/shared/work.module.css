@@ -1,0 +1,260 @@
+/* What the case studies have in common. Everything hangs under .page, so no other page is touched.
+   :where() keeps the plain element rules weak: any class wins over them. */
+
+.page {
+  --bg: #fff;
+  --ink: #131211;
+  --soft: #4b4846;
+  --mute: #76716d;
+  --line: #eeecea;
+  --panel: #f9f8f6;
+  --card: #fff;
+  --blue: #1a86ff;
+  --shadow: 0 1px 2px #0000000a, 0 8px 24px -8px #0000001c;
+  --note-edge: #0000000a;
+  --choice-edge: #e6e3df;
+  --phone-edge: #0000001f;
+  --screen: #fff;
+  --screen-ink: #111;
+
+  padding-top: var(--site-nav-h, 0px);
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: light dark;
+  font: 400 18px/1.5 var(--work-inter), system-ui, sans-serif;
+  letter-spacing: -0.011em;
+  overflow-wrap: break-word;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+/* Only on a screen: paper always gets the light set. */
+@media screen and (prefers-color-scheme: dark) {
+  .page {
+    --bg: #0f0e0e;
+    --ink: #f4f2f0;
+    --soft: #b3aeaa;
+    --mute: #8f8a86;
+    --line: #262423;
+    --panel: #1a1918;
+    --card: #242221;
+    --note-edge: #ffffff12;
+    --choice-edge: #3a3735;
+    --phone-edge: #55524f;
+    --screen: #000;
+    --screen-ink: #fff;
+  }
+}
+@media print {
+  .page { color-scheme: light; }
+}
+
+/* plain elements */
+:where(.page) * { min-width: 0; }
+:where(.page) :where(p, h1, h2, h3) { margin: 0; }
+:where(.page) :where(h1, h2) { font-weight: 500; letter-spacing: -0.031em; text-wrap: balance; }
+:where(.page h1) { font-size: clamp(38px, 4vw, 52px); line-height: 1.05; }
+:where(.page h2) { font-size: clamp(32px, 3.3vw, 44px); line-height: 1.09; }
+:where(.page h3) { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
+:where(.page button) { font: inherit; color: inherit; letter-spacing: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.page) :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+:where(.page section) { padding-block: clamp(72px, 8.4vw, 120px); }
+:where(.page section + section) { border-top: 1px solid var(--line); }
+
+.wide { max-width: 1072px; margin: auto; padding-inline: 24px; }
+
+/* the stage at the top, with the real thing on it */
+.stage {
+  margin: 0 20px;
+  height: min(780px, calc(100svh - 96px));
+  min-height: 560px;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  color: #5e5e5e;
+  color-scheme: light;
+}
+
+/* title, lead and the three short answers */
+.opening { display: grid; grid-template-columns: minmax(0, 1fr); gap: 56px; }
+.opening p { text-wrap: pretty; }
+.opening .lead {
+  font-size: clamp(21px, 2vw, 25px);
+  line-height: 1.4;
+  color: var(--soft);
+  max-width: 34em;
+  margin-top: 20px;
+  letter-spacing: -0.018em;
+}
+.state { font-size: 15px; color: var(--mute); margin-top: 18px; }
+.textLink {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+.answers p { color: var(--soft); }
+
+/* a heading with its paragraphs */
+.heading { max-width: 660px; }
+.text { color: var(--soft); margin-top: 18px; text-wrap: pretty; }
+.text + .text { margin-top: 14px; }
+
+/* the pale panel; in a row or a pair --panel-h is its height */
+.panel { background: var(--panel); border-radius: 14px; position: relative; overflow: clip; }
+.row {
+  --panel-h: 532px;
+  display: grid;
+  column-gap: 48px;
+  grid-template-columns: minmax(0, 466px) minmax(0, 466px);
+  justify-content: space-between;
+  align-items: center;
+}
+.pair { --panel-h: 486px; display: grid; gap: 24px; margin-top: 52px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.row .panel, .pair .panel { height: var(--panel-h); }
+.caption { color: var(--soft); text-align: center; margin-top: 16px; font-size: 16px; text-wrap: pretty; }
+
+/* the small card that lies on a panel */
+.note {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow), 0 0 0 1px var(--note-edge);
+  padding: 15px 18px;
+  font-size: 17px;
+}
+.note small { display: block; font-size: 14px; color: var(--mute); margin-bottom: 3px; }
+
+/* the buttons that choose what a panel shows */
+.choices { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; }
+.choices button {
+  height: 44px;
+  padding: 0 19px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--choice-edge);
+  font-size: 16px;
+}
+.choices button[aria-pressed='true'] { background: var(--ink); color: var(--bg); box-shadow: none; }
+
+/* a phone with a picture of its screen; --w is its width */
+.phone {
+  --w: 292px;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--w);
+  padding: 7px;
+  background: #0b0b0b;
+  border-radius: 47px;
+  box-shadow: 0 0 0 1px var(--phone-edge), 0 26px 50px -34px #0009;
+}
+.screen { position: relative; border-radius: 40px; overflow: clip; background: var(--screen); color: var(--screen-ink); }
+.white .screen { background: #fff; color: #111; }
+.black .screen { background: #111; color: #fff; }
+.screen img { display: block; width: 100%; height: auto; max-width: none; }
+/* cut off by the lower edge of its panel */
+.phone.cut { top: 44px; border-radius: 47px 47px 0 0; padding-bottom: 0; }
+.cut .screen { border-radius: 40px 40px 0 0; }
+.status {
+  height: 42px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 20px 0 27px;
+  font: 600 13px/1 var(--work-inter), sans-serif;
+  letter-spacing: 0;
+  position: relative;
+}
+.status::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 9px;
+  width: 78px;
+  height: 23px;
+  margin-left: -39px;
+  border-radius: 20px;
+  background: #000;
+}
+.status svg { height: 10px; width: auto; }
+.homeBar { height: 19px; position: relative; }
+.homeBar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 7px;
+  width: 104px;
+  height: 4px;
+  margin-left: -52px;
+  border-radius: 9px;
+  background: currentcolor;
+}
+
+/* the end of the page */
+.end { border-top: 0; padding-top: 0; }
+.end::before { content: ''; display: block; border-top: 1px solid var(--line); margin-bottom: clamp(72px, 8.4vw, 120px); }
+.endStage {
+  margin-top: 48px;
+  border-radius: 20px;
+  min-height: 470px;
+  padding: 56px 20px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 30px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #5e5e5e;
+  color-scheme: light;
+}
+.go {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 24px;
+  border-radius: 99px;
+  background: #131211;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 500;
+}
+.small { max-width: 760px; margin: auto; text-wrap: balance; padding: 28px 24px 44px; text-align: center; font-size: 14px; color: var(--mute); }
+
+@media (max-width: 860px) {
+  .stage { margin: 0 10px; min-height: 404px; height: min(640px, calc(100svh - 84px)); border-radius: 20px; }
+  .answers { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .row { grid-template-columns: minmax(0, 1fr); gap: 36px; }
+  .textFirst > div:last-child { order: -1; }
+  .pair { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .note { left: 10px; right: 10px; }
+  .choices { gap: 8px; margin-bottom: 24px; }
+  .choices button { padding: 0 15px; }
+  .phone { --w: 266px; }
+  .phone.cut { top: 32px; }
+  .endStage { min-height: 440px; }
+}
+@media (max-width: 350px) {
+  .row { --panel-h: 590px; }
+  .note { font-size: 16px; padding: 12px 14px; }
+  .phone { --w: 226px; }
+  .status { padding: 7px 14px 0 19px; font-size: 12px; }
+  .status svg { height: 8px; }
+  .status::before { width: 58px; height: 19px; margin-left: -29px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page * { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; }
+}

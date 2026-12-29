@@ -51,12 +51,14 @@ type SimState = 'idle' | 'recording' | 'processing_audio' | 'results';
 
 interface TraceSimProps {
   onLoopRestart?: () => void;
+  /** Shows the loop's result, standing still, for a page whose reader wants no motion. */
+  still?: boolean;
 }
 
-export const TraceSim: React.FC<TraceSimProps> = ({ onLoopRestart }) => {
-  const [simState, setSimState] = useState<SimState>('idle');
-  const [days, setDays] = useState<typeof MOCK_ENTRIES>([]);
-  const [grandTotal, setGrandTotal] = useState('0.00');
+export const TraceSim: React.FC<TraceSimProps> = ({ onLoopRestart, still = false }) => {
+  const [simState, setSimState] = useState<SimState>(still ? 'results' : 'idle');
+  const [days, setDays] = useState<typeof MOCK_ENTRIES>(still ? MOCK_ENTRIES : []);
+  const [grandTotal, setGrandTotal] = useState(still ? '17.47' : '0.00');
   const timerRefs = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   const clearTimers = useCallback(() => {
@@ -88,9 +90,10 @@ export const TraceSim: React.FC<TraceSimProps> = ({ onLoopRestart }) => {
   }, [clearTimers, onLoopRestart]);
 
   useEffect(() => {
+    if (still) return;
     startLoop();
     return () => clearTimers();
-  }, [startLoop, clearTimers]);
+  }, [startLoop, clearTimers, still]);
 
   const navbarState: 'idle' | 'recording' | 'processing_audio' | 'processing_image' =
     simState === 'results' ? 'idle' : simState;

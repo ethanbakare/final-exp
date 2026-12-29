@@ -1,0 +1,267 @@
+/* What only the Trace case study has. A doubled class (.stage.stage) is there to win over the
+   shared rule of the same strength, whichever file comes first. */
+
+.page {
+  --frame-edge: #00000022;
+  --bank: #fff;
+  --wave: #9b9fa8;
+  --bill-edge: #e6e3df;
+  --box-edge: #e2dfdb;
+  --arrow: #c9c4bf;
+  --arrow-head: #8d8781;
+  --good: #2a9a5b;
+  --good-fill: #e9f7ef;
+  --warn-fill: #fff3ea;
+  --right-fill: #eaf6ee;
+  --wrong-fill: #fff1e6;
+  --print: #b9b4b0;
+}
+@media screen and (prefers-color-scheme: dark) {
+  .page {
+    --frame-edge: #4a4a4d;
+    --bank: #0b0b0b;
+    --wave: #7b7b80;
+    --bill-edge: #dcdcdc;
+    --box-edge: #3b3836;
+    --arrow: #57524e;
+    --arrow-head: #a39d97;
+    --good: #52c785;
+    --good-fill: #16301f;
+    --warn-fill: #3a2417;
+    --right-fill: #16301f;
+    --wrong-fill: #3a2417;
+    --print: #77716d;
+  }
+}
+
+/* the live card on its pattern */
+.stage.stage { background: #f3f0eb; }
+.live { width: 100%; display: grid; justify-items: center; }
+/* exactly the size of the demo's card */
+.room {
+  width: 360px;
+  height: 484px;
+  font: 400 16px/24px -apple-system, system-ui, sans-serif;
+  letter-spacing: normal;
+  color: #000;
+  text-wrap: wrap;
+  overflow-wrap: normal;
+}
+:where(.room) * { min-width: auto; }
+.pattern { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
+.grid { stroke: #e9e5de; }
+.voice { stroke: #dcd6cc; stroke-width: 3; }
+.thing { fill: #d8d1c6; stroke: none; }
+.line { fill: none; stroke: #d8d1c6; stroke-width: 3.2; }
+.cut { fill: none; stroke: #f3f0eb; stroke-width: 2.2; }
+.hole { fill: #f3f0eb; }
+
+/* the bank's phone */
+.bankPhone {
+  position: absolute;
+  left: 50%;
+  top: 44px;
+  transform: translateX(-50%);
+  width: 300px;
+  height: 740px;
+  border-radius: 54px;
+  padding: 4px;
+  background: linear-gradient(100deg, #55585c, #1d1e20 5%, #2b2c2f 50%, #1d1e20 95%, #606367);
+  box-shadow: 0 0 0 1px var(--frame-edge);
+}
+.bankPhone::before, .bankPhone::after { content: ''; position: absolute; width: 3px; border-radius: 2px; background: #3b3c3f; }
+.bankPhone::before { left: -3px; top: 150px; height: 58px; box-shadow: 0 74px #3b3c3f; }
+.bankPhone::after { right: -3px; top: 176px; height: 92px; }
+.bankScreen {
+  height: 100%;
+  border-radius: 50px;
+  border: 6px solid #000;
+  background: var(--bank);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font: 400 16px/1.34 var(--work-inter), sans-serif;
+  letter-spacing: -0.014em;
+  position: relative;
+}
+.bankStatus {
+  height: 50px;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 24px 0 34px;
+  font: 600 15px var(--work-inter), sans-serif;
+}
+.bankStatus::before { content: ''; position: absolute; left: 50%; top: 11px; width: 78px; height: 27px; margin-left: -39px; border-radius: 20px; background: #000; }
+.bankStatus svg { height: 12px; }
+.bank { padding: 4px 18px; font-size: 15px; letter-spacing: -0.015em; }
+.bank h4 { font: 500 24px/1.2 var(--work-inter), sans-serif; letter-spacing: -0.04em; margin: 8px 0 14px; }
+.payment { display: flex; align-items: center; gap: 11px; padding: 12px 0; border-top: 1px solid var(--line); }
+.payment i { flex: none; width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center; color: #fff; font: 600 16px var(--work-inter), sans-serif; }
+.payment span { white-space: nowrap; }
+.payment small { display: block; color: var(--mute); font-size: 13px; }
+.payment em { margin-left: auto; font-style: normal; font-weight: 500; white-space: nowrap; flex: none; }
+
+/* say it, or photograph it */
+.ways { margin-top: 52px; display: grid; grid-template-columns: minmax(0, 1fr) 400px; padding: 0 56px; gap: 30px; }
+.waysLeft { align-self: center; }
+.waysButtons.waysButtons { margin-bottom: 26px; }
+.said { margin-top: 36px; min-height: 330px; }
+.bubble { background: var(--card); border-radius: 20px; box-shadow: var(--shadow); padding: 22px 24px; font-size: 20px; line-height: 1.5; letter-spacing: -0.018em; max-width: 430px; }
+.wave { display: flex; align-items: center; gap: 3px; height: 34px; margin-top: 16px; }
+.wave i { width: 3px; border-radius: 3px; background: var(--wave); }
+.phones { place-self: center end; width: 300px; margin: 44px 20px 44px 0; display: grid; position: relative; }
+.phones .phone { --w: 300px; position: relative; grid-area: 1 / 1; left: auto; transform: none; align-self: start; opacity: 0; transition: opacity 0.3s; }
+.phones .on { opacity: 1; }
+
+/* hard photos */
+.photos { margin-top: 52px; padding: 40px 48px 46px; }
+.photosGrid { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 44px; align-items: center; font-size: 17px; }
+.table { height: 430px; border-radius: 16px; background: #cdb89d; display: grid; place-items: center; overflow: hidden; position: relative; }
+.table::after { content: ''; position: absolute; inset: 0; background: #120d0a; opacity: 0; transition: opacity 0.6s; }
+.receipt {
+  width: 246px;
+  background: #fffdf8;
+  color: #2b2723;
+  font: 500 13.5px/1.75 var(--trace-mono), monospace;
+  letter-spacing: -0.03em;
+  padding: 20px 18px 26px;
+  box-shadow: 0 18px 40px -18px #0006;
+  clip-path: polygon(0 0, 100% 0, 100% 98%, 95% 100%, 90% 98%, 85% 100%, 80% 98%, 75% 100%, 70% 98%, 65% 100%, 60% 98%, 55% 100%, 50% 98%, 45% 100%, 40% 98%, 35% 100%, 30% 98%, 25% 100%, 20% 98%, 15% 100%, 10% 98%, 5% 100%, 0 98%);
+  transition: transform 0.6s cubic-bezier(0.3, 0.8, 0.3, 1), filter 0.6s;
+}
+.receipt b { display: block; text-align: center; font-size: 17px; margin-bottom: 8px; font-weight: 700; }
+.receipt div { display: flex; justify-content: space-between; margin-inline: -5px; padding-inline: 5px; border-radius: 4px; transition: background 0.4s; }
+.receipt .total { border-top: 1px dashed #8b857d; margin-top: 8px; padding-top: 7px; font-weight: 600; font-size: 15px; }
+.receipt .marked { background: #ffb27a; }
+.flat .receipt { transform: scale(1.13); }
+.tilt .receipt { transform: perspective(620px) rotateX(38deg) rotateZ(22deg) scale(0.95); }
+.dark .receipt { transform: rotate(-7deg) scale(0.92); }
+.dark::after { opacity: 0.5; }
+
+/* what was read; the three results lie in one cell, so the longest gives the height */
+.read { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.read > * { grid-area: 1 / 1; }
+.spare { visibility: hidden; }
+.bill { border: 1px solid var(--bill-edge); border-radius: 12px; padding: 16px 18px; background: #fff; color: #111; box-shadow: var(--shadow); }
+.bill div { display: flex; gap: 9px; padding: 6px 0; }
+.bill u { text-decoration: none; color: #6d6d6d; width: 20px; font-size: 13px; padding-top: 1px; }
+.bill em { margin-left: auto; font-style: normal; font-weight: 600; white-space: nowrap; flex: none; }
+.bill .shop { color: #555; font-size: 15px; }
+.bill .shop em { font-weight: 400; }
+.bill .wrong { background: #ffe0ca; margin-inline: -8px; padding-inline: 8px; border-radius: 7px; }
+.bill .warning { border-top: 1px solid #ececec; margin-top: 6px; padding: 13px 0 2px; color: #b4500f; font-size: 15.5px; gap: 8px; align-items: center; }
+.below { font-size: 15px; color: var(--soft); margin-top: 14px; display: flex; gap: 9px; align-items: center; min-height: 23px; }
+.below i { width: 16px; height: 12px; border-radius: 4px; background: #ffb27a; flex: none; }
+
+.tests { display: grid; grid-template-columns: repeat(2, minmax(0, 380px)); gap: 28px; margin-top: 36px; }
+.tests > div { display: flex; flex-direction: column; justify-content: flex-start; }
+.tests b { display: block; font: 500 34px/1.15 var(--work-inter), sans-serif; letter-spacing: -0.04em; margin-bottom: 5px; }
+.tests p { color: var(--soft); }
+.few, .many { display: flex; height: 58px; flex: none; margin-bottom: 14px; align-items: flex-end; }
+.few { gap: 7px; }
+.few svg { flex: 0 1 24px; }
+.many { flex-wrap: wrap; gap: 6px; max-width: 250px; }
+
+/* the drawing of a receipt's way */
+.path { margin-top: 52px; padding: 40px 48px 36px; }
+.drawing svg { width: 100%; margin: auto; height: auto; overflow: visible; }
+.drawing .tall { display: none; }
+.box rect { fill: var(--card); stroke: var(--box-edge); stroke-width: 1.5; }
+.drawing text { font: 500 14.5px var(--work-inter), sans-serif; fill: var(--ink); letter-spacing: -0.01em; }
+.arrow > path { fill: none; stroke: var(--arrow); stroke-width: 2; }
+.drawing .arrow text { font-weight: 400; fill: var(--mute); }
+.box rect, .arrow > path { opacity: 0.42; }
+.lit rect, .arrow.lit > path { opacity: 1; }
+.drawing .box text { fill: var(--mute); }
+.drawing .lit.box text { fill: var(--ink); }
+.box.lit rect { stroke: var(--ink); }
+.arrow.lit > path { stroke: var(--ink); }
+.box.lit.goodBox rect { stroke: var(--good); fill: var(--good-fill); }
+.box.lit.warnBox rect { stroke: #e8742f; fill: var(--warn-fill); }
+.words { margin-top: 26px; color: var(--soft); min-height: 54px; max-width: 40em; }
+
+/* heights of the panels in the pairs */
+.short.short { --panel-h: 520px; }
+.high.high { --panel-h: 612px; }
+
+/* the card at the end */
+.endStage.endStage { background: #f3f0eb; }
+.cardLink { text-decoration: none; }
+.card {
+  width: min(372px, calc(100vw - 88px));
+  border-radius: 14px;
+  background: #1d1916;
+  color: #fff;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  font: 400 16px/1.3 'Open Runde', var(--work-inter), sans-serif;
+  letter-spacing: -0.015em;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 30px 60px -30px #0008;
+}
+.cardTotal { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 8px 12px 0; border-bottom: 1px solid #3c3835; background: #24211e; border-radius: 7px; flex: none; }
+.cardTotal span { font-size: 13px; color: #b5b0ac; border-left: 3px solid #ef4444; padding-left: 7px; line-height: 1; }
+.cardTotal b { font: 400 29px 'Open Runde', var(--work-inter), sans-serif; letter-spacing: -0.04em; white-space: nowrap; flex: none; }
+.cardTotal i { font-size: 0.62em; font-style: normal; margin-right: 1px; }
+.cardButtons { display: flex; gap: 11px; flex: none; padding-top: 10px; }
+.cardButtons span { flex: 1; height: 45px; border-radius: 99px; background: #cdcbc9; color: #33302d; display: flex; gap: 9px; align-items: center; justify-content: center; font-weight: 500; }
+
+@media (max-width: 1023px) {
+  .tilt .receipt { transform: perspective(620px) rotateX(38deg) rotateZ(22deg) scale(0.78); }
+}
+@media (max-width: 1000px) {
+  .drawing .flat { display: none; }
+  .drawing .tall { display: block; max-width: 420px; }
+}
+@media (max-width: 860px) {
+  .stage.stage { height: auto; min-height: 640px; padding-block: 28px; }
+  .bankPhone { width: 266px; top: 32px; }
+  .bankStatus { padding: 6px 17px 0 26px; }
+  .bankStatus::before { height: 25px; }
+  .bankStatus svg { height: 11px; }
+  .bank { padding: 4px 12px; font-size: 14px; letter-spacing: -0.01em; }
+  .bank h4 { font-size: 20px; }
+  .payment { gap: 9px; padding: 10px 0; }
+  .payment i { width: 34px; height: 34px; font-size: 14px; }
+  .payment small { font-size: 12px; }
+  .ways { grid-template-columns: minmax(0, 1fr); padding: 18px 16px 0; gap: 0; }
+  .waysButtons.waysButtons { margin-bottom: 18px; }
+  .said { margin-top: 0; min-height: 230px; display: grid; align-items: start; }
+  .bubble { max-width: none; font-size: 18px; padding: 18px 20px; }
+  .phones { justify-self: center; margin: 24px 0 32px; width: 266px; }
+  .phones .phone { --w: 266px; }
+  .photos { padding: 18px 14px 20px; }
+  .photosGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .table { height: 350px; }
+  .tests { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .path { padding: 20px 14px 22px; }
+  .words { min-height: 135px; padding-inline: 6px; }
+  .short.short { --panel-h: 470px; }
+  .high.high { --panel-h: 556px; }
+  .card { max-width: 352px; }
+}
+@media (max-width: 768px) {
+  .room { width: min(304px, 100%); height: 404px; }
+}
+@media (max-width: 374px) {
+  .receipt { width: min(246px, 86%); }
+  .flat .receipt { transform: none; }
+  .path { padding-inline: 8px; }
+  .drawing text { font-size: 16px; }
+}
+@media (max-width: 350px) {
+  .bankPhone { width: 240px; }
+  .bankStatus { padding: 6px 14px 0 20px; }
+  .bankStatus::before { width: 72px; height: 20px; margin-left: -36px; }
+  .bankStatus svg { height: 9px; }
+  .payment i { display: none; }
+  .phones { width: 226px; }
+  .phones .phone { --w: 226px; }
+  .words { min-height: 162px; }
+  .bankRow.bankRow, .high.high { --panel-h: 440px; }
+  .short.short { --panel-h: 380px; }
+}
