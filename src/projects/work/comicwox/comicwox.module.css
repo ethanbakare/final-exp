@@ -243,9 +243,9 @@ div + .main > .part:first-child { border-top: 1px solid var(--line); }
 .set { margin-top: 24px; }
 .set[hidden] { display: none; }
 .slides { gap: 10px; }
-/* on a computer the row runs on to the edge of the window; its last slide still ends with the text column */
+/* on a computer the row runs on to the edge of the window; where the whole set fits, it stands still */
 @media (min-width: 861px) {
-  .slides { --out: calc((100vw - min(1000px, 100vw - 48px)) / 2); margin-right: calc(-1 * var(--out)); padding-right: var(--out); }
+  .slides { --out: calc((100vw - min(1000px, 100vw - 48px)) / 2); margin-right: calc(-1 * var(--out)); padding-right: 24px; }
 }
 .slides img, .slides video { flex: none; width: 264px; height: auto; aspect-ratio: 4 / 5; border-radius: 14px; scroll-snap-align: start; }
 .films { gap: 20px; margin-top: 28px; align-items: start; }
