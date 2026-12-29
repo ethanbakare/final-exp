@@ -21,6 +21,8 @@ if (process.env.NODE_ENV === 'production' && fs.existsSync(source)) refusePublic
 const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true,
+  // only whether the email window can send, never the key itself; without it the buttons open the visitor's mail app
+  env: { MAIL_WINDOW: process.env.RESEND_API_KEY && process.env.MAIL_TO ? '1' : '' },
   // Phones on the LAN load the dev server by IP; list that origin so Next serves
   // /_next/* and the HMR socket to it (it warns about cross-origin dev requests
   // otherwise). Extra origins can be added with DEV_ORIGINS="a,b".

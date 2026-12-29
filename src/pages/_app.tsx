@@ -3,6 +3,7 @@ import type { AppProps } from "next/app";
 import { LoadingProvider } from '@/contexts/LoadingContext';
 import Head from 'next/head';
 import SiteNavGate from '@/projects/site-nav/SiteNavGate';
+import { MailHost } from '@/projects/mail/MailHost';
 import { pageTitleFor } from '@/projects/site-nav/SiteNavGlass';
 // ✅ NEW: Import auto-retry service and Zustand store
 import { useAutoRetry } from '@/projects/clipperstream/hooks/useAutoRetry';
@@ -27,6 +28,7 @@ export default function App({ Component, pageProps, router }: AppProps) {
       </Head>
       <SiteNavGate />
       <Component {...pageProps} />
+      <MailHost />
     </LoadingProvider>
   );
 }

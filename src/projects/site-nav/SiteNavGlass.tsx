@@ -13,7 +13,7 @@
  * 'clay' on phones (<= 520px, or a preview frame marked `forceMobile`) swaps
  * the link row for the portrait, the current page name and a Menu button
  * that opens a glass panel under the bar (Home / Projects / Demos, Contact
- * at the bottom). Contact opens the visitor's mail app (see openMail).
+ * at the bottom). The mail button opens the email window (see projects/mail).
  *
  * Used on the preview page (/showcase/site-nav) with `embedded` (renders
  * inside a box, links inert, active item held in local state so clicking
@@ -23,7 +23,8 @@ import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/router';
-import { openMail } from './openMail';
+import { pressMail } from '@/projects/mail/mail';
+import { MAIL_WORDS } from '@/projects/mail/words';
 import { navInter } from './navFont';
 
 /** clay  = the operator's Figma glass: transparent fill, light on the edges (default)
@@ -666,6 +667,12 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
 
         {/* ---- Phone pattern (<= 520px / 'narrow' frames): page name + menu button ---- */}
         <span className="pagename">{activeLabel}</span>
+        <button type="button" className="mailbtn" data-mail-button="" aria-label={MAIL_WORDS.button} onClick={(e) => !embedded && pressMail(e.currentTarget)}>
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <rect x="2.500" y="4.500" width="17" height="13" rx="3" />
+            <path d="M3.500 6.500 9.700 11.300a2.100 2.100 0 0 0 2.600 0L18.500 6.500" />
+          </svg>
+        </button>
         <button
           ref={menuBtnRef}
           type="button"
@@ -684,8 +691,8 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
         </button>
 
         <div className="contactwrap">
-          <button type="button" className="contact" aria-label="Contact: email Ethan" onClick={() => !embedded && openMail()}>
-            Contact
+          <button type="button" className="contact" data-mail-button="" onClick={(e) => !embedded && pressMail(e.currentTarget)}>
+            {MAIL_WORDS.button}
           </button>
         </div>
 
@@ -715,13 +722,13 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
           <button
             type="button"
             className="pchip"
-            aria-label="Contact: email Ethan"
-            onClick={() => {
+            onClick={(e) => {
               setMenuOpen(false);
-              if (!embedded) openMail();
+              // the menu closes first; the envelope beside the menu button stands for this one, which goes with the menu
+              if (!embedded) pressMail(e.currentTarget.closest('.bar')?.querySelector<HTMLElement>('.mailbtn') ?? null, 200);
             }}
           >
-            Contact
+            {MAIL_WORDS.button}
           </button>
         </div>
       </div>
@@ -1136,6 +1143,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
         /* ---- CLAY phone menu + Contact popover ---- */
         .pagename,
         .menubtn,
+        .mailbtn,
         .panel {
           display: none;
         }
@@ -1147,7 +1155,8 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
         .tl .pagename {
           color: #1b1b1d;
         }
-        .menubtn {
+        .menubtn,
+        .mailbtn {
           flex: none;
           box-sizing: border-box;
           width: 44px;
@@ -1164,6 +1173,19 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
           cursor: pointer;
           outline: none;
           transition: background-color 0.18s ease, transform 0.12s ease-out;
+        }
+        /* the envelope beside the menu button, 42px from middle to middle (8px gap taken back); it goes while the menu is open */
+        .mailbtn svg {
+          width: 21px;
+          height: 21px;
+          fill: none;
+          stroke: currentColor;
+          stroke-width: 1.7;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+        }
+        .mailbtn:has(+ .menubtn[aria-expanded='true']) {
+          visibility: hidden;
         }
         /* Hamburger carried over from the original home page navbar: two 18x2 lines,
            6px apart, that rotate into an X (+/-4px translate meets at the centre).
@@ -1191,16 +1213,20 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
           translate: 0 -4px;
           rotate: -45deg;
         }
-        .tl .menubtn {
+        .tl .menubtn,
+        .tl .mailbtn {
           color: #1b1b1d;
         }
-        .menubtn:active {
+        .menubtn:active,
+        .mailbtn:active {
           transform: scale(0.95);
         }
-        .menubtn:focus-visible {
+        .menubtn:focus-visible,
+        .mailbtn:focus-visible {
           box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
         }
-        .tl .menubtn:focus-visible {
+        .tl .menubtn:focus-visible,
+        .tl .mailbtn:focus-visible {
           box-shadow: 0 0 0 2px rgba(27, 27, 29, 0.7);
         }
         .contactwrap {
@@ -1399,7 +1425,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
             left: 50%;
             top: 50%;
             transform: translate(-50%, -50%);
-            max-width: calc(100% - 120px); /* symmetric: clears the mark (left) and the menu button (right) */
+            max-width: calc(100% - 158px); /* symmetric: clears the mark (left) and the two buttons (right) */
             pointer-events: none;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1407,9 +1433,13 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
             font-size: 15px;
             font-weight: 500; /* current page, as on desktop */
           }
-          .lens.clay .menubtn {
+          .lens.clay .mailbtn {
             display: flex;
             margin-left: auto;
+            margin-right: -10px;
+          }
+          .lens.clay .menubtn {
+            display: flex;
             margin-right: -6px; /* the 18px icon sits 13px inside its 44px box; pull the box out so the drawn icon mirrors the M */
           }
           .lens.clay .panel:not([hidden]) {
@@ -1439,16 +1469,20 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
           left: 50%;
           top: 50%;
           transform: translate(-50%, -50%);
-          max-width: calc(100% - 120px);
+          max-width: calc(100% - 158px);
           pointer-events: none;
           overflow: hidden;
           text-overflow: ellipsis;
           white-space: nowrap;
           font-size: 15px;
         }
-        .narrow.lens.clay .menubtn {
+        .narrow.lens.clay .mailbtn {
           display: flex;
           margin-left: auto;
+          margin-right: -10px;
+        }
+        .narrow.lens.clay .menubtn {
+          display: flex;
           margin-right: -6px;
         }
         .narrow.lens.clay .panel:not([hidden]) {
@@ -1552,12 +1586,12 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
         @media (max-width: 520px) {
           .dk.lens.clay .pagename {
             top: calc(50% + env(safe-area-inset-top, 0px) / 2);
-            max-width: calc(100% - 152px);
+            max-width: calc(100% - 158px);
           }
         }
         .dk.narrow.lens.clay .pagename {
           top: calc(50% + env(safe-area-inset-top, 0px) / 2);
-          max-width: calc(100% - 152px);
+          max-width: calc(100% - 158px);
         }
 
         /* ===================== DARK RIM VARIATIONS (preview, pick one) =====================
@@ -1789,6 +1823,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
           .gnav :global(.ghost),
           .gnav :global(.bar-ind),
           .menubtn,
+          .mailbtn,
           .hb-line,
           .panel :global(.pitem) {
             transition: none !important;

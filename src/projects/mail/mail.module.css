@@ -1,0 +1,169 @@
+/* The email window. States are attributes: on .root data-big, -tray, -tight; on .box data-closed, -glides, -held, -pulled, -plays (see window.ts).
+   On a phone, upright or on its side, the window is a tray from below (PHONE in window.ts). */
+.root {
+  --card: #fbfaf9; --glass: rgba(251, 250, 249, 0.97); --tag: rgba(249, 105, 0, 0.1); --tag-text: #f96900; --stripe: #ebbb99;
+  --head: #f3f3f3; --head-text: #6f6c69; --sheet: #fff; --rule: rgba(0, 0, 0, 0.25); --label: #76726e; --quiet: #696868; --ink: #252525; --error: #c2410c;
+  --button-line: #bcbbbb; --button-text: #5e5e5e; --button-on: #5e5e5e; --button-on-text: #fff; --button-on-edge: #3d3d3d; --slot: rgba(0, 0, 0, 0.22); --grip: #c4c0bb;
+  --sheet-shadow: 0 7.525px 8.695px rgba(0, 0, 0, 0.05), -0.836px 1.672px 0.585px rgba(0, 0, 0, 0.02);
+  --shadow: 0 0 0 0.5px #0000001a, 0 24px 60px -12px #0000003d, 0 6px 16px -6px #0000001f;
+  --shadow-held: 0 0 0 0.5px #0000001f, 0 40px 90px -16px #00000059, 0 10px 26px -8px #00000029;
+  --pad-top: 33.444px; --top: 87.378px; --under: 54.347px;
+  /* above the bar (10000) */
+  position: relative; z-index: 10010;
+  font: 400 16.722px/20px var(--mail-inter), -apple-system, system-ui, sans-serif; letter-spacing: normal; color: var(--ink); color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+}
+@media (prefers-color-scheme: dark) {
+  .root {
+    --card: #191817; --glass: rgba(25, 24, 23, 0.97); --tag: rgba(249, 105, 0, 0.16); --tag-text: #ff8a3d; --stripe: #c98a60;
+    --head: #2c2b2a; --head-text: #a29d98; --sheet: #232221; --rule: rgba(255, 255, 255, 0.2); --label: #a29d98; --quiet: #c2bfbc; --ink: #f1efed; --error: #ff9a5c;
+    --button-line: #5b5957; --button-text: #c9c6c3; --button-on: #e9e6e3; --button-on-text: #252525; --button-on-edge: #a5a19d; --slot: rgba(255, 255, 255, 0.17); --grip: #5f5c59;
+    --sheet-shadow: 0 7.525px 8.695px rgba(0, 0, 0, 0.28), -0.836px 1.672px 0.585px rgba(0, 0, 0, 0.12);
+    --shadow: 0 0 0 1px #ffffff14, 0 24px 60px -12px #000; --shadow-held: 0 0 0 1px #ffffff1f, 0 40px 90px -16px #000;
+    color-scheme: dark;
+  }
+}
+.root *, .root *::before, .root *::after { box-sizing: border-box; margin: 0; }
+.root button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+.veil { position: fixed; inset: 0; touch-action: none; background: #14100c66; opacity: 0; pointer-events: none; transition: opacity 0.28s; }
+.root[data-big] .veil, .root[data-tray] .veil { opacity: 1; pointer-events: auto; }
+
+.box { outline: 0; position: fixed; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: var(--pad-top) 20.903px 49.33px; border-radius: 17.558px; background: var(--glass); box-shadow: var(--shadow); overscroll-behavior: contain; transition: box-shadow 0.2s; }
+.box[data-glides] { transition: left 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
+.box[data-held] { box-shadow: var(--shadow-held); }
+.box[data-closed] { visibility: hidden; opacity: 0; transition: none; }
+
+/* edges and corners to pull; upper left and lower right always show that they can be */
+.pull { position: absolute; z-index: 4; touch-action: none; }
+.pull[data-pull='n'], .pull[data-pull='s'] { left: 14px; right: 14px; height: 12px; cursor: ns-resize; }
+.pull[data-pull='e'], .pull[data-pull='w'] { top: 14px; bottom: 14px; width: 12px; cursor: ew-resize; }
+.pull[data-pull*='n'] { top: -6px; }
+.pull[data-pull*='s'] { bottom: -6px; }
+.pull[data-pull*='w'] { left: -6px; }
+.pull[data-pull*='e'] { right: -6px; }
+.pull[data-pull='nw'], .pull[data-pull='se'] { width: 34px; height: 34px; cursor: nwse-resize; }
+.pull[data-pull='ne'], .pull[data-pull='sw'] { width: 22px; height: 22px; cursor: nesw-resize; }
+.pull[data-pull='nw']::after, .pull[data-pull='se']::after { content: ''; position: absolute; width: 10px; height: 10px; border: solid var(--grip); transition: border-color 0.15s; }
+.pull[data-pull='nw']::after { left: 14px; top: 14px; border-width: 2px 0 0 2px; border-radius: 7px 0 0 0; }
+.pull[data-pull='se']::after { right: 14px; bottom: 14px; border-width: 0 2px 2px 0; border-radius: 0 0 7px 0; }
+.pull[data-pull]:hover::after, .box[data-pulled] .pull::after { border-color: var(--button-text); }
+.root[data-big] .pull { display: none; }
+
+/* the tray's handle */
+.handle { display: none; flex: none; width: 38px; height: 5px; margin: 2px 0 4px; border-radius: 5px; background: var(--grip); }
+
+/* the head reaches up to the window's edge, so that it can be taken there */
+.top { flex: none; align-self: stretch; display: flex; justify-content: space-between; align-items: flex-end; margin-top: calc(-1 * var(--pad-top)); padding-top: var(--pad-top); height: calc(var(--top) + var(--pad-top)); }
+.tagPlace { height: 55px; padding-bottom: 30px; }
+.tag { display: block; height: 25px; padding: 3px 9px; border-radius: 15px; background: var(--tag); color: var(--tag-text); font-size: 16px; line-height: 19px; font-weight: 600; }
+
+/* the envelope: at rest the original, in movement a body, a letter and a flap in 37 pictures of 48 x 60, in rows of 8 */
+.envelope { position: relative; z-index: 1; width: 87.377px; height: 87.378px; }
+.fly { position: absolute; inset: 0; transform-origin: 43.69px 43.69px; will-change: transform; }
+.rest, .cell { position: absolute; left: 20px; top: 4px; width: 48px; height: 60px; }
+.rest { background: url(/images/mail/envelope-rest.webp) 0 0/48px 60px no-repeat; }
+.cell { opacity: 0.004; }
+.cell i { position: absolute; inset: 0; }
+.body { background: url(/images/mail/envelope-body.webp) 0 0/96px 60px no-repeat; }
+/* the front only where the letter passes: two soft edges on top of each other would show as an outline */
+.cell .front { background-position-x: -48px; clip-path: inset(0 7px 5px 7px); }
+.flap { overflow: hidden; }
+.flap b { position: absolute; left: 0; top: 0; width: 384px; height: 300px; background: url(/images/mail/envelope-flap.webp) 0 0/384px 300px no-repeat; will-change: transform; }
+.pocket { position: absolute; inset: -40px 0 6px; overflow: hidden; }
+.paper { position: absolute; left: 9px; top: 41px; width: 30px; height: 34px; background: #fff; border-top: 1px solid #ebbb99; border-radius: 0 0 1px 1px; box-shadow: 0 0 0 0.5px #0000001c, 0 1px 2px #0000001f; }
+.paper::after { content: ''; position: absolute; left: 4px; top: 10px; width: 15px; height: 1.2px; background: #c9c6c2; box-shadow: 0 4px #dcd9d5, 0 8px #dcd9d5; }
+
+/* the letter, and its empty place while it is away */
+.place { flex: 1; align-self: stretch; min-height: 0; position: relative; display: flex; flex-direction: column; }
+.slot { position: absolute; left: 0; right: 0; top: -5.853px; bottom: 0; border: 1.5px dashed var(--slot); border-radius: 0 0 8.361px 8.361px; opacity: 0; pointer-events: none; }
+.sheet { flex: 1; min-height: 0; position: relative; z-index: 2; display: flex; flex-direction: column; background: var(--sheet); border-radius: 0 0 8.361px 8.361px; box-shadow: var(--sheet-shadow); }
+.sheet::before { content: ''; position: absolute; left: 0; right: 0; top: -5.853px; height: 5.853px; background: var(--stripe); }
+.head { flex: none; display: flex; align-items: center; justify-content: space-between; height: 27.591px; padding: 0 16.722px; background: var(--head); color: var(--head-text); }
+.head h2 { font: 600 10.033px/12px var(--mail-inter), -apple-system, system-ui, sans-serif; letter-spacing: 1.003px; color: inherit; }
+.tools { display: flex; margin-right: -10px; }
+.tools button { position: relative; width: 32px; height: 27px; padding: 0; border: 0; background: none; color: inherit; display: grid; place-items: center; }
+.tools button::before { content: ''; position: absolute; inset: -9px -1px; }
+.tools button:hover { color: var(--ink); }
+.tools button:focus-visible { outline: 2px solid #f96900; outline-offset: -3px; border-radius: 7px; }
+.tools svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.tools .in, .root[data-big] .tools .out { display: none; }
+.root[data-big] .tools .in { display: block; }
+
+.row { flex: none; position: relative; display: flex; align-items: center; gap: 4.18px; height: 42.641px; margin: 0 7.943px; padding: 0 16.722px 0 8.361px; cursor: text; }
+.root .row { margin: 0 7.943px; }
+.row::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--rule); transform: scaleY(0.5); transform-origin: bottom; }
+.row span { flex: none; color: var(--label); }
+.sheet input, .sheet textarea { font: inherit; width: 100%; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; color: var(--ink); caret-color: #f96900; box-shadow: none; }
+/* a browser that fills in a field by itself paints it yellow or blue: our own surface lies over that */
+.sheet .row input { height: 42px; box-shadow: inset 0 0 0 60px var(--sheet); -webkit-text-fill-color: var(--ink); background-clip: content-box; }
+.sheet input::placeholder { color: var(--label); -webkit-text-fill-color: var(--label); opacity: 1; }
+.message { flex: 1; min-height: 0; position: relative; }
+.sheet textarea { display: block; height: 100%; padding: 15.886px 16.722px; resize: none; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--button-line) transparent; }
+.sheet textarea::placeholder { color: var(--label); opacity: 1; }
+/* scrolled text fades out below the line instead of being cut */
+.sheet textarea[data-scrolled] { -webkit-mask-image: linear-gradient(transparent, #000 14px); mask-image: linear-gradient(transparent, #000 14px); }
+/* measures how high the text is */
+.mirror { position: absolute; z-index: -1; left: 0; top: 0; right: 0; padding: 15.886px 16.722px; visibility: hidden; pointer-events: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ghost { display: none; position: absolute; left: 16.722px; top: 15.886px; color: var(--label); pointer-events: none; white-space: pre; }
+.box[data-plays] .ghost { display: block; }
+.ghost::after { content: ''; display: inline-block; width: 1.5px; height: 20px; margin-left: 1.5px; vertical-align: -4px; background: #f96900; }
+.ghost[data-blinks]::after { animation: blink 1.06s steps(1, end) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.trap { position: absolute; left: 0; bottom: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+
+.under { flex: none; min-height: var(--under); padding: 4px 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; column-gap: 8px; font-size: 14px; line-height: 19px; color: var(--error); text-align: center; }
+.under [data-ok] { color: var(--quiet); }
+.under button { position: relative; padding: 0; border: 0; background: none; font-size: 14px; line-height: 19px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.under button[hidden] { display: none; }
+.under button::before { content: ''; position: absolute; inset: -12px -6px; }
+.send { flex: none; width: calc(100% - 4.18px); height: 56.019px; border-radius: 11.705px; border: 2px solid var(--button-line); background: transparent; color: var(--button-text); font-size: 20.066px; line-height: 24px; box-shadow: 0 4px 0 var(--button-line); transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.1s, transform 0.1s; }
+@media (hover: hover) {
+  .send:hover { background: var(--button-on); border-color: var(--button-on); color: var(--button-on-text); box-shadow: 0 4px 0 var(--button-on-edge); }
+}
+.send:active { transform: translateY(4px); background: var(--button-on); border-color: var(--button-on); color: var(--button-on-text); box-shadow: 0 0 0 var(--button-on-edge); }
+.send:focus-visible, .under button:focus-visible { outline: 2px solid #f96900; outline-offset: 7px; }
+.under button:focus-visible { outline-offset: 3px; border-radius: 3px; }
+.box[aria-busy] .send { cursor: progress; }
+
+@media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
+  .root { --pad-top: 0px; --top: 70px; --under: 34px; --shadow: 0 -10px 40px -10px #00000040; --shadow-held: var(--shadow); }
+  .box { padding: 8px 16px max(20px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--card); touch-action: none; }
+  .sheet textarea { touch-action: pan-y; }
+  /* the tray goes on below its edge: Safari's keyboard has a clear strip above the keys, the page would show there */
+  .box::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 70vh; background: var(--card); pointer-events: none; }
+  .handle { display: block; }
+  .root .handle { margin: 2px 0 4px; }
+  .top, .head, .handle { -webkit-user-select: none; user-select: none; }
+  .pull, .tools .size { display: none; }
+  .tagPlace { height: 49px; }
+  .tools button { width: 44px; }
+  .tools button::before { inset: -9px 0; }
+  /* the keyboard is up: the row with the envelope makes room for the text */
+  .root[data-tight] { --under: 26px; }
+  .root[data-tight] .top { display: none; }
+  .root[data-tight] .handle { margin-bottom: 12px; }
+  .root[data-tight] .under { font-size: 13px; }
+  .root[data-tight] .send { height: 48px; font-size: 18px; }
+  .root[data-tight] .box { padding-bottom: 12px; }
+}
+@media (max-width: 600px) and (prefers-color-scheme: dark), (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: dark) {
+  .root { --shadow: 0 0 0 1px #ffffff14; }
+}
+@media (min-width: 601px) and (min-height: 501px), (min-width: 601px) and (pointer: fine) {
+  .top, .head { touch-action: none; -webkit-user-select: none; user-select: none; }
+  .root:not([data-big]) .top, .root:not([data-big]) .head { cursor: grab; }
+  .root:not([data-big]) .box[data-held] .top, .root:not([data-big]) .box[data-held] .head { cursor: grabbing; }
+}
+@media (min-width: 601px) and (min-height: 501px) and (max-height: 640px), (min-width: 601px) and (max-height: 640px) and (pointer: fine) {
+  .root { --pad-top: 8px; --top: 70px; --under: 34px; }
+  .box { padding-bottom: 26px; }
+  .tagPlace { height: 48px; }
+}
+/* the still words only for people who asked for no movement */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet textarea::placeholder { color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veil, .box, .box[data-glides], .send { transition: none; }
+}

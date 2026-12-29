@@ -127,7 +127,7 @@
 /* the card: at the right on a wide screen, a tray from below on a phone */
 .card { position: fixed; z-index: 20; background: var(--card); box-shadow: var(--card-shadow); visibility: hidden; transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s, visibility 0s 0.56s; }
 .page[data-open] .card { visibility: visible; transition-delay: 0s; }
-.hello.outside, .fade, .dots, .edge { display: none; }
+.fade, .dots, .edge { display: none; }
 .card .close { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; z-index: 3; }
 .close svg { width: 15px; }
 .pill { position: absolute; z-index: 3; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--pill); }
@@ -144,7 +144,6 @@
 .text .label { margin-top: 30px; }
 .text .label + p { margin-top: 11px; }
 .page .hello { display: inline-flex; align-items: center; justify-content: center; height: 48px; padding: 0 22px; border-radius: 99px; background: var(--button); color: var(--button-text); font-weight: 500; transition: scale 0.15s; }
-.page .hello.outside { display: none; }
 .hello:active { scale: 0.98; }
 
 @media (min-width: 701px) {
@@ -154,7 +153,7 @@
   .card .close { left: 28px; top: 28px; }
   .pill { right: 28px; top: 24px; }
   .scroller { inset: 100px 0 100px; padding: 12px 28px 24px; -webkit-mask: linear-gradient(#0000, #000 12px calc(100% - 24px), #0000); mask: linear-gradient(#0000, #000 12px calc(100% - 24px), #0000); }
-  .page .inside { position: absolute; left: 28px; right: 28px; bottom: 28px; height: 60px; font-size: 18px; }
+  .page .hello { position: absolute; left: 28px; right: 28px; bottom: 28px; height: 60px; font-size: 18px; }
 }
 @media (max-width: 700px) {
   .page { --under: -3px; }
@@ -167,16 +166,14 @@
   .page[data-open] .card { transform: translateY(var(--card-y, 0px)); }
   .card .close { right: 24px; top: 18px; }
   .pill { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; }
-  .scroller { border-radius: 26px 26px 0 0; padding: 26px 24px calc(100px + env(safe-area-inset-bottom)); height: var(--card-h, 100%); bottom: auto; }
+  .scroller { border-radius: 26px 26px 0 0; padding: 26px 24px calc(28px + env(safe-area-inset-bottom)); height: var(--card-h, 100%); bottom: auto; }
   .text h2 { font-size: 31px; padding-right: 52px; }
   .text p { font-size: 16px; margin-top: 10px; }
   .text .lead { font-size: 17px; }
   .text .label { margin-top: 16px; }
   .text .label + p { margin-top: 8px; }
-  .page .inside { display: none; }
-  .page .hello.outside { display: flex; position: fixed; z-index: 22; left: 24px; right: 24px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 54px; font-size: 17px; opacity: 0; visibility: hidden; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s, visibility 0s 0.3s; }
-  .page[data-open] .hello.outside { opacity: 1; visibility: visible; transform: none; transition-delay: 0.1s, 0.1s, 0s; }
-  .fade { display: block; position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--card) 36px); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .page .hello { display: none; }
+  .fade { display: block; position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; height: calc(40px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--card) 36px); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
   /* a strip of the page's own colour at the lower edge: without it Safari on the iPhone keeps the tray's colour behind
      its bar after the tray has gone. It must be able to be touched, otherwise Safari looks past it. */
   .edge { display: block; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 12px; background: var(--bg); transition: visibility 0s 0.45s; }
@@ -202,7 +199,7 @@
   .bubble, .pill { display: none; }
   .card .close { top: 12px; left: 16px; }
   .scroller { inset: 0 0 58px; padding: 12px 20px 22px; -webkit-mask: linear-gradient(#000 calc(100% - 22px), #0000); mask: linear-gradient(#000 calc(100% - 22px), #0000); }
-  .page .inside { height: 42px; left: 16px; right: 16px; bottom: 12px; font-size: 16px; }
+  .page .hello { height: 42px; left: 16px; right: 16px; bottom: 12px; font-size: 16px; }
   .text h2 { font-size: 27px; line-height: 44px; padding-left: 56px; }
   .text p { font-size: 15px; line-height: 1.45; margin-top: 8px; }
   .text .lead { font-size: 16px; margin-top: 8px; }

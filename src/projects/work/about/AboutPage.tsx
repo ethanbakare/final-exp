@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { openMail } from '@/projects/site-nav/openMail';
+import { pressMail } from '@/projects/mail/mail';
 import { navInter } from '@/projects/site-nav/navFont';
 import { startSureTap } from '../sureTap';
 import { about } from '../texts/about';
@@ -13,12 +13,6 @@ const Line: React.FC<{ d: string; size: number; width: number }> = ({ d, size, w
   <svg viewBox={`0 0 ${size} ${size}`} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={d} />
   </svg>
-);
-
-const Hello: React.FC<{ className: string; part: string }> = ({ className, part }) => (
-  <button type="button" className={`${s.hello} ${className}`} data-part={part} onClick={openMail}>
-    {about.hello}
-  </button>
 );
 
 /** One screen: an opening of ten works, then three stickers, each with its card. stage.ts moves everything;
@@ -114,11 +108,13 @@ export const AboutPage: React.FC = () => {
             </div>
           ))}
         </div>
-        <Hello className={s.inside} part="hello-card" />
+        {/* on a computer; on a phone the menu has the button */}
+        <button type="button" className={s.hello} onClick={(e) => pressMail(e.currentTarget)}>
+          {about.hello}
+        </button>
       </aside>
       <i className={s.fade} />
       <i className={s.edge} />
-      <Hello className={s.outside} part="hello-phone" />
 
       {/* the page is one screen; the bar lies on it without its glass (its open menu on a phone keeps it), and makes room while a card is open */}
       <style jsx global>{`

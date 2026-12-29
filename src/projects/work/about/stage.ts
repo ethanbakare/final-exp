@@ -121,7 +121,7 @@ export function startStage(page: HTMLElement): () => void {
   /** On a phone the tray is as high as its text, up to 70 % of the window. */
   function trayHeight() {
     const most = Math.round(innerHeight * 0.7);
-    const height = Math.min(most, Math.round(texts[current].offsetHeight) + 26 + 22 + 54 + 14 + safeBottom());
+    const height = Math.min(most, Math.round(texts[current].offsetHeight) + 26 + 28 + safeBottom());
     state('more', height >= most);
     put('card-y', `${most - height}px`);
     put('card-h', `${height}px`);
@@ -250,7 +250,7 @@ export function startStage(page: HTMLElement): () => void {
   one('previous').addEventListener('click', back, { signal });
   one('close').addEventListener('click', () => go(-1), { signal });
   document.addEventListener('click', (e) => {
-    if (current >= 0 && e.target instanceof Element && !e.target.closest('[data-part="card"],[data-part="sticker"],[data-part="hello-phone"]')) go(-1);
+    if (current >= 0 && e.target instanceof Element && !e.target.closest('[data-part="card"],[data-part="sticker"]')) go(-1);
   }, { signal });
   addEventListener('pointerdown', () => {
     byKeyboard = false;
