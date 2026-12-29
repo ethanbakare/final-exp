@@ -24,7 +24,8 @@ const Sticker: React.FC<{ report: Report; index: number }> = ({ report, index })
   /* it takes a press only once it lies still */
   const [landed, setLanded] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setLanded(true), 5000);
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timer = setTimeout(() => setLanded(true), still ? 0 : 5000);
     return () => clearTimeout(timer);
   }, []);
   return (

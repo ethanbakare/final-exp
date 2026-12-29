@@ -65,7 +65,7 @@ export const Gallery: React.FC = () => {
   const firstStatus: ListStatus = step === SAVED ? 'pending' : step === BACK_ONLINE ? 'transcribing' : null;
 
   return (
-    <div ref={box}>
+    <div ref={box} className={seen ? undefined : s.paused}>
       <div ref={steps} className={s.steps} role="group" aria-label={parts.buttonsName}>
         {parts.steps.map((name, i) => (
           <button

@@ -13,7 +13,7 @@ type TwoPictures = { light: string; dark: string; width: number; height: number;
 const Screen: React.FC<{ picture: TwoPictures }> = ({ picture: { light, dark, width, height, description } }) => (
   <>
     <Image className={s.byDay} src={PICTURES + light} width={width} height={height} alt={description} unoptimized />
-    <Image className={s.byNight} src={PICTURES + dark} width={width} height={height} alt="" unoptimized />
+    <Image className={s.byNight} src={PICTURES + dark} width={width} height={height} alt={description} unoptimized />
   </>
 );
 
@@ -62,7 +62,8 @@ export const TryPhone: React.FC = () => (
   </div>
 );
 
-/** An empty box in which the chat is started once it comes near the screen. */
+/** An empty box in which the chat is started once it comes near the screen. The one to try is also
+ *  started when anything on the page gets the focus, or the keyboard would walk past an empty box. */
 const Chat: React.FC<{ kind: ChatPhoneKind } & React.HTMLAttributes<HTMLDivElement>> = ({ kind, ...rest }) => {
   const box = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -70,23 +71,25 @@ const Chat: React.FC<{ kind: ChatPhoneKind } & React.HTMLAttributes<HTMLDivEleme
     if (!el) return;
     let gone = false;
     let stop: (() => void) | undefined;
-    const watch = new IntersectionObserver(
-      (seen) => {
-        if (!seen.some((e) => e.isIntersecting)) return;
-        watch.disconnect();
-        loadChatPhone().then(
-          (start) => {
-            if (!gone) stop = start(el, kind);
-          },
-          (error) => console.warn(error),
-        );
-      },
-      { rootMargin: '1200px' },
-    );
+    const begin = () => {
+      quiet();
+      loadChatPhone().then(
+        (start) => {
+          if (!gone) stop = start(el, kind);
+        },
+        (error) => console.warn(error),
+      );
+    };
+    const watch = new IntersectionObserver((seen) => seen.some((e) => e.isIntersecting) && begin(), { rootMargin: '1200px' });
+    const quiet = () => {
+      watch.disconnect();
+      document.removeEventListener('focusin', begin);
+    };
     watch.observe(el);
+    if (kind === 'try') document.addEventListener('focusin', begin);
     return () => {
       gone = true;
-      watch.disconnect();
+      quiet();
       stop?.();
     };
   }, [kind]);
