@@ -1,25 +1,21 @@
 /* eslint-disable */
 /** The letter's way into the envelope. Movement and times are the design's own. */
-/* one clock for everything: each part has one track per property, from 0 to the end, so nothing can drift apart or overrule another. Times in milliseconds */
-type Frame = Keyframe & { at: number };
-const mix=(a: number,b: number,p: number)=>a+(b-a)*p,soft=(p: number)=>p*p*(3-2*p),END=2240;
+import { mix, run, soft, tracks, type Frame, type Movement } from './tracks';
+const END=2240;
 const pictures=()=>Promise.all(['rest','body','flap'].map(n=>{const i=new Image();i.src=`/images/mail/envelope-${n}.webp`;return i.decode().catch(()=>undefined)}));
 /** Loaded with the window, so that they are there when the letter flies. */
 const ready=pictures();
 const wait=(ms: number)=>new Promise<void>(done=>setTimeout(done,ms));
 
-/** The letter goes into its envelope and comes back empty. emptied: nobody sees the fields now; landed: the empty letter is back. */
-export async function flight(root: HTMLElement,{emptied,landed}: {emptied: () => void; landed: () => void}){
+/** The letter goes into its envelope at the top and comes back empty. */
+export const flight: Movement=async(root,emptied,cut)=>{
  await Promise.race([ready,wait(500)]);
- if(matchMedia('(prefers-reduced-motion: reduce)').matches){emptied();landed();return}
  const part=(name: string)=>root.querySelector<HTMLElement>(`[data-part="${name}"]`)!;
- const sheet=part('sheet'),all: Animation[]=[];
- const track=(q: HTMLElement,...frames: (Frame | Frame[])[])=>{const k=frames.flat();if(k[0].at>0)k.unshift({...k[0],at:0,easing:'linear'});if(k[k.length-1].at<END)k.push({...k[k.length-1],at:END});
-  const a=q.animate(k.map(({at,...r})=>({...r,offset:at/END})),{duration:END,fill:'both'});all.push(a);return a};
- const run=(from: number,to: number,f: (p: number) => Keyframe): Frame[]=>Array.from({length:Math.round((to-from)/(1000/60))+1},(_,i,n=Math.round((to-from)/(1000/60)))=>({at:mix(from,to,i/n),...f(i/n)}));
+ const sheet=part('sheet'),{track,over,clear}=tracks(END);
+ let soon: ReturnType<typeof setTimeout> | undefined;
+ try{
  const s=sheet.getBoundingClientRect(),q=part('paper').getBoundingClientRect();
- /* no envelope to be seen (the keyboard is still there, or a phone on its side): the letter only fades */
- if(!q.width||!s.width){await sheet.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.catch(()=>undefined);emptied();landed();sheet.getAnimations().forEach(a=>a.cancel());await sheet.animate([{opacity:0},{opacity:1}],260).finished.catch(()=>undefined);return}
+ if(!q.width||!s.width)return;
  const OPEN=0,OPENED=390,TAKE=230,LAND=780,DROP=870,IN=1270,SHUT=1230,CLOSED=1560,PRESS=1530,BACK=1770;
  /* the flap: which of the 37 pictures at which moment; past the upright it is behind the letter, before it in front */
  const turn=(p: number,front: boolean)=>{const n=Math.round(36*p);return{n,opacity:(n<18)===front?1:0,easing:'steps(1,end)'}};
@@ -43,8 +39,7 @@ for(const [c,front] of [['flap-before',true],['flap-behind',false]] as const){
  track(part('paper'),{at:DROP,transform:'translateY(0px)',easing:'cubic-bezier(.3,0,.6,1)'},{at:DROP+100,transform:'translateY(-3px)',easing:'cubic-bezier(.6,0,.35,1)'},{at:IN,transform:'translateY(33px)'});
  /* closed: the envelope goes down and comes back up, like a button */
  track(part('fly'),{at:PRESS,transform:'scale(1)',easing:'cubic-bezier(.3,0,.5,1)'},{at:PRESS+130,transform:'scale(.8)',easing:'cubic-bezier(.3,0,.3,1)'},{at:PRESS+310,transform:'scale(1.07)',easing:'ease-in-out'},{at:PRESS+440,transform:'scale(1)'});
- const last=track(part('pocket'),{at:0,opacity:1},{at:END,opacity:1});
- const soon=[setTimeout(emptied,1290),setTimeout(landed,BACK+300)];
- await last.finished.catch(()=>soon.forEach(clearTimeout));
- all.forEach(a=>a.cancel());sheet.style.transformOrigin='';
-}
+ soon=setTimeout(emptied,1290);
+ await over(cut);
+ }finally{clearTimeout(soon);clear();sheet.style.transformOrigin=''}
+};

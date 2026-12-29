@@ -4,17 +4,18 @@
  */
 import { openMail } from '@/projects/site-nav/openMail';
 import { keepDraft, keepOpen, readDraft } from './draft';
-import { envelopeSeen, middle } from './middle';
 import { flight } from './flight';
 import { genie } from './genie';
+import { envelopeSeen, middle } from './middle';
 import { MAIL_WORDS as words } from './words';
 
 /** Here the window is a tray from below: a phone, upright or on its side (also in mail.module.css). */
 const PHONE = '(max-width: 600px), (max-height: 500px) and (pointer: coarse)';
 /** The least height of the message field, small window. */
 const LEAST_TEXT = 168;
-/** With less than this to be seen, the keyboard is up. */
+/** With less than this to be seen, or this much taken from below, the keyboard is up. */
 const KEYBOARD = 520;
+const KEYS = 180;
 /** Longer than the server waits for Resend, so that its answer always arrives first. */
 const PATIENCE = 14000;
 const wait = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
@@ -89,7 +90,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   /* ---- where the window lies and how high it is. Its place is kept from the lower right corner, so it grows upwards ---- */
   const view = window.visualViewport;
   let held = 0; // the height stays while the letter flies
-  let flies = false; // the letter is on its way: the tray keeps its place and height, whatever the browser's own bars do
+  let flies: AbortController | null = null; // the letter is on its way: all keeps its place and height, whatever the browser's own bars do; abort ends it at once
   let own: { width: number; height: number } | null = null; // the size somebody pulled it to
   let stand: 'text' | 'low' | 'full' = 'text'; // where the tray rests: as high as its text asks, or where a finger put it
   let corner = { right: 24, bottom: innerHeight > 640 ? 24 : 16 };
@@ -123,13 +124,13 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     Object.assign(ground.style, { left: `${left}px`, top: `${top + 30}px`, width: `${w}px` });
   };
   function lay(glide = false) {
-    if (flies && phone()) return;
+    if (flies) return;
     const W = document.documentElement.clientWidth;
     const seen = view && (upright() || !phone()) ? view : { height: innerHeight, offsetTop: 0 };
     const H = seen.height;
     state('glides', glide);
     ground.toggleAttribute('data-glides', glide);
-    const tight = phone() && H < KEYBOARD;
+    const tight = phone() && (H < KEYBOARD || innerHeight - H > KEYS);
     root.toggleAttribute('data-tight', tight);
     if (message.offsetHeight < 40) box.style.height = 'auto'; // squeezed: the other lines run over the edge and can't be measured
     const rest = box.offsetHeight - message.offsetHeight;
@@ -261,8 +262,11 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   };
 
   /* ---- sending ---- */
+  let sent: string[] | null = null; // what is being sent; until then nobody writes
+  const fields = [from, subject, text];
   const empty = () => {
-    for (const f of [from, subject, text]) f.value = '';
+    if (sent) sent = ['', '', ''];
+    for (const f of fields) f.value = '';
     text.scrollTop = 0;
     keep();
   };
@@ -291,47 +295,74 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       if (!from.value.trim() || !from.checkValidity()) return refused(words.noAddress, from);
       if (!text.value.trim()) return refused(words.noText, text);
       busy = true;
+      sent = fields.map((f) => f.value);
       stops();
       note('');
       sendButton.textContent = words.sending;
       box.setAttribute('aria-busy', 'true');
-      // over the keyboard everything stays as it is: a field made read-only would send the keyboard away
-      const over = () => phone() && root.hasAttribute('data-tight');
-      if (!over()) for (const f of [from, subject, text]) f.readOnly = true; // what is sent is what is seen
       const status = await ask();
       if (signal.aborted) return;
       sendButton.textContent = words.send;
       box.removeAttribute('aria-busy');
       if (status === 200) {
-        lay();
-        // the envelope can't be seen, or not all of it: it comes to the middle, and the keyboard stays
-        const hidden = phone() && !envelopeSeen(root);
-        if (!over() && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-        await new Promise((done) => requestAnimationFrame(done));
-        held = box.offsetHeight;
-        flies = true;
-        root.setAttribute('data-flies', '');
-        await (hidden ? middle : flight)(root, {
-          emptied: () => {
-            empty();
-            held = 0;
-            if (!isBig()) lay(true); // the tray waits until the letter is back
-          },
-          landed: () => note(words.sent, 'ok'),
-        });
-        held = 0;
-        flies = false;
-        root.removeAttribute('data-flies');
-        if (phone()) lay(true);
-      } else if (status === 400) refused(words.noAddress, from);
-      else note(status === 429 ? words.tooMany : words.failed, 'failed');
-      for (const f of [from, subject, text]) f.readOnly = false;
+        try {
+          await letterGoes();
+        } catch {} // whatever happens to the picture: the message has gone, and the form says so
+        empty();
+      }
+      sent = null;
       busy = false;
+      if (signal.aborted) return;
+      if (status === 200) note(words.sent, 'ok');
+      else if (status === 400) refused(words.noAddress, from);
+      else note(status === 429 ? words.tooMany : words.failed, 'failed');
       plays();
     },
     { signal },
   );
-  // while it is sent nobody writes, also with the keyboard up
+  const frame = () => Promise.race([new Promise((done) => requestAnimationFrame(done)), wait(100)]); // a page put away has no frames
+  const writes = () => fields.includes(document.activeElement as HTMLInputElement);
+  /** Over the keyboard the envelope comes to the middle and the keyboard stays; otherwise the letter flies to the envelope at the top. */
+  async function letterGoes() {
+    // a keyboard that goes by itself at the press: the room it gives back comes in steps
+    if (phone() && !writes()) for (let i = 0, last = 0; i < 40 && !document.hidden; i++) {
+      const height = view?.height ?? 0;
+      if (i % 5 === 4) {
+        if (height === last) break;
+        last = height;
+      }
+      await frame();
+    }
+    if (document.hidden || calm()) return;
+    lay();
+    const way = phone() && !envelopeSeen(root) ? middle : flight;
+    if (way === flight && writes()) (document.activeElement as HTMLElement).blur();
+    held = box.offsetHeight;
+    const cut = new AbortController();
+    flies = cut;
+    root.setAttribute('data-flies', '');
+    try {
+      await way(
+        root,
+        () => {
+          empty();
+          held = 0;
+          if (phone() || isBig()) return; // these wait until the letter is back
+          flies = null;
+          lay(true);
+          flies = cut;
+        },
+        cut.signal,
+      );
+    } finally {
+      held = 0;
+      flies = null;
+      root.removeAttribute('data-flies');
+      lay(true);
+    }
+  }
+  // while it is sent nobody writes. A field made read-only would send the keyboard away, and what a keyboard has begun to
+  // compose can't be held back everywhere: then the field gets back what it had
   box.addEventListener('beforeinput', (e) => busy && e.preventDefault(), { signal });
   // Safari on a phone now and then drops a press when something on the page changes in the same moment, as the keyboard's
   // word suggestions do: the finger itself sends
@@ -354,6 +385,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   box.addEventListener(
     'input',
     () => {
+      if (sent) return fields.forEach((f, i) => (f.value = sent![i]));
       if (text.value) stops();
       note('');
       keep();
@@ -396,7 +428,12 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   }
   text.addEventListener('scroll', () => text.toggleAttribute('data-scrolled', text.scrollTop > 4), on);
   document.addEventListener('visibilitychange', () => (document.hidden ? stops() : plays()), on);
+  // turned or hidden while the letter flies: what was measured no longer holds, or nobody sees it
+  let width = innerWidth;
+  document.addEventListener('visibilitychange', () => document.hidden && flies?.abort(), on);
   addEventListener('resize', () => {
+    if (innerWidth !== width) flies?.abort();
+    width = innerWidth;
     root.toggleAttribute('data-tray', phone() && !closed());
     if (!closed()) holdScroll();
     lay();

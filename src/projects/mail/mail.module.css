@@ -113,6 +113,8 @@
 .sheet .row input { height: 42px; box-shadow: inset 0 0 0 60px var(--sheet); -webkit-text-fill-color: var(--ink); background-clip: content-box; }
 /* while the letter flies it changes its colour: the fields then show no ground of their own, not the browser's either */
 .root[data-flies] .sheet .row input { box-shadow: none; -webkit-background-clip: text; background-clip: text; }
+/* and the phone draws its caret above everything */
+.root[data-flies] .sheet :is(input, textarea) { caret-color: transparent; }
 .sheet input::placeholder { color: var(--label); -webkit-text-fill-color: var(--label); opacity: 1; }
 .message { flex: 1; min-height: 0; position: relative; }
 .sheet textarea { display: block; height: 100%; padding: 15.886px 16.722px; resize: none; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--button-line) transparent; }
