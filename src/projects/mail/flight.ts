@@ -20,7 +20,6 @@ export async function flight(root: HTMLElement,{emptied,landed}: {emptied: () =>
  const s=sheet.getBoundingClientRect(),q=part('paper').getBoundingClientRect();
  /* no envelope to be seen (the keyboard is still there, or a phone on its side): the letter only fades */
  if(!q.width||!s.width){await sheet.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'}).finished.catch(()=>undefined);emptied();landed();sheet.getAnimations().forEach(a=>a.cancel());await sheet.animate([{opacity:0},{opacity:1}],260).finished.catch(()=>undefined);return}
- const dark=matchMedia('(prefers-color-scheme: dark)').matches;
  const OPEN=0,OPENED=390,TAKE=230,LAND=780,DROP=870,IN=1270,SHUT=1230,CLOSED=1560,PRESS=1530,BACK=1770;
  /* the flap: which of the 37 pictures at which moment; past the upright it is behind the letter, before it in front */
  const turn=(p: number,front: boolean)=>{const n=Math.round(36*p);return{n,opacity:(n<18)===front?1:0,easing:'steps(1,end)'}};
@@ -36,7 +35,6 @@ for(const [c,front] of [['flap-before',true],['flap-behind',false]] as const){
  /* and at the end the message comes forward again, empty, from tiny to full size in its own place */
  track(sheet,shrink,{at:BACK-20,transform:shrink[shrink.length-1].transform,easing:'steps(1,end)'},{at:BACK,transform:'translate(0px,0px) scale(.08)',easing:'cubic-bezier(.2,.75,.3,1)'},{at:BACK+320,transform:'translate(0px,0px) scale(1.018)',easing:'ease-in-out'},{at:BACK+460,transform:'translate(0px,0px) scale(1)'});
  for(const c of sheet.children)track(c as HTMLElement,{at:TAKE+20,opacity:1},{at:TAKE+240,opacity:0,easing:'steps(1,end)'},{at:BACK-20,opacity:1});
- if(dark)track(sheet,{at:TAKE,backgroundColor:'#232221',easing:'ease-in'},{at:TAKE+380,backgroundColor:'#ffffff',easing:'steps(1,end)'},{at:BACK-20,backgroundColor:'#232221'});
  track(sheet,{at:LAND,opacity:1},{at:LAND+80,opacity:0},{at:BACK,opacity:0},{at:BACK+110,opacity:1});
  /* the empty place shows as the letter leaves it, and goes when the letter fills it again */
  track(part('slot'),{at:TAKE+70,opacity:0},{at:TAKE+330,opacity:1},{at:BACK+110,opacity:1},{at:BACK+330,opacity:0});

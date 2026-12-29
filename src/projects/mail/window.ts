@@ -4,6 +4,7 @@
  */
 import { openMail } from '@/projects/site-nav/openMail';
 import { keepDraft, keepOpen, readDraft } from './draft';
+import { envelopeSeen, middle } from './middle';
 import { flight } from './flight';
 import { genie } from './genie';
 import { MAIL_WORDS as words } from './words';
@@ -269,16 +270,6 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     note(line);
     where.focus({ preventScroll: true });
   };
-  /** Gone, and nothing moving any more: some browsers give the room back late and in steps. */
-  const keysAreUp = () => !!view && innerHeight - view.height * view.scale > 100;
-  async function keysGone() {
-    if (!view || !keysAreUp()) return;
-    const until = performance.now() + 1200;
-    for (let height = 0, still = 0; performance.now() < until && still < 6; still = !keysAreUp() && Math.abs(view.height - height) < 1 ? still + 1 : 0) {
-      height = view.height;
-      await new Promise((done) => requestAnimationFrame(done));
-    }
-  }
   async function ask(): Promise<number> {
     try {
       const answer = await fetch('/api/mail', {
@@ -304,22 +295,23 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       note('');
       sendButton.textContent = words.sending;
       box.setAttribute('aria-busy', 'true');
-      for (const f of [from, subject, text]) f.readOnly = true; // what is sent is what is seen
-      // on a phone the keyboard goes while the server is asked, so that the envelope is there when the letter flies
-      const fingers = phone() || matchMedia('(pointer: coarse)').matches;
-      if (fingers && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-      const [status] = await Promise.all([ask(), fingers && keysGone()]);
+      // over the keyboard everything stays as it is: a field made read-only would send the keyboard away
+      const over = () => phone() && root.hasAttribute('data-tight');
+      if (!over()) for (const f of [from, subject, text]) f.readOnly = true; // what is sent is what is seen
+      const status = await ask();
       if (signal.aborted) return;
       sendButton.textContent = words.send;
       box.removeAttribute('aria-busy');
       if (status === 200) {
-        if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
         lay();
+        // the envelope can't be seen, or not all of it: it comes to the middle, and the keyboard stays
+        const hidden = phone() && !envelopeSeen(root);
+        if (!over() && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
         await new Promise((done) => requestAnimationFrame(done));
         held = box.offsetHeight;
         flies = true;
         root.setAttribute('data-flies', '');
-        await flight(root, {
+        await (hidden ? middle : flight)(root, {
           emptied: () => {
             empty();
             held = 0;
@@ -339,6 +331,8 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     },
     { signal },
   );
+  // while it is sent nobody writes, also with the keyboard up
+  box.addEventListener('beforeinput', (e) => busy && e.preventDefault(), { signal });
   // Safari on a phone now and then drops a press when something on the page changes in the same moment, as the keyboard's
   // word suggestions do: the finger itself sends
   sendButton.addEventListener(

@@ -4,6 +4,8 @@
   --card: #fbfaf9; --glass: rgba(251, 250, 249, 0.97); --tag: rgba(249, 105, 0, 0.1); --tag-text: #f96900; --stripe: #ebbb99;
   --head: #f3f3f3; --head-text: #6f6c69; --sheet: #fff; --rule: rgba(0, 0, 0, 0.25); --label: #76726e; --quiet: #696868; --ink: #252525; --error: #c2410c;
   --button-line: #bcbbbb; --button-text: #5e5e5e; --button-on: #5e5e5e; --button-on-text: #fff; --button-on-edge: #3d3d3d; --slot: rgba(0, 0, 0, 0.22); --grip: #c4c0bb;
+  --paper-edge: #0000001c; --paper-line: #d3d0cb;
+  --send: transparent; --send-line: #bcbbbb; --send-text: #5e5e5e; --send-edge: #bcbbbb;
   --sheet-shadow: 0 7.525px 8.695px rgba(0, 0, 0, 0.05), -0.836px 1.672px 0.585px rgba(0, 0, 0, 0.02);
   --shadow: 0 0 0 0.5px #0000001a, 0 24px 60px -12px #0000003d, 0 6px 16px -6px #0000001f;
   --shadow-held: 0 0 0 0.5px #0000001f, 0 40px 90px -16px #00000059, 0 10px 26px -8px #00000029;
@@ -17,7 +19,9 @@
   .root {
     --card: #191817; --glass: rgba(25, 24, 23, 0.97); --tag: rgba(249, 105, 0, 0.16); --tag-text: #ff8a3d; --stripe: #c98a60;
     --head: #2c2b2a; --head-text: #a29d98; --sheet: #232221; --rule: rgba(255, 255, 255, 0.2); --label: #a29d98; --quiet: #c2bfbc; --ink: #f1efed; --error: #ff9a5c;
-    --button-line: #5b5957; --button-text: #c9c6c3; --button-on: #e9e6e3; --button-on-text: #252525; --button-on-edge: #a5a19d; --slot: rgba(255, 255, 255, 0.17); --grip: #5f5c59;
+    --button-line: #5b5957; --button-text: #c9c6c3; --button-on: #dcd7d1; --button-on-text: #252321; --button-on-edge: #a5a19d; --slot: rgba(255, 255, 255, 0.17); --grip: #5f5c59;
+    --paper-edge: #ffffff3d; --paper-line: #6b6763;
+    --send: #f1ede8; --send-line: #f1ede8; --send-text: #252321; --send-edge: #a5a19d;
     --sheet-shadow: 0 7.525px 8.695px rgba(0, 0, 0, 0.28), -0.836px 1.672px 0.585px rgba(0, 0, 0, 0.12);
     --shadow: 0 0 0 1px #ffffff14, 0 24px 60px -12px #000; --shadow-held: 0 0 0 1px #ffffff1f, 0 40px 90px -16px #000;
     color-scheme: dark;
@@ -81,8 +85,8 @@
 .flap { overflow: hidden; }
 .flap b { position: absolute; left: 0; top: 0; width: 384px; height: 300px; background: url(/images/mail/envelope-flap.webp) 0 0/384px 300px no-repeat; will-change: transform; }
 .pocket { position: absolute; inset: -40px 0 6px; overflow: hidden; }
-.paper { position: absolute; left: 9px; top: 41px; width: 30px; height: 34px; background: #fff; border-top: 1px solid #ebbb99; border-radius: 0 0 1px 1px; box-shadow: 0 0 0 0.5px #0000001c, 0 1px 2px #0000001f; }
-.paper::after { content: ''; position: absolute; left: 4px; top: 10px; width: 15px; height: 1.2px; background: #c9c6c2; box-shadow: 0 4px #dcd9d5, 0 8px #dcd9d5; }
+.paper { position: absolute; left: 9px; top: 41px; width: 30px; height: 34px; background: var(--sheet); border-top: 1px solid var(--stripe); border-radius: 0 0 1px 1px; box-shadow: 0 0 0 0.5px var(--paper-edge), 0 1px 2px #0000001f; }
+.paper::after { content: ''; position: absolute; left: 4px; top: 10px; width: 15px; height: 1.2px; background: var(--paper-line); box-shadow: 0 4px var(--paper-line), 0 8px var(--paper-line); }
 
 /* the letter, and its empty place while it is away */
 .place { flex: 1; align-self: stretch; min-height: 0; position: relative; display: flex; flex-direction: column; }
@@ -129,7 +133,7 @@
 .under button { position: relative; padding: 0; border: 0; background: none; font-size: 14px; line-height: 19px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .under button[hidden] { display: none; }
 .under button::before { content: ''; position: absolute; inset: -12px -6px; }
-.send { flex: none; width: calc(100% - 4.18px); height: 56.019px; border-radius: 11.705px; border: 2px solid var(--button-line); background: transparent; color: var(--button-text); font-size: 20.066px; line-height: 24px; box-shadow: 0 4px 0 var(--button-line); transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.1s, transform 0.1s; }
+.send { flex: none; width: calc(100% - 4.18px); height: 56.019px; border-radius: 11.705px; border: 2px solid var(--send-line); background: var(--send); color: var(--send-text); font-size: 20.066px; line-height: 24px; box-shadow: 0 4px 0 var(--send-edge); transition: background 0.16s, color 0.16s, border-color 0.16s, box-shadow 0.1s, transform 0.1s; }
 @media (hover: hover) {
   .send:hover { background: var(--button-on); border-color: var(--button-on); color: var(--button-on-text); box-shadow: 0 4px 0 var(--button-on-edge); }
 }
