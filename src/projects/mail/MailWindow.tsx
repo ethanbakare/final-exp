@@ -19,6 +19,10 @@ export const MailWindow: React.FC<{ firstButton: HTMLElement | null }> = ({ firs
   }, [firstButton]);
 
   return (
+    <>
+    <div className={s.underKeys} data-part="under-keys" aria-hidden="true" hidden>
+      <i />
+    </div>
     <div ref={root} className={`${s.root} ${mailInter.variable}`}>
       <div className={s.veil} data-part="veil" />
       <form className={s.box} data-part="box" data-closed="" role="dialog" tabIndex={-1} aria-label={words.hint} noValidate>
@@ -98,5 +102,6 @@ export const MailWindow: React.FC<{ firstButton: HTMLElement | null }> = ({ firs
         </button>
       </form>
     </div>
+    </>
   );
 };

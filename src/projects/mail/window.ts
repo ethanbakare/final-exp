@@ -26,6 +26,8 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   const field = (name: string) => box.elements.namedItem(name) as HTMLInputElement;
   const [from, subject, text, website] = ['from', 'subject', 'text', 'website'].map(field);
   const place = root.parentElement!; // the portal's own element in <body>
+  const under = place.querySelector<HTMLElement>('[data-part="under-keys"]')!; // see mail.module.css
+  const ground = under.firstElementChild as HTMLElement;
   const ending = new AbortController();
   const { signal } = ending;
 
@@ -86,7 +88,9 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   /* ---- where the window lies and how high it is. Its place is kept from the lower right corner, so it grows upwards ---- */
   const view = window.visualViewport;
   let held = 0; // the height stays while the letter flies
+  let flies = false; // the letter is on its way: the tray keeps its place and height, whatever the browser's own bars do
   let own: { width: number; height: number } | null = null; // the size somebody pulled it to
+  let stand: 'text' | 'low' | 'full' = 'text'; // where the tray rests: as high as its text asks, or where a finger put it
   let corner = { right: 24, bottom: innerHeight > 640 ? 24 : 16 };
   const textHeight = () => {
     mirror.textContent = (text.value || ' ') + (text.value.endsWith('\n') ? ' ' : '');
@@ -97,11 +101,33 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     width: Math.min(400, document.documentElement.clientWidth - 32),
     height: Math.min(box.offsetHeight - message.offsetHeight + (innerHeight > 700 ? 132 : 92), innerHeight - 16),
   });
+  /** How high the tray can stand without the keyboard: at its lowest, by its text, and full. */
+  const rests = (H: number, rest: number) => {
+    const full = H - 44;
+    return { low: Math.min(full, rest + 150), text: Math.min(full, rest + Math.max(150, textHeight())), full };
+  };
+  /** The last written line keeps its distance from the field's lower edge: browsers stop as soon as the caret itself is seen. */
+  const showCaret = () => {
+    if (document.activeElement !== text) return;
+    const written = text.value.slice(0, text.selectionEnd ?? undefined);
+    mirror.textContent = written + (!written || written.endsWith('\n') ? ' ' : '');
+    text.scrollTop = Math.max(text.scrollTop, mirror.offsetHeight - text.clientHeight);
+  };
+  let pageEnd = 0; // how long the page is without us
+  /** The tray, and what belongs to it in the page below. */
+  const put = (left: number, top: number, w: number, h: number) => {
+    Object.assign(box.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+    if (!phone()) return;
+    Object.assign(under.style, { top: `${scrollY}px`, height: `${Math.max(0, Math.min(innerHeight + 200, pageEnd - scrollY))}px` });
+    Object.assign(ground.style, { left: `${left}px`, top: `${top + 30}px`, width: `${w}px` });
+  };
   function lay(glide = false) {
+    if (flies && phone()) return;
     const W = document.documentElement.clientWidth;
     const seen = view && (upright() || !phone()) ? view : { height: innerHeight, offsetTop: 0 };
     const H = seen.height;
     state('glides', glide);
+    ground.toggleAttribute('data-glides', glide);
     const tight = phone() && H < KEYBOARD;
     root.toggleAttribute('data-tight', tight);
     if (message.offsetHeight < 40) box.style.height = 'auto'; // squeezed: the other lines run over the edge and can't be measured
@@ -109,7 +135,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     let w, h, left, top;
     if (phone()) {
       w = Math.min(W, 640);
-      h = held ? Math.min(held, H) : Math.min(H - (tight ? 8 : 44), rest + Math.max(tight ? 80 : 150, textHeight()));
+      h = tight ? H - 8 : rests(H, rest)[stand]; // over the keyboard always all the room there is, so that nothing moves while one writes
       left = (W - w) / 2;
       top = seen.offsetTop + H - h; // on the keyboard, when there is one
     } else if (isBig()) {
@@ -124,7 +150,8 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       left = Math.min(Math.max(8, W - w - corner.right), W - w - 8);
       top = Math.min(Math.max(8, H - h - corner.bottom), H - h - 8);
     }
-    Object.assign(box.style, { left: `${left}px`, top: `${top}px`, width: `${w}px`, height: `${h}px` });
+    put(left, top, w, h);
+    text.toggleAttribute('data-long', text.scrollHeight > text.clientHeight + 1);
   }
   /** Over the whole page (big, or on a phone) nothing behind the window can be reached. */
   const holdPage = () => {
@@ -150,6 +177,15 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     setTimeout(() => !signal.aborted && lay(), 320);
   };
 
+  /** Behind the tray the page stays where it is. */
+  let page = { y: 0, path: '' };
+  const holdScroll = () => {
+    page = { y: scrollY, path: location.pathname };
+    under.hidden = true;
+    pageEnd = document.documentElement.scrollHeight;
+    under.hidden = !phone();
+  };
+
   /** The tray comes up from below or goes down again; from: how far a finger has drawn it down already. */
   const tray = async (way: 'in' | 'out', from = 0) => {
     const away = `translateY(${box.offsetHeight + 20}px)`;
@@ -158,7 +194,9 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     const frames = calm()
       ? [{ opacity: way === 'in' ? 0 : 1 }, { opacity: way === 'in' ? 1 : 0 }]
       : [{ transform: way === 'in' ? away : `translateY(${from}px)` }, { transform: way === 'in' ? 'none' : away }];
-    await box.animate(frames, { duration: calm() ? 120 : way === 'in' ? 460 : 300, easing: way === 'in' ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,.8,.6)' }).finished;
+    const time = { duration: calm() ? 120 : way === 'in' ? 460 : 300, easing: way === 'in' ? 'cubic-bezier(.32,.72,0,1)' : 'cubic-bezier(.4,0,.8,.6)' };
+    ground.animate(frames, time);
+    await box.animate(frames, time).finished;
   };
 
   /* ---- open(fromButton), close(toButton) ---- */
@@ -175,6 +213,8 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     state('glides', false);
     box.style.visibility = 'hidden'; // laid out, but not seen, until the movement ends
     state('closed', false);
+    stand = 'text';
+    holdScroll();
     lay();
     if (phone()) {
       if (still) root.setAttribute('data-tray', '');
@@ -201,6 +241,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     else await box.animate([{ opacity: 1 }, { opacity: 0 }], 160).finished;
     if (signal.aborted) return;
     state('closed', true);
+    under.hidden = true;
     keepOpen(false);
     note('');
     holdPage();
@@ -228,6 +269,16 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     note(line);
     where.focus({ preventScroll: true });
   };
+  /** Gone, and nothing moving any more: some browsers give the room back late and in steps. */
+  const keysAreUp = () => !!view && innerHeight - view.height * view.scale > 100;
+  async function keysGone() {
+    if (!view || !keysAreUp()) return;
+    const until = performance.now() + 1200;
+    for (let height = 0, still = 0; performance.now() < until && still < 6; still = !keysAreUp() && Math.abs(view.height - height) < 1 ? still + 1 : 0) {
+      height = view.height;
+      await new Promise((done) => requestAnimationFrame(done));
+    }
+  }
   async function ask(): Promise<number> {
     try {
       const answer = await fetch('/api/mail', {
@@ -254,25 +305,32 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       sendButton.textContent = words.sending;
       box.setAttribute('aria-busy', 'true');
       for (const f of [from, subject, text]) f.readOnly = true; // what is sent is what is seen
-      const status = await ask();
+      // on a phone the keyboard goes while the server is asked, so that the envelope is there when the letter flies
+      const fingers = phone() || matchMedia('(pointer: coarse)').matches;
+      if (fingers && root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
+      const [status] = await Promise.all([ask(), fingers && keysGone()]);
       if (signal.aborted) return;
       sendButton.textContent = words.send;
       box.removeAttribute('aria-busy');
       if (status === 200) {
         if (root.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();
-        // the keyboard goes first, so that the envelope is there when the letter flies
-        for (let i = 0; i < 12 && root.hasAttribute('data-tight') && innerHeight >= KEYBOARD; i++) await wait(40);
         lay();
+        await new Promise((done) => requestAnimationFrame(done));
         held = box.offsetHeight;
+        flies = true;
+        root.setAttribute('data-flies', '');
         await flight(root, {
           emptied: () => {
             empty();
             held = 0;
-            if (!isBig()) lay(true);
+            if (!isBig()) lay(true); // the tray waits until the letter is back
           },
           landed: () => note(words.sent, 'ok'),
         });
         held = 0;
+        flies = false;
+        root.removeAttribute('data-flies');
+        if (phone()) lay(true);
       } else if (status === 400) refused(words.noAddress, from);
       else note(status === 429 ? words.tooMany : words.failed, 'failed');
       for (const f of [from, subject, text]) f.readOnly = false;
@@ -306,23 +364,29 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       note('');
       keep();
       lay();
+      showCaret();
+      requestAnimationFrame(showCaret); // after the browser's own scrolling
     },
     on,
   );
   // On a phone Safari pushes the whole page up to show a field the keyboard would cover. The tray moves onto the keyboard
   // by itself, so the field stands near the top of the screen for the moment it is chosen (by a finger, by the arrows above the keys,
   // or by us), and Safari has nothing to push.
-  let page = { y: 0, until: 0 };
   const aside = (f: HTMLElement) => {
     if (!phone() || !upright() || f.style.transform) return;
-    page = { y: scrollY, until: performance.now() + 1000 };
     f.style.transform = `translateY(${(view?.offsetTop ?? 0) + 80 - f.getBoundingClientRect().top}px)`;
     requestAnimationFrame(() => {
       f.style.transform = '';
     });
   };
   // the arrows scroll the page behind all the same: it goes straight back
-  addEventListener('scroll', () => performance.now() < page.until && Math.abs(scrollY - page.y) > 1 && scrollTo({ top: page.y, behavior: 'instant' }), on);
+  addEventListener('scroll', () => {
+    if (closed() || !phone()) return;
+    if (location.pathname !== page.path) holdScroll();
+    else if (Math.abs(scrollY - page.y) > 1) scrollTo({ top: page.y, behavior: 'instant' });
+  }, on);
+  // and no finger moves it either; in the window only the field with a long text scrolls (touch-action in mail.module.css)
+  document.addEventListener('touchmove', (e) => !closed() && phone() && e.cancelable && !box.contains(e.target as Node) && e.preventDefault(), { signal, passive: false, capture: true });
   for (const f of [from, subject, text]) {
     f.addEventListener('focus', () => aside(f), on);
     f.addEventListener(
@@ -340,10 +404,14 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
   document.addEventListener('visibilitychange', () => (document.hidden ? stops() : plays()), on);
   addEventListener('resize', () => {
     root.toggleAttribute('data-tray', phone() && !closed());
+    if (!closed()) holdScroll();
     lay();
     holdPage();
   }, on);
-  view?.addEventListener('resize', () => lay(), on);
+  view?.addEventListener('resize', () => {
+    lay();
+    showCaret();
+  }, on);
   view?.addEventListener('scroll', () => lay(), on);
   document.fonts.ready.then(() => !signal.aborted && lay());
 
@@ -394,27 +462,49 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     target.addEventListener('pointerup', end, until);
     target.addEventListener('pointercancel', end, until);
   };
-  /** Drawing the tray down by its head: far or fast enough closes it, otherwise it goes back up. */
-  const drawDown = (e: PointerEvent) => {
+  /** The tray follows the finger at its head, up and down, and comes to rest at the nearest height or where a flick sends it; far or fast enough down closes it. */
+  const draw = (e: PointerEvent) => {
     const veil = one('veil');
-    let y = 0;
+    const from = box.getBoundingClientRect();
+    const heights = rests(from.bottom - (view?.offsetTop ?? 0), box.offsetHeight - message.offsetHeight);
+    // over the keyboard there is one height; otherwise the three, without those that are nearly the same
+    const all: [typeof stand, number][] = root.hasAttribute('data-tight')
+      ? [[stand, from.height]]
+      : (['low', 'text', 'full'] as const).filter((n) => n === 'text' || Math.abs(heights[n] - heights.text) > 24).map((n) => [n, heights[n]]);
+    const lowest = all[0][1];
+    const highest = all[all.length - 1][1];
+    let h = from.height;
+    let y = 0; // how far below its lowest
     let lately = [e]; // the last tenth of a second, for the speed
+    ground.removeAttribute('data-glides');
     follow(
       e,
       box,
       (m) => {
-        y = Math.max(0, m.clientY - e.clientY);
+        const wanted = from.height - (m.clientY - e.clientY);
+        h = Math.min(highest, Math.max(lowest, wanted));
+        y = Math.max(0, lowest - wanted);
         lately = [...lately.filter((l) => m.timeStamp - l.timeStamp < 100), m];
-        box.style.transform = `translateY(${y}px)`;
-        veil.style.opacity = String(1 - y / box.offsetHeight);
+        put(from.left, from.bottom - h, from.width, h);
+        box.style.transform = ground.style.transform = y ? `translateY(${y}px)` : '';
+        veil.style.opacity = String(1 - y / h);
       },
       (m) => {
-        const since = lately.find((l) => m.timeStamp - l.timeStamp < 100) ?? m;
-        const speed = (e.clientY + y - since.clientY) / Math.max(1, m.timeStamp - since.timeStamp);
+        const last = lately[lately.length - 1];
+        const since = lately.find((l) => m.timeStamp - l.timeStamp < 100) ?? last;
+        const speed = (last.clientY - since.clientY) / Math.max(1, m.timeStamp - since.timeStamp);
+        const moved = last.clientY - e.clientY;
+        const flick = Math.abs(speed) > 0.55 && Math.abs(moved) > 24;
         veil.style.opacity = '';
-        box.style.transform = '';
-        if (y > 110 || (speed > 0.55 && y > 24)) shut(y);
-        else if (y) box.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: calm() ? 1 : 320, easing: 'cubic-bezier(.32,.72,0,1)' });
+        box.style.transform = ground.style.transform = '';
+        if (y > 110 || (flick && speed > 0 && (y > 24 || speed > 1.8))) return shut(y);
+        const goal =
+          flick && speed < 0 ? all.find(([, a]) => a > from.height + 1 && a >= h) ?? all[all.length - 1]
+          : flick ? [...all].reverse().find(([, a]) => a < from.height - 1 && a <= h) ?? all[0]
+          : all.reduce((a, b) => (Math.abs(b[1] - h) < Math.abs(a[1] - h) ? b : a));
+        if (Math.abs(moved) > 4) stand = goal[0];
+        lay(!calm());
+        if (y) for (const part of [box, ground]) part.animate([{ transform: `translateY(${y}px)` }, { transform: 'none' }], { duration: calm() ? 1 : 320, easing: 'cubic-bezier(.32,.72,0,1)' });
       },
     );
   };
@@ -423,7 +513,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
     'pointerdown',
     (e) => {
       if (e.button || (e.target as Element).closest('button,input,textarea,label,[data-pull]') || e.clientY > head.getBoundingClientRect().bottom || isBig() || busy || moving) return;
-      if (phone()) return drawDown(e);
+      if (phone()) return draw(e);
       const b = box.getBoundingClientRect();
       const W = document.documentElement.clientWidth;
       follow(e, box, (m) => {
@@ -475,6 +565,7 @@ export function startMail(root: HTMLElement, firstButton: HTMLElement | null) {
       ending.abort();
       turn++;
       state('closed', true);
+      under.hidden = true;
       holdPage();
     },
   };

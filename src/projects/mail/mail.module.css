@@ -29,6 +29,16 @@
 .veil { position: fixed; inset: 0; touch-action: none; background: #14100c66; opacity: 0; pointer-events: none; transition: opacity 0.28s; }
 .root[data-big] .veil, .root[data-tray] .veil { opacity: 1; pointer-events: auto; }
 
+/* Below the visible part some versions of Safari paint nothing that is fixed, only the page itself, and the page would show between
+   the tray and the keys. So the tray's ground lies once more in the page, behind the tray and down past the keys. Never longer than the page. */
+.underKeys { position: absolute; z-index: 10009; left: 0; right: 0; overflow: hidden; pointer-events: none; }
+.underKeys[hidden] { display: none; }
+.underKeys i { position: absolute; bottom: 0; background: #fbfaf9; }
+.underKeys i[data-glides] { transition: top 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
+@media (prefers-color-scheme: dark) {
+  .underKeys i { background: #191817; }
+}
+
 .box { outline: 0; position: fixed; z-index: 5; display: flex; flex-direction: column; align-items: center; padding: var(--pad-top) 20.903px 49.33px; border-radius: 17.558px; background: var(--glass); box-shadow: var(--shadow); overscroll-behavior: contain; transition: box-shadow 0.2s; }
 .box[data-glides] { transition: left 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), top 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), width 0.3s cubic-bezier(0.3, 0.7, 0.2, 1), height 0.3s cubic-bezier(0.3, 0.7, 0.2, 1); }
 .box[data-held] { box-shadow: var(--shadow-held); }
@@ -97,6 +107,8 @@
 .sheet input, .sheet textarea { font: inherit; width: 100%; padding: 0; border: 0; border-radius: 0; outline: 0; background: none; color: var(--ink); caret-color: #f96900; box-shadow: none; }
 /* a browser that fills in a field by itself paints it yellow or blue: our own surface lies over that */
 .sheet .row input { height: 42px; box-shadow: inset 0 0 0 60px var(--sheet); -webkit-text-fill-color: var(--ink); background-clip: content-box; }
+/* while the letter flies it changes its colour: the fields then show no ground of their own, not the browser's either */
+.root[data-flies] .sheet .row input { box-shadow: none; -webkit-background-clip: text; background-clip: text; }
 .sheet input::placeholder { color: var(--label); -webkit-text-fill-color: var(--label); opacity: 1; }
 .message { flex: 1; min-height: 0; position: relative; }
 .sheet textarea { display: block; height: 100%; padding: 15.886px 16.722px; resize: none; overflow-y: auto; overscroll-behavior: contain; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--button-line) transparent; }
@@ -129,7 +141,8 @@
 @media (max-width: 600px), (max-height: 500px) and (pointer: coarse) {
   .root { --pad-top: 0px; --top: 70px; --under: 34px; --shadow: 0 -10px 40px -10px #00000040; --shadow-held: var(--shadow); }
   .box { padding: 8px 16px max(20px, env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; background: var(--card); touch-action: none; }
-  .sheet textarea { touch-action: pan-y; }
+  .sheet textarea { touch-action: none; }
+  .sheet textarea[data-long] { touch-action: pan-y; }
   /* the tray goes on below its edge: Safari's keyboard has a clear strip above the keys, the page would show there */
   .box::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 70vh; background: var(--card); pointer-events: none; }
   .handle { display: block; }
@@ -145,7 +158,8 @@
   .root[data-tight] .handle { margin-bottom: 12px; }
   .root[data-tight] .under { font-size: 13px; }
   .root[data-tight] .send { height: 48px; font-size: 18px; }
-  .root[data-tight] .box { padding-bottom: 12px; }
+  /* Brave lays its address over the lower 20 px and tells nobody */
+  .root[data-tight] .box { padding-bottom: 34px; }
 }
 @media (max-width: 600px) and (prefers-color-scheme: dark), (max-height: 500px) and (pointer: coarse) and (prefers-color-scheme: dark) {
   .root { --shadow: 0 0 0 1px #ffffff14; }
@@ -165,5 +179,5 @@
   .sheet textarea::placeholder { color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .veil, .box, .box[data-glides], .send { transition: none; }
+  .veil, .box, .box[data-glides], .underKeys i[data-glides], .send { transition: none; }
 }
