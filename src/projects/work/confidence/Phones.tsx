@@ -27,7 +27,7 @@ const Status: React.FC = () => (
 /** The lower end runs out of the panel. */
 export const SentPhone: React.FC = () => (
   <div className={`${shared.phone} ${shared.cut}`}>
-    <div className={shared.screen}>
+    <div className={`${shared.screen} ${s.sentScreen}`}>
       <Status />
       <Screen picture={confidence.wrong.picture} />
     </div>

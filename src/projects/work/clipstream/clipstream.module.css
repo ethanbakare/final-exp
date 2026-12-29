@@ -89,6 +89,8 @@ a.sticker {
 .low > div { border-radius: 0 0 40px 40px; }
 .versions > div > div { padding: 44px 0; }
 .whole.whole { position: relative; }
+/* these screens are always dark: a light ground would shine through as a hairline in the round corners */
+.darkScreen.darkScreen { background: #0b0b0b; }
 /* from the one version to the next; it lies on the gap, level with the middle of the panels */
 .thenArrow { position: absolute; left: 50%; top: calc(50% - 20px); width: 48px; height: 48px; margin: -24px 0 0 -24px; border-radius: 50%; display: grid; place-items: center; background: var(--card); box-shadow: var(--shadow); }
 
@@ -222,6 +224,7 @@ a.sticker {
 
 /* a card for each problem */
 .cardsHeading { margin-top: clamp(56px, 6vw, 80px); }
+.cardsHeading h3 { text-wrap: balance; }
 .cardsHeading p { color: var(--soft); }
 .cardsPanel { margin-top: 28px; padding: clamp(16px, 4.4vw, 48px); }
 .cards { background: #1c1c1c; color: #fff; border-radius: 18px; overflow: hidden; outline: 1px solid var(--dark-edge); }
@@ -229,6 +232,8 @@ a.sticker {
 .cardRow + .cardRow { border-top: 1px solid #2f2e2d; }
 .cardRow p { font-size: 16px; line-height: 1.45; color: #b9b6b3; }
 .cardRow b { color: #fff; font-size: 17px; font-weight: 500; display: block; }
+/* the length of a silent recording is not shown, so it takes no room from the words */
+.card.card :global(.status-no-audio-detected .time-text) { display: none; }
 .card { min-height: 40px; font: 400 16px/24px -apple-system, system-ui, sans-serif; }
 
 /* the end */
@@ -305,4 +310,9 @@ a.sticker {
 }
 @media (prefers-reduced-motion: reduce) {
   .gallery * { animation: none !important; }
+}
+/* too narrow for 'Clip 001 - No audio detected' in one line: two lines instead of three dots */
+@media (max-width: 400px) {
+  .card.card :global(.status-no-audio-detected), .card.card :global(.status-no-audio-detected .pending-clip), .card.card :global(.status-no-audio-detected .pending-clip-title), .card.card :global(.status-no-audio-detected .pending-clip-title span) { height: auto; }
+  .card.card :global(.status-no-audio-detected .pending-clip-title span) { white-space: normal; text-wrap: balance; }
 }

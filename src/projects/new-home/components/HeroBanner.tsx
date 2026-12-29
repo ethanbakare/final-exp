@@ -77,6 +77,7 @@ const HeroBanner: React.FC = () => {
           text-align: center;
           margin: 0;
           white-space: pre-line;
+          text-wrap: balance;
         }
 
         .hero-subtitle {

@@ -60,7 +60,7 @@ export const SaveFirst: React.FC = () => {
         </p>
       </div>
       <div className={`${shared.phone} ${shared.cut} ${s.savePhone}`}>
-        <div className={shared.screen} role="img" aria-label={save.phoneDescription}>
+        <div className={`${shared.screen} ${s.darkScreen}`} role="img" aria-label={save.phoneDescription}>
           <NearScreen once margin="600px" className={s.savePlace}>
             <VoicePhone offline={offline} />
           </NearScreen>
