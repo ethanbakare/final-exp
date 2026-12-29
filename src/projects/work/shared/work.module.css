@@ -253,6 +253,10 @@
   .choices { gap: 6px; }
   .choices button { padding: 0 11px; }
 }
+@media (max-width: 389px) {
+  .choices { gap: 4px; }
+  .choices button { padding: 0 8px; }
+}
 @media (max-width: 350px) {
   .row { --panel-h: 590px; }
   .note { font-size: 16px; padding: 12px 14px; }

@@ -137,6 +137,17 @@
 .chat :global(.cc-root) { font-family: var(--work-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 .chat :global(.cc-root:has(.cc-turn) .cc-dock) { opacity: 0.4; }
 .chat :global(.cc-window) { position: relative; width: 393px; height: 764px; overflow: hidden; background: #000; }
+/* the message box floats clear of the curve of the screen, above the home bar */
+.chat { --box: #fff; --box-edge: 0 0 0 0.5px #0000000f, 0 4px 24px #00000017; --home-bar: #0b0b0b; }
+@media screen and (prefers-color-scheme: dark) {
+  .chat { --box: #212121; --box-edge: 0 0 0 0.5px #ffffff2e, 0 4px 24px #0009; --home-bar: #f2f2f2; }
+}
+.chat.chat.chat :global(.cc-dock) { padding: 0 12px 33px; }
+.chat.chat.chat :global(.cc-dock:has([data-composer='recording'])) { padding: 0 20px 34px; }
+.chat.chat.chat :global(.cc-pill), .chat.chat.chat :global(.cc-wave-pill) { background: var(--box); border-color: transparent; box-shadow: var(--box-edge); }
+.chat.chat.chat :global(.cc-pill-card) { border-radius: 30px; padding: 15px 10px 10px 20px; }
+.chat.chat.chat :global(.cc-send-blue:not(:disabled)) { background: #2f86f6; }
+.chat :global(.cc-window)::after { content: ''; position: absolute; left: 50%; bottom: 9px; z-index: 9; width: 140px; height: 5px; margin-left: -70px; border-radius: 9px; background: var(--home-bar); pointer-events: none; }
 .chat :global(.cc-window main.cc-main) { padding: 0; margin: 0; max-width: none; }
 .chatTry :global(.cc-sumchip-x), .chatTry :global(.cc-send) { position: relative; }
 .chatTry :global(.cc-sumchip-x)::after, .chatTry :global(.cc-send)::after { content: ''; position: absolute; inset: -14px; }
@@ -217,6 +228,9 @@
 .knob { top: -8px; left: calc(var(--at) * (100% - var(--knob))); width: var(--knob); height: 22px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 1px #00000014, 0 1px 2px #0000001f, 0 4px 10px #00000024; transition: left var(--glide), transform 0.2s; }
 .slide input:hover + .rail .knob { transform: scale(1.06); }
 .slide input:active + .rail .knob { transform: scale(1.14, 1.08); }
+/* under the finger it keeps up, and only glides when it is let go or moved by a key */
+.slide input:active + .rail .filled { transition-duration: 0s; }
+.slide input:active + .rail .knob { transition-duration: 0s, 0.2s; }
 .slide input:focus-visible + .rail .knob { outline: 2px solid var(--ink); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .filled, .knob { transition: none; }
@@ -252,8 +266,10 @@
 @media (min-width: 861px) and (max-width: 1099px) {
   .low.low { --larger: 1.2; }
 }
+@media (max-width: 389px) {
+  .low.low { --larger: 1.08; }
+}
 @media (max-width: 350px) {
-  .low.low { --larger: 1.1; }
   .wrongRow.wrongRow { --panel-h: 430px; }
   .marks.marks { --panel-h: 400px; }
 }

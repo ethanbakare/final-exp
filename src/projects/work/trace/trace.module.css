@@ -214,6 +214,10 @@
   .drawing .flat { display: none; }
   .drawing .tall { display: block; max-width: 420px; }
 }
+@media (min-width: 861px) and (max-width: 1000px) {
+  .waysButtons.waysButtons { gap: 6px; }
+  .waysButtons.waysButtons button { padding: 0 11px; }
+}
 @media (max-width: 860px) {
   .stage.stage { height: auto; min-height: 640px; padding-block: 28px; }
   .bankPhone { width: 266px; top: 32px; }

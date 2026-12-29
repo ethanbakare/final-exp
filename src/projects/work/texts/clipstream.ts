@@ -155,12 +155,12 @@ export const clipstream = {
     text: ['Behind a VPN, my app said it heard nothing, and lost the note. Two weeks later it said what was wrong, and kept it.'],
     pictures: [
       {
-        picture: { file: 'before.webp', width: 780, height: 820, description: 'The app says No audio detected. Nothing else is on the screen' },
-        caption: '31 December 2025',
+        picture: { file: 'before-full.webp', width: 786, height: 1704, description: 'The app on a phone. It says No audio detected, and the screen above the Record button is empty' },
+        caption: 'Before',
       },
       {
-        picture: { file: 'after.webp', width: 780, height: 820, description: 'The list of clips. Recording 01 is kept and marked Blocked by VPN' },
-        caption: '14 January 2026',
+        picture: { file: 'after-full.webp', width: 786, height: 1704, description: 'The app on a phone. In the list of clips, Recording 01 is kept and marked Blocked by VPN' },
+        caption: 'Two weeks later',
       },
     ],
     cardsTitle: 'Now each problem has its own card',
