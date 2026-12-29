@@ -76,7 +76,7 @@ export const trace = {
 
   photos: {
     title: 'Nobody takes the perfect photo',
-    text: ['So I tried it from far away, at an angle, in the dark, and on receipts I’d kept until the ink faded. The totals were nearly always right. The prices landed on the wrong items.'],
+    text: ['So I tried it from far away, at an angle, in the dark, and on receipts I’d kept until the ink faded. The totals were nearly always right, but prices landed on the wrong items. So I changed the model, and tested again.'],
     buttonsName: 'How the photo was taken',
     receiptDescription: 'A made-up receipt, photographed close up, at an angle or in the dark',
     receipt: {
@@ -188,8 +188,8 @@ export const trace = {
   },
 
   end: {
-    title: 'Ask me about the wrong turns',
-    text: ['There were more than fit on a page. Until we talk, the first version is open on the web.'],
+    title: 'Try it on your next shop',
+    text: ['The first version is open on the web. Say what you bought, and watch the list appear.'],
     card: { label: 'Total Amount Spent', currency: '£', sum: '0.00', upload: 'Upload', speak: 'Speak' },
     link: { text: 'Try the first version', href: '/trace' },
     small:
