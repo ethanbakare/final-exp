@@ -210,7 +210,7 @@ export const comicwox = {
       { file: 'arm-w.webp', description: 'A hand holds a card, but its arm rises straight out of the floor. From a sister of the bingo poster' },
       { file: 'arm-g.webp', description: 'The same corner with a flat green arm coming in from the side' },
       { file: 'arm-r.webp', description: 'The finished arm comes in from the side' },
-      { file: 'arm-m.webp', description: 'The same corner, with the card’s planned width marked: 42 centimetres' },
+      { file: 'arm-m.webp', description: 'The same corner, with a mark where the arm leaves through the side, above a dashed line for the floor' },
     ],
   },
 
