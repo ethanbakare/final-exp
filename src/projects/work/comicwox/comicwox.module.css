@@ -231,9 +231,6 @@
 
 .credits { max-width: 620px; margin: 0 auto; padding: 0 24px 80px; text-align: center; color: var(--mute); font-size: 14px; line-height: 1.6; }
 
-@media (min-width: 861px) {
-  .road { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-}
 @media (min-width: 1060px) {
   .large { grid-template-columns: minmax(0, 1fr) minmax(0, 580px); gap: 56px; }
   .large .buttons { gap: 6px; }

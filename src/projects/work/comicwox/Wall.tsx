@@ -60,7 +60,7 @@ export const Wall: React.FC = () => {
       </div>
       <button type="button" className={s.pause} aria-label={paused ? end.play : end.pause} onClick={() => setPaused(!paused)}>
         <svg width="27" height="27" viewBox="0 0 27 27" fill="none" aria-hidden="true">
-          <circle cx="13.5" cy="13.5" r="12" stroke="#fff" strokeOpacity=".28" strokeWidth="2" />
+          <circle cx="13.5" cy="13.5" r="12" fill="#100e0d" fillOpacity=".55" stroke="#fff" strokeOpacity=".28" strokeWidth="2" />
           {paused ? (
             <path d="M11.4 9.8v7.4l6-3.7z" fill="#fff" fillOpacity=".8" />
           ) : (

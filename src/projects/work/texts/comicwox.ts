@@ -12,7 +12,7 @@ export const comicwox = {
 
   opening: {
     title: 'Designing the system that designs',
-    lead: 'Comicwox is a platform for African comics, and I design its posts and films with AI. I wanted anyone on the team to hand over one line of the content calendar and get back something I’d put my name to. This is how far that got.',
+    lead: 'Comicwox is a platform for African comics, and I design its posts and films with AI. In October, every poster needed me at every step. So I built a system of AI agents, tools and rules, and taught it those steps. This is how it learned to design.',
     scene:
       'A rough sketch of a poster with places for the main copy, the logo, the card and the central visual. The real parts lie around it, move into their places and become the finished poster',
     line: { day: 'Mon 21 Dec', job: 'Anime fan Detty December bingo', size: 'One picture' },
@@ -21,30 +21,30 @@ export const comicwox = {
   /* the seven steps, as they stand in the row that follows down the page */
   stepsLabel: 'The workflow',
   built: 'I built',
-  decide: 'I decide',
+  able: 'Now it can',
 
   brief: {
     step: 'Brief',
     title: 'One calendar line becomes a brief',
-    text: 'Before anything is drawn, the system writes down the job, the words it may not touch, what a reader must see first and what is still open.',
-    built: 'A written method: 86 steps in eight groups, chosen per job.',
-    decide: 'What is fixed, and what stays open.',
+    text: 'The system works out what the post has to do, which words are fixed and where it is free to invent.',
+    built: 'A written method that picks the steps each job needs.',
+    able: 'Write its own brief.',
     line: { day: 'Mon 21 Dec', job: 'Anime fan Detty December bingo' },
     points: [
-      { name: 'Job', text: 'One picture, 4:5. Anime fans mark it, screenshot it and share it.' },
+      { name: 'Job', text: 'One picture, 4:5, for anime fans to fill in and share.' },
       { name: 'Fixed', text: 'All 25 squares, word for word, in this order.' },
-      { name: 'First', text: 'Reading the squares is the main job. Nothing on top of them.' },
+      { name: 'First', text: 'The squares. Nothing sits on top of them.' },
       { name: 'Never', text: 'No character, logo or object from an existing anime.' },
-      { name: 'Open', text: 'The idea is yours. Nobody has an expected answer.' },
+      { name: 'Open', text: 'The idea.' },
     ],
   },
 
   research: {
     step: 'Research',
-    title: 'Hundreds of references, one property',
-    text: 'It searches by the job a design has to do, saves hundreds of pictures in minutes and lays them on numbered boards. What goes on is one property. Here: words on leaning blocks.',
-    built: 'A collector, and boards where every picture has a code.',
-    decide: 'Which reference, and the one thing we take from it.',
+    title: '481 references, one idea',
+    text: 'The system looks for designs that solved the same problem. It collected and sorted 481 pictures in under five minutes, and we took one idea from them: words on leaning blocks.',
+    built: 'A collector that gathers and sorts references.',
+    able: 'Find references by itself, and say what is worth taking.',
     stagesLabel: 'Stages of the research',
     /* a button shows the picture with its number, counted from 0 */
     stages: [
@@ -63,10 +63,10 @@ export const comicwox = {
 
   concept: {
     step: 'Concept',
-    title: 'Nine answers to one brief',
-    text: 'Every idea goes through its own rounds, side by side, until it is worth agreeing. Then one is chosen.',
-    built: 'Separate builders, and judges who don’t know whose work they see.',
-    decide: 'What each round has to fix, and which poster goes out.',
+    title: 'One brief, many answers',
+    text: 'AI agents design apart, from the same brief. Others look for faults in hands, sizes and gaps, and send the posters back until they hold. Then the system shows me the variants and tells me which one it would choose.',
+    built: 'Agents that design apart, and reviewers who don’t know whose work they see.',
+    able: 'Judge its own work, and improve it before I see it.',
     stagesLabel: 'Stages of the concepts',
     /* a button shows the picture with its number, counted from 0 */
     stages: [
@@ -90,10 +90,10 @@ export const comicwox = {
 
   composition: {
     step: 'Composition',
-    title: 'Blocked in before it is drawn',
-    text: 'A layout is tested as dots, then as flat shapes, with the real words at phone size. Only then does it become a picture.',
-    built: 'Flat blocks on the real slide, with every length measured.',
-    decide: 'When a layout is ready to become a picture.',
+    title: 'Tested before it is drawn',
+    text: 'The system came up with this one: a crowd lit by its phones. It tried the idea as dots, then as flat phones, before it drew the picture.',
+    built: 'A rough stage before the drawing, checked at phone size.',
+    able: 'Propose an idea, and test it before drawing it.',
     stagesLabel: 'Stages of the slide',
     /* a button shows the picture with its number, counted from 0 */
     stages: [
@@ -111,7 +111,7 @@ export const comicwox = {
   },
 
   tools: {
-    title: 'So I built the tools',
+    title: 'The editors I built',
     label: 'Which tool',
     /* every film in two shapes: wide for a computer, narrow for a phone */
     list: [
@@ -120,31 +120,31 @@ export const comicwox = {
         wide: { film: 'editor', width: 1440, height: 900 },
         narrow: { film: 'editor-s', width: 780, height: 818 },
         description: 'The editor: a hand is moved on a cover and put back',
-        text: 'Every part stays movable. I designed this editor with the AI, and each arm, phone and sticker we make stays in its library.',
+        text: 'Every part stays movable, and the good ones go into one library for the next poster.',
       },
       {
         name: 'Interviews',
         wide: { film: 'ti', width: 1440, height: 900 },
         narrow: { film: 'ti-s', width: 780, height: 818 },
         description: 'The interview editor: the size of every question changes at once, and the next slide has it too',
-        text: 'One change reaches every slide. I built it so that the team can edit an interview without me.',
+        text: 'Change something once and every slide follows, so the team can edit an interview without me.',
       },
       {
         name: 'Films',
         wide: { film: 'tm', width: 1440, height: 900 },
         narrow: { film: 'tm-s', width: 780, height: 818 },
         description: 'The film tool: a film is paused, its title is circled on the picture and a comment is sent',
-        text: 'Pause a film, draw on the picture and leave a comment on that exact moment.',
+        text: 'Pause a film, draw on the picture, and the comment stays on that exact moment.',
       },
     ],
   },
 
   refinement: {
     step: 'Refinement',
-    title: 'Every version is kept',
-    text: 'Nine versions in one night, from plain words to a cover that moves. Nothing is overwritten, so the work can go back as easily as forward.',
-    built: 'A cut-out tool, lettering drawn as whole stickers, and a library that keeps every part.',
-    decide: 'What to go back to, and when to stop.',
+    title: 'Nine versions in one night',
+    text: 'From plain words to a cover that moves. The earlier versions stay, so it can always go back to a better idea.',
+    built: 'Stickers drawn as one piece, and a library that keeps the parts.',
+    able: 'Change one thing and leave the rest alone.',
     sliderLabel: 'Version of the cover',
     of: 'of',
     versions: [
@@ -169,18 +169,18 @@ export const comicwox = {
       { caption: 'Two lines, heavier', file: 'k5.webp', description: 'The lettering sticker, step 5: Two lines, heavier' },
       { caption: 'Edited, then approved', file: 'k6.webp', description: 'The lettering sticker, step 6: Edited, then approved' },
     ],
-    text: 'The sticker on that cover has its own road. Words alone gave the wrong letters. My two reference pictures gave the right ones, and that became a rule: always attach a picture.',
+    text: 'Described in words, the letters came out wrong. Shown two pictures, they came out right.',
   },
 
   rules: {
     title: 'Each sticker left a rule',
-    text: 'Some faults came back, so the lessons were written down. The rules are what carried over to the next poster.',
+    text: 'The lessons were written down, so the next sticker could start from them.',
     list: [
-      { day: '14 November', rule: 'The first icons come with an outline of their own.', file: 'u1.webp', description: 'Rice ball, ramen and a game controller as stickers' },
-      { day: '15 November', rule: 'An approved sticker is the guide for the next one.', file: 'u2.webp', description: 'Cosplay is an art form, as a black sticker' },
-      { day: '19 November', rule: 'Cut the edge like scissors, never a perfect outline.', file: 'u3.webp', description: 'Drawn hands with a rough white cut edge' },
-      { day: '26 November', rule: 'One shared tool cuts every edge.', file: 'u4.webp', description: 'A gold seal: AI should assist, not replace' },
-      { day: '16 December', rule: 'Letters are drawn together with their backing.', file: 'u5.webp', description: 'The bingo title as a sticker' },
+      { day: '14 November', rule: 'Draw an icon with its own outline.', file: 'u1.webp', description: 'Rice ball, ramen and a game controller as stickers' },
+      { day: '15 November', rule: 'Show it an approved sticker, not a description.', file: 'u2.webp', description: 'Cosplay is an art form, as a black sticker' },
+      { day: '19 November', rule: 'Cut edges as scissors would.', file: 'u3.webp', description: 'Drawn hands with a rough white cut edge' },
+      { day: '26 November', rule: 'Use one tool for every edge.', file: 'u4.webp', description: 'A gold seal: AI should assist, not replace' },
+      { day: '16 December', rule: 'Draw letters and backing as one piece.', file: 'u5.webp', description: 'The bingo title as a sticker' },
       { day: '22 December', rule: 'Change one thing at a time.', file: 'u6.webp', description: 'A hand holding a phone, as a sticker' },
     ],
   },
@@ -188,31 +188,38 @@ export const comicwox = {
   review: {
     step: 'Review',
     title: 'When words fail, it draws',
-    text: 'I stopped this arm: it came out of the floor, as the instruction had said. Without being asked, the AI sketched the right place on the poster and sent that along. I made the sketch part of how we work.',
-    built: 'A composition check before drawing, reviewers with fixed roles, and a ruler for the size of props.',
-    decide: 'Which fault matters, and which good move becomes a rule.',
+    text: 'The written instruction sent an arm up through the floor. By then the system checked its layouts and measured its objects, and it saw that words were the problem. So it sketched the right place on the poster and sent that along, unasked. All six new arms came in from the side.',
+    built: 'A layout check, reviewers with fixed roles, and a ruler for objects.',
+    able: 'Turn a mistake into a rule, and enforce it itself.',
     stagesLabel: 'Before, sketch, after',
     /* a button shows the picture with its number, counted from 0 */
     stages: [
       { name: 'Fault', picture: 0 },
       { name: 'Sketch', picture: 1 },
       { name: 'Corrected', picture: 2 },
+      { name: 'Rule', picture: 3 },
     ],
     /* the words that belong to each picture */
-    lines: ['“extending OFF BOTTOM edge”', 'The place, drawn on the poster', '“enters through the RIGHT VERTICAL SIDE EDGE”'],
+    lines: [
+      'The instruction: “extending OFF BOTTOM edge”',
+      'The sketch, drawn on the poster',
+      'The new instruction: “enters through the RIGHT VERTICAL SIDE EDGE”',
+      'The rule, in its code: “the arm has to leave through the side, above the floor”',
+    ],
     pictures: [
       { file: 'arm-w.webp', description: 'A hand holds a card, but its arm rises straight out of the floor. From a sister of the bingo poster' },
       { file: 'arm-g.webp', description: 'The same corner with a flat green arm coming in from the side' },
       { file: 'arm-r.webp', description: 'The finished arm comes in from the side' },
+      { file: 'arm-m.webp', description: 'The same corner, with the card’s planned width marked: 42 centimetres' },
     ],
   },
 
   production: {
     step: 'Production',
     title: 'One idea becomes a whole set',
-    text: 'What is settled becomes a template: the grounds, the type, the last slide. The next set starts from there and spends its time on the idea.',
+    text: 'The background, the type and the last slide are already decided, so every new set starts with the idea.',
     built: 'An interview editor, and film templates for new comics and creators.',
-    decide: 'What is settled enough to become a template.',
+    able: 'Take one idea through a whole set.',
     setsLabel: 'Which set',
     sets: [
       {
@@ -279,14 +286,14 @@ export const comicwox = {
 
   films: {
     title: 'Films run through the same system',
-    text: 'A film we admire is measured frame by frame and rebuilt in plain cards. Then a comic goes in, and the movement stays for the next one.',
+    text: 'The system studies how a film moves, rebuilds the timing with plain cards, then adds the comic. The movement can be used again.',
     /* the first two show the same movement and run in step */
     list: [
       { caption: 'The movement, in plain cards', film: 'st-a', width: 608, height: 1080, description: 'A plain coloured card grows between the letters of a word and shrinks again' },
       { caption: 'She Becomes', film: 'st-b', width: 608, height: 1080, description: 'The same movement with drawings from She Becomes' },
-      { caption: 'Origin Wars, a movement of its own', film: 'st-c', width: 608, height: 1080, description: 'Two fighters from Origin Wars slide in side by side, a versus mark between them' },
+      { caption: 'Origin Wars, with its own movement', film: 'st-c', width: 608, height: 1080, description: 'Two fighters from Origin Wars slide in side by side, a versus mark between them' },
       { caption: 'The bingo, as a film', film: 'f1', width: 640, height: 800, description: 'The bingo poster: the television flickers, everything around it stays still' },
-      { caption: 'A template with a new creator', film: 'f2', width: 608, height: 1080, description: 'Covers by David Maforh slide past, the middle one larger' },
+      { caption: 'One template, a new creator', film: 'f2', width: 608, height: 1080, description: 'Covers by David Maforh slide past, the middle one larger' },
       { caption: 'The closing film', film: 'f3', width: 608, height: 1080, description: 'The closing film: comics, then a card that asks what you are loving' },
       { caption: 'A review, as a film', film: 'f4', width: 640, height: 800, description: 'The demon of Eroja looks out of a carved ring while lines of text pass' },
       { caption: 'Guess the studio', film: 'f5', width: 608, height: 1080, description: 'Comic covers slide past beside the name of their studio' },
@@ -295,12 +302,12 @@ export const comicwox = {
   },
 
   months: {
-    title: 'Two months, side by side',
-    text: 'What I built into the system, and the posts that followed. Each picture is one post, on the day it was planned for.',
+    title: 'What it learned, and what it made',
+    text: 'Two months, from the first editor to one method for the whole job.',
     list: [
       {
-        day: '27 October',
-        built: 'A poster editor, then an editor for interviews',
+        day: '27 October to 1 November',
+        built: 'Editors for posters and interviews',
         posts: [
           { day: '2 Nov', file: 't1.webp', description: 'Something is coming' },
           { day: '2 Nov', file: 't2.webp', description: 'Ihuhu' },
@@ -310,8 +317,8 @@ export const comicwox = {
         ],
       },
       {
-        day: '9 November',
-        built: 'A collector for references, a cut-out tool and a film library',
+        day: '9 to 15 November',
+        built: 'Finding references, cutting stickers, keeping movements',
         posts: [
           { day: '16 Nov', file: 't6.webp', description: 'Wake Up Nigeria' },
           { day: '17 Nov', file: 't7.webp', description: 'She Becomes, film' },
@@ -321,7 +328,7 @@ export const comicwox = {
       },
       {
         day: '19 November',
-        built: 'The slide editor and its library of parts',
+        built: 'Whole slides, from a library of parts',
         posts: [
           { day: '20 Nov', file: 't10.webp', description: 'Studio or independent' },
           { day: '24 Nov', file: 't11.webp', description: 'John Uche, artist' },
@@ -341,7 +348,7 @@ export const comicwox = {
       },
       {
         day: '16 December',
-        built: 'Separate builders, blind judges and the picture check',
+        built: 'Designing apart, judging blind, measuring',
         posts: [
           { day: '16 Dec', file: 't24.webp', description: 'Four comics for the holidays' },
           { day: '21 Dec', file: 't25.webp', description: 'Anime fan bingo, film' },
@@ -349,7 +356,7 @@ export const comicwox = {
       },
       {
         day: '22 December',
-        built: 'One method that joins all of it',
+        built: 'One method for the whole job',
         posts: [
           { day: '26 Dec', file: 't26.webp', description: 'No need to look Western' },
         ],
@@ -359,7 +366,7 @@ export const comicwox = {
 
   end: {
     title: 'Over 120 designs in two months',
-    text: 'Twenty-six posts. The system brings the options, and I choose what goes out.',
+    text: 'Across 26 posts. The system brings the options, and I choose what goes out.',
     more: { text: 'See more projects', href: '/projects' },
     read: { text: 'readcomicwox.com', href: 'https://readcomicwox.com' },
     /* spoken by screen readers; the button itself shows a sign */

@@ -35,12 +35,10 @@ export const ComicwoxPage: React.FC = () => (
       <StagesStep id="research" number={2} texts={research} waits={1700} className={s.pictureFirst} />
       <StagesStep id="concept" number={3} texts={concept} waits={CONCEPT_WAITS} className={s.large} />
       <StagesStep id="composition" number={4} texts={composition} waits={1700} className={s.pictureFirst} />
-
-      <Tools />
       <Versions number={5} />
 
       <section className={s.part}>
-        <div className={`${s.stickers} ${s.road}`}>
+        <div className={s.stickers}>
           {sticker.steps.map((p) => (
             <figure key={p.file}>
               <Image src={PICTURES + p.file} width={600} height={456} alt={p.description} unoptimized />
@@ -68,6 +66,7 @@ export const ComicwoxPage: React.FC = () => (
 
       <StagesStep id="review" number={6} texts={review} waits={2300} className={`${s.pictureFirst} ${s.corner}`} />
       <Sets number={7} />
+      <Tools />
       <Films />
 
       <section className={s.part}>

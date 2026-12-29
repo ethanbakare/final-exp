@@ -5,7 +5,7 @@ import { PICTURES } from './pictures';
 import { useStages } from './useStages';
 import s from './comicwox.module.css';
 
-type StepText = { step: string; title: string; text: string; built: string; decide: string };
+type StepText = { step: string; title: string; text: string; built: string; able: string };
 
 /** Number, name, heading and text of a step. */
 export const StepHead: React.FC<{ number: number; texts: StepText }> = ({ number, texts }) => (
@@ -27,8 +27,8 @@ export const Shares: React.FC<{ texts: StepText }> = ({ texts }) => (
       {texts.built}
     </p>
     <p className={`${s.share} ${s.mine}`}>
-      <span>{comicwox.decide}</span>
-      {texts.decide}
+      <span>{comicwox.able}</span>
+      {texts.able}
     </p>
   </>
 );
