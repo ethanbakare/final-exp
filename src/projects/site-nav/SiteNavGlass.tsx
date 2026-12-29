@@ -1131,6 +1131,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
         .pagename {
           color: #fff;
           line-height: 1;
+          padding: 4px 0; /* room for the tails of j, g and p; the box is centred, so the word stays put */
         }
         .tl .pagename {
           color: #1b1b1d;
