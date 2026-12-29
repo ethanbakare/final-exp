@@ -14,12 +14,13 @@
   --ollama-bg-warm: #F7F6F5;
 
   /* Text — dark on light */
-  --ollama-text-heading: rgba(32, 31, 30, 0.30);
-  --ollama-text-body: rgba(32, 31, 30, 0.40);
-  --ollama-text-body-strong: rgba(32, 31, 30, 0.60);
+  --ollama-text-heading: rgba(32, 31, 30, 0.56);
+  --ollama-text-body: rgba(32, 31, 30, 0.68);
+  --ollama-text-body-strong: rgba(32, 31, 30, 0.70);
 
   /* Text — light on dark */
   --ollama-text-muted: rgba(253, 253, 253, 0.60);
+  --ollama-text-on-dark: rgba(253, 253, 253, 0.56);
 
   /* Terminal controls */
   --ollama-dot-close: #F15959;
@@ -216,7 +217,7 @@
   display: flex;
   align-items: center;
   gap: 5px;
-  color: rgba(253, 253, 253, 0.35);
+  color: rgba(253, 253, 253, 0.58);
   font-family: 'Inter', sans-serif;
   font-size: 24px;
   font-weight: 500;
@@ -228,7 +229,7 @@
 }
 
 .ollama-stat-label {
-  color: rgba(253, 253, 253, 0.20);
+  color: rgba(253, 253, 253, 0.52);
   text-align: center;
   font-family: 'Inter', sans-serif;
   font-size: 10.892px;
@@ -657,7 +658,7 @@
 }
 
 .ollama-announcements-title {
-  color: rgba(253, 253, 253, 0.60);
+  color: rgba(253, 253, 253, 0.66);
   text-align: center;
   font-family: 'Inter', sans-serif;
   font-size: 36px;
@@ -684,7 +685,7 @@
 
 .ollama-announcements-description {
   max-width: 700px;
-  color: rgba(253, 253, 253, 0.40);
+  color: var(--ollama-text-on-dark);
   text-align: center;
   font-family: 'Inter', sans-serif;
   font-size: 16px;
@@ -771,7 +772,7 @@
 
 .ollama-community-description {
   max-width: 700px;
-  color: rgba(253, 253, 253, 0.40);
+  color: var(--ollama-text-on-dark);
   text-align: center;
   font-family: 'Inter', sans-serif;
   font-size: 16px;
@@ -860,7 +861,7 @@
   align-items: center;
   border-radius: 12px;
   background: rgba(0, 163, 249, 0.10);
-  color: #00A3F9;
+  color: #006DAD;
   font-family: 'Inter', sans-serif;
   font-size: 13px;
   font-weight: 500;
@@ -1050,6 +1051,11 @@
   color: rgba(253, 253, 253, 0.15);
   text-transform: uppercase;
   letter-spacing: 1px;
+}
+
+/* on the light card of the character bible the names are dark */
+.ollama-charbible-content .ollama-expression-label {
+  color: var(--ollama-text-body);
 }
 
 /* --- Expression Selector --- */
