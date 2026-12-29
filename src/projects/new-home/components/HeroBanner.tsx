@@ -140,6 +140,13 @@ const HeroBanner: React.FC = () => {
           .hero-banner {
             padding: 120px 0 15px;
           }
+
+          /* the second line needs 368px at the full size: 16px of margin on a phone, as the bar has, and
+             only where that is still too narrow a smaller size (12.3 = the line's width by its size) */
+          h1 {
+            margin: 0 -8px;
+            font-size: min(30px, calc((100vw - 32px) / 12.3));
+          }
         }
       `}</style>
     </section>
