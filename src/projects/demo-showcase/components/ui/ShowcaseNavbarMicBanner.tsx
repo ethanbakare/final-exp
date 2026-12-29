@@ -58,7 +58,7 @@ interface ShowcaseNavbarMicBannerProps {
 
 // Muted-mic icon, lifted from new-home/EnableModal so this component is
 // independent of that file's button styling.
-const MicMutedIcon = () => (
+export const MicMutedIcon = () => (
   <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <g clipPath="url(#clip0_navbar_mic_muted)">
       <path d="M5.6801 10.1049C5.73015 10.4272 5.81741 10.7427 5.94011 11.0449L4.7701 12.2149C4.47185 11.6302 4.26609 11.0027 4.16012 10.3549C4.1437 10.2551 4.1471 10.153 4.17013 10.0546C4.19315 9.95607 4.23534 9.86308 4.2943 9.7809C4.35327 9.69872 4.42786 9.62897 4.51378 9.57561C4.59971 9.52225 4.69529 9.48635 4.79509 9.46993C4.8949 9.45351 4.99696 9.45691 5.09545 9.47994C5.19394 9.50297 5.28695 9.54515 5.36913 9.60412C5.45131 9.66308 5.52106 9.73767 5.57442 9.8236C5.62778 9.90952 5.66369 10.0051 5.6801 10.1049Z" fill="white" />

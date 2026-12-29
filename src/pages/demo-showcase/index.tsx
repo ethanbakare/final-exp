@@ -20,10 +20,7 @@ import { DemoCanvas } from '@/projects/demo-showcase/components/ui/DemoCanvas';
 import { DemoIntroCard } from '@/projects/demo-showcase/components/ui/DemoIntroCard';
 import { DemoProgressSection } from '@/projects/demo-showcase/components/ui/DemoProgressSection';
 import { DemoProgressSectionTransparent } from '@/projects/demo-showcase/components/ui/DemoProgressSectionTransparent';
-import { ShowcaseNavbarCompact } from '@/projects/demo-showcase/components/ui/ShowcaseNavbarCompact';
-import { ShowcaseNavbarCompactSmall } from '@/projects/demo-showcase/components/ui/ShowcaseNavbarCompactSmall';
-import { ShowcaseCloseBtnSmall } from '@/projects/demo-showcase/components/ui/ShowcaseCloseBtnSmall';
-import { BackToHomeLink } from '@/projects/demo-showcase/components/ui/BackToHomeLink';
+import { DemoBar } from '@/projects/demo-showcase/components/ui/DemoBar';
 import { TryDemoButton, ViewCaseStudyButton } from '@/projects/demo-showcase/components/ui/ShowcaseButtons';
 import { TryDemoButtonSmall, ViewCaseStudyButtonSmall } from '@/projects/demo-showcase/components/ui/ShowcaseButtonsSmall';
 import { SIM_DURATION } from '@/projects/demo-showcase/components/simulations/AIConfidenceSim';
@@ -31,8 +28,6 @@ import { TRACE_SIM_DURATION } from '@/projects/demo-showcase/components/simulati
 import { CLIPSTREAM_SIM_DURATION, type ClipStreamNarrative } from '@/projects/demo-showcase/components/simulations/ClipStreamSim';
 import { useActiveAbortSignal } from '@/projects/demo-showcase/hooks/useActiveAbortSignal';
 import { useRunId } from '@/projects/demo-showcase/hooks/useRunId';
-import { ShowcaseNavbarMicBanner } from '@/projects/demo-showcase/components/ui/ShowcaseNavbarMicBanner';
-import { ShowcaseNavbarMicBannerSmall } from '@/projects/demo-showcase/components/ui/ShowcaseNavbarMicBannerSmall';
 import { ShowcaseModalProvider } from '@/projects/demo-showcase/context/ShowcaseModalContext';
 import { useMicPermission } from '@/projects/new-home/hooks/useMicPermission';
 
@@ -293,15 +288,10 @@ export default function DemoShowcasePage() {
   const introHeadlineSuffix = dynamicHeadline ? undefined : active.headlineSuffix;
   const introHeadlineDark = !!dynamicHeadline;
 
-  // Show the navbar-slot mic banner instead of the project pill when:
-  // (a) we're in demo mode, (b) the active project requires mic access,
-  // and (c) permission isn't already granted (and we're not still
-  // checking — `loading` falls through to the project pill to avoid
-  // flashing the banner on first paint).
-  const showMicInNavbar =
-    isDemoMode &&
-    active.needsMic === true &&
-    (micState === 'unknown' || micState === 'dismissed' || micState === 'blocked');
+  // The bar asks for the microphone instead of naming the project when a demo that needs it is
+  // running and it isn't granted (`loading` keeps the name, so nothing flashes on first paint).
+  const micInBar =
+    isDemoMode && active.needsMic && (micState === 'unknown' || micState === 'dismissed' || micState === 'blocked') ? micState : null;
 
   // Measure canvas-area height so neighbours enter/exit exactly one
   // "card height + gap" away — mimics a stacked film strip.
@@ -336,54 +326,21 @@ export default function DemoShowcasePage() {
 
       <ShowcaseModalProvider>
         <div className={`showcase ${isDemoMode ? 'is-demo' : ''}`}>
-          <div className="nav-slot nav-desktop">
-          <BackToHomeLink variant="desktop" />
-          {showMicInNavbar ? (
-            <ShowcaseNavbarMicBanner
-              // showMicInNavbar already narrows micState to the three
-              // "needs UI" states; assert for the prop's narrower union.
-              micState={micState as 'unknown' | 'dismissed' | 'blocked'}
-              onEnable={handleEnable}
-              onDismiss={handleDismiss}
-              onReshow={handleReshow}
-              onDismissBlocked={handleDismissBlocked}
-            />
-          ) : (
-            <ShowcaseNavbarCompact
-              projectName={active.label}
-              currentIndex={activeIdx}
-              totalCount={PROJECTS.length}
-              onNext={() => go(1)}
-              onPrev={() => go(-1)}
-            />
-          )}
-          </div>
-          <div className="nav-slot nav-mobile">
-            <div className="mobile-nav-row">
-              {!isDemoMode && <BackToHomeLink variant="compact" />}
-              <div className="close-slot" aria-hidden={!isDemoMode}>
-                <ShowcaseCloseBtnSmall onClick={handleToggleDemo} />
-              </div>
-              {showMicInNavbar ? (
-                <ShowcaseNavbarMicBannerSmall
-                  micState={micState as 'unknown' | 'dismissed' | 'blocked'}
-                  onEnable={handleEnable}
-                  onDismiss={handleDismiss}
-                  onReshow={handleReshow}
-                  onDismissBlocked={handleDismissBlocked}
-                />
-              ) : (
-                <ShowcaseNavbarCompactSmall
-                  projectName={active.label}
-                  currentIndex={activeIdx}
-                  totalCount={PROJECTS.length}
-                  onNext={() => go(1)}
-                  onPrev={() => go(-1)}
-                />
-              )}
-            </div>
-          </div>
-  
+          <DemoBar
+            name={active.label}
+            index={activeIdx}
+            total={PROJECTS.length}
+            onNext={() => go(1)}
+            onPrev={() => go(-1)}
+            running={isDemoMode}
+            onClose={handleToggleDemo}
+            mic={micInBar}
+            onEnable={handleEnable}
+            onDismiss={handleDismiss}
+            onReshow={handleReshow}
+            onDismissBlocked={handleDismissBlocked}
+          />
+
           <div className="canvas-area" ref={areaRef}>
             <AnimatePresence custom={direction} initial={false}>
               <motion.div
@@ -506,71 +463,9 @@ export default function DemoShowcasePage() {
             overflow: hidden;
             overscroll-behavior: none;
           }
-          .nav-slot {
-            width: 100%;
-            position: relative;
-            z-index: 2;
-          }
-          .nav-mobile { display: none; }
-          /* Desktop top bar: three columns. The project pill stays centred in
-             the middle column; the Home chip sits at the end of the left
-             column, right next to the pill (8px, the pill's own padding).
-             Both side columns keep at least the chip's width + gap, so the
-             chip can never slide under the pill (or its "1/3") at any width. */
-          .nav-desktop {
-            display: grid;
-            grid-template-columns: minmax(59px, 1fr) minmax(0, 700px) minmax(59px, 1fr);
-            align-items: center;
-          }
-          .nav-desktop > :global(.back-home-desktop) {
-            grid-column: 1;
-            justify-self: end;
-            /* the pill's wrapper has 16px side padding; -8px leaves an 8px gap */
-            margin-right: -8px;
-          }
-          .nav-desktop > :global(*:not(.back-home)) {
-            grid-column: 2;
-            min-width: 0;
-          }
           @media (max-width: 768px) {
             .showcase {
               padding: 0 10px;
-            }
-            .nav-desktop { display: none; }
-            /* Top margin so the pill and Home chip do not touch the
-               screen edge; matches the 10px side padding. */
-            .nav-mobile { display: block; padding-top: 10px; }
-            .mobile-nav-row {
-              display: flex;
-              align-items: flex-start;
-              width: 100%;
-            }
-            /* Stretch whichever component is rendered in the slot —
-               the project pill OR the mic banner — to fill the row's
-               remaining width after the close button. Previously this
-               only targeted the compact pill, so the dismissed-state
-               'Enable Mic' mini banner was content-sized and left a
-               visible gap next to the close button. */
-            .mobile-nav-row :global(.top-navbar-compact-small),
-            .mobile-nav-row :global(.top-navbar-mic-small) {
-              flex: 1 1 0;
-              min-width: 0;
-            }
-            .close-slot {
-              width: 0;
-              margin-right: 0;
-              overflow: hidden;
-              flex-shrink: 0;
-              opacity: 0;
-              transition:
-                width 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                margin-right 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-                opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-            }
-            .showcase.is-demo .close-slot {
-              width: 56px;
-              margin-right: 10px;
-              opacity: 1;
             }
           }
           .canvas-area {
@@ -581,11 +476,6 @@ export default function DemoShowcasePage() {
             align-items: stretch;
             position: relative;
             z-index: 1;
-          }
-          .showcase :global(.top-navbar-compact) {
-            position: relative;
-            z-index: 2;
-            width: 100%;
           }
           .cta-section {
             position: relative;

@@ -1,0 +1,82 @@
+/* The demo page's bar (DemoBar.tsx). Heights and glass are the site menu's, light and docked: see .dk in SiteNavGlass. */
+.slot {
+  --side: 20px; /* the page's own side padding, which the glass runs across */
+  position: relative; z-index: 2; flex: none; align-self: stretch; margin: 0 calc(-1 * var(--side));
+  height: calc(61px + env(safe-area-inset-top, 0px));
+  font: 400 14px/1 var(--gnav-inter), -apple-system, system-ui, sans-serif; color: #1b1b1d; -webkit-font-smoothing: antialiased;
+}
+.glass {
+  position: relative; box-sizing: border-box; height: calc(53px + env(safe-area-inset-top, 0px)); padding-top: calc(8px + env(safe-area-inset-top, 0px));
+  background: linear-gradient(137deg, rgba(251, 249, 248, 0.592) 4.87%, rgba(241, 237, 236, 0.706) 75.88%); border-bottom: 1px solid rgba(60, 44, 44, 0.043);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), inset 0 -5px 6px rgba(255, 255, 255, 0.494), inset 0 -8px 24px rgba(255, 255, 255, 0.24), 0 7px 10px rgba(40, 28, 28, 0.07), 0 39px 79px rgba(40, 28, 28, 0.05);
+}
+.glass::before { content: ''; position: absolute; inset: 0; z-index: -1; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.row { display: flex; width: min(482px, 100% - 24px); height: 36px; margin: 0 auto; }
+
+/* every part can be pressed 44 high: 4 above and below what is seen (.home, .close), 8 for the parts 28 high */
+.home, .close, .arrows button, .button { position: relative; flex: none; box-sizing: border-box; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.home::before, .close::before { content: ''; position: absolute; inset: -4px -3px; }
+.arrows button::before, .button::before { content: ''; position: absolute; inset: -8px 0; }
+.home:focus-visible, .close:focus-visible, .arrows button:focus-visible, .button:focus-visible { outline: 2px solid rgba(28, 25, 23, 0.5); outline-offset: 2px; }
+
+.homeSlot, .closeSlot { flex: none; transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), margin-right 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s; }
+.homeSlot { width: 36px; margin-right: 6px; }
+.closeSlot { width: 0; opacity: 0; visibility: hidden; }
+.home { width: 36px; height: 36px; border-radius: 12px; background: #f3f1ed; }
+.home svg { width: 18px; height: 18px; fill: #4a4640; stroke: #4a4640; stroke-width: 1.2; stroke-linejoin: round; stroke-linecap: round; opacity: 0.75; transition: opacity 0.15s; }
+.home:active svg, .home:focus-visible svg { opacity: 1; }
+.close { width: 56px; height: 36px; border-radius: 12px; background: #1c1917; color: #fff; }
+.close:active { opacity: 0.7; }
+.close svg { width: 14px; height: 14px; }
+
+.bar { flex: 1; min-width: 0; box-sizing: border-box; height: 36px; display: flex; align-items: center; padding: 0 4px 0 14px; border-radius: 12px; background: #f3f1ed; box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08), inset 0 0 0 0.5px rgba(0, 0, 0, 0.04); }
+.name, .title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; font-weight: 500; }
+.count { flex: none; margin: 0 10px; color: #746e67; font-variant-numeric: tabular-nums; }
+.arrows { flex: none; display: flex; gap: 2px; }
+.arrows button { width: 32px; height: 28px; background: #4c4a47; color: #fff; transition: background 0.15s; }
+.arrows button:first-child { border-radius: 9px 3px 3px 9px; }
+.arrows button:last-child { border-radius: 3px 9px 9px 3px; }
+.arrows button:active { background: #393734; }
+.arrows svg, .dismiss svg { width: 16px; height: 16px; }
+
+/* the microphone: the same bar, other contents */
+.bar[data-mic='dismissed'] { justify-content: center; padding: 0 4px; }
+.title .short, .title .shortest { display: none; }
+.button { height: 28px; margin-left: 4px; padding: 0 12px; gap: 5px; border-radius: 9px; background: rgba(50, 51, 51, 0.1); color: #5a5651; font-weight: 500; white-space: nowrap; }
+.button:active { opacity: 0.7; }
+.dark { background: #252525; color: #fff; }
+.orange { margin: 0; background: #fb7232; color: #fff; }
+.orange svg { width: 17px; height: 17px; }
+.button.dismiss { width: 28px; padding: 0; background: none; }
+@media (hover: hover) {
+  .home:hover svg { opacity: 1; }
+  .close:hover, .button:hover { opacity: 0.85; }
+  .arrows button:hover { background: #5d5a56; }
+  .button.dismiss:hover { background: rgba(0, 0, 0, 0.05); opacity: 1; }
+}
+
+@media (max-width: 768px) {
+  .slot { --side: 10px; }
+  /* a demo is running: the close button in place of the house (the page's own buttons below are gone then) */
+  .slot[data-running] .homeSlot { width: 0; margin-right: 0; opacity: 0; visibility: hidden; }
+  .slot[data-running] .closeSlot { width: 56px; margin-right: 6px; opacity: 1; visibility: visible; }
+}
+@media (max-width: 520px) {
+  .title .long { display: none; }
+  .title .short { display: inline; }
+  .button { padding: 0 10px; }
+}
+@media (max-width: 389px) {
+  .title .short { display: none; }
+  .title .shortest { display: inline; }
+}
+/* the narrowest phones: the longest name still stands in full, the close button takes the house's place */
+@media (max-width: 359px) {
+  .bar { padding-left: 10px; font-size: 13px; }
+  .count { margin: 0 6px; }
+  .slot[data-running] .closeSlot, .close { width: 36px; }
+  .button { padding: 0 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .homeSlot, .closeSlot { transition: none; }
+}
