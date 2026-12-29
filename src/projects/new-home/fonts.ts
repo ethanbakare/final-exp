@@ -2,8 +2,7 @@
  * Fonts for the home page (/), moved out of the page file so the headline's
  * serif fallback (Merriweather) sits next to Frank Ruhl Libre. Only the home
  * page imports this module, so no other page's typography changes.
- * Note: links to "/" are full document loads (SiteNavGlass NavAnchor,
- * BackToHomeLink) because in `next dev` a client-side transition to "/" does
+ * Note: BackToHomeLink is a full document load because in `next dev` a client-side transition to "/" does
  * not apply this CSS (dev's route loader skips extracted CSS: "Styles are
  * handled by style-loader in development"; next/font's @font-face and variable
  * classes are not style-loaded), so the headline falls back to sans. A

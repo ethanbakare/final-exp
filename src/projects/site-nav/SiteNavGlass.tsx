@@ -109,10 +109,6 @@ export const GLASS_NAV_ITEMS: Item[] = [
 ];
 
 
-/** Links to "/" are plain anchors (a full document load). On a client-side
- *  transition to "/" Next does not apply the home page's next/font CSS, so the
- *  hero headline fell back to sans; a full load is the path that has always
- *  rendered correctly, and it changes no fonts anywhere. Other routes use Link. */
 /** Left-hand mark in the bar. To switch back to the portrait photo, set NAV_MARK to 'portrait'
  *  (public/images/portrait.png is kept for this). The M is the logo's own path, unaltered. */
 const NAV_MARK: 'm' | 'portrait' = 'm';
@@ -127,21 +123,20 @@ const toTopIfHome = (e: React.MouseEvent<HTMLAnchorElement>) => {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
 };
+/** Every entry is a Link, Home too: a full load of "/" would build the bar anew, and the mark could not
+ *  slide there. (Only in `next dev` the home headline then shows its fallback font, see new-home/fonts.ts.) */
 const NavAnchor = React.forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }>(
-  ({ href, onClick, ...rest }, ref) =>
-    href === '/' ? (
-      <a
-        ref={ref}
-        href={href}
-        {...rest}
-        onClick={(e) => {
-          onClick?.(e);
-          toTopIfHome(e);
-        }}
-      />
-    ) : (
-      <Link ref={ref} href={href} onClick={onClick} {...rest} />
-    )
+  ({ href, onClick, ...rest }, ref) => (
+    <Link
+      ref={ref}
+      href={href}
+      {...rest}
+      onClick={(e) => {
+        onClick?.(e);
+        if (href === '/') toTopIfHome(e);
+      }}
+    />
+  )
 );
 NavAnchor.displayName = 'NavAnchor';
 
@@ -375,6 +370,9 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
   const listRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const [lens, setLens] = useState<Rect | null>(null);
+  const lastLens = useRef<Rect | null>(null); // where the mark last was: on a page without one it fades out there, not at the left edge
+  if (lens) lastLens.current = lens;
+  const slides = useRef(false); // the mark has its first place: from now on a new page makes it slide
   const [ghost, setGhost] = useState<Rect | null>(null);
   const lastGhost = useRef<Rect | null>(null); // where the hover line last was, so it fades out in place and slides in from there
   if (ghost) lastGhost.current = ghost;
@@ -442,12 +440,25 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
   }, [tone, embedded, autoToneProp, variant, router.pathname]);
 
   useLayoutEffect(() => {
-    const update = () => setLens(measure(active));
+    // Two frames later when it slides: the new page is built in this one, and would hold the slide up.
+    let waits = slides.current;
+    const update = () => {
+      if (!waits) setLens(measure(active));
+    };
+    const start = () => {
+      waits = false;
+      update();
+    };
+    let frame = waits ? requestAnimationFrame(() => (frame = requestAnimationFrame(start))) : 0;
     update();
+    slides.current = true;
     const ro = new ResizeObserver(update);
     if (listRef.current) ro.observe(listRef.current);
     document.fonts?.ready.then(update).catch(() => {});
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, [active, measure, forceMobile]);
 
   useEffect(() => {
@@ -621,7 +632,7 @@ const SiteNavGlass: React.FC<Props> = ({ variant, embedded = false, forceMobile 
               <span
                 className="lens"
                 aria-hidden="true"
-                style={lens ? { transform: `translateX(${lens.x}px)`, width: lens.w, opacity: 1 } : { opacity: 0 }}
+                style={lens ? { transform: `translateX(${lens.x}px)`, width: lens.w, opacity: 1 } : lastLens.current ? { transform: `translateX(${lastLens.current.x}px)`, width: lastLens.current.w, opacity: 0 } : { opacity: 0 }}
               />
             </>
           )}
