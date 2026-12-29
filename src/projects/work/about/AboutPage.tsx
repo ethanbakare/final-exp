@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { onMailClick } from '@/projects/site-nav/openMail';
 import { startSureTap } from '../sureTap';
 import { about } from '../texts/about';
-import { inter } from './font';
+import { workInter } from '../shared/font';
 import { Picture } from './Picture';
 import { Questions } from './Questions';
 import s from './about.module.css';
@@ -14,7 +14,7 @@ export const AboutPage: React.FC = () => {
   useEffect(() => (page.current ? startSureTap(page.current) : undefined), []);
 
   return (
-    <div ref={page} className={`${s.page} ${inter.variable}`}>
+    <div ref={page} className={`${s.page} ${workInter.variable}`}>
       <header className={s.opening}>
         <h1>
           {opening.title} <span>{opening.titleGrey}</span>
