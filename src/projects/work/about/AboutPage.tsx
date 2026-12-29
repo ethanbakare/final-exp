@@ -1,90 +1,131 @@
 import React, { useEffect, useRef } from 'react';
-import { onMailClick } from '@/projects/site-nav/openMail';
+import { openMail } from '@/projects/site-nav/openMail';
+import { navInter } from '@/projects/site-nav/navFont';
 import { startSureTap } from '../sureTap';
 import { about } from '../texts/about';
-import { workInter } from '../shared/font';
-import { Picture } from './Picture';
-import { Questions } from './Questions';
+import { aboutSerif } from './font';
+import { PICTURES } from './pictures';
+import { startStage, WORKS, WORKS_FIRST } from './stage';
+import { DRAWINGS } from './Stickers';
 import s from './about.module.css';
 
-const { opening, questions, path, habits, end } = about;
+const Line: React.FC<{ d: string; size: number; width: number }> = ({ d, size, width }) => (
+  <svg viewBox={`0 0 ${size} ${size}`} fill="none" stroke="currentColor" strokeWidth={width} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
 
+const Hello: React.FC<{ className: string; part: string }> = ({ className, part }) => (
+  <button type="button" className={`${s.hello} ${className}`} data-part={part} onClick={openMail}>
+    {about.hello}
+  </button>
+);
+
+/** One screen: an opening of ten works, then three stickers, each with its card. stage.ts moves everything;
+ *  it finds the pieces by data-part, so this is drawn once and never again. */
 export const AboutPage: React.FC = () => {
   const page = useRef<HTMLDivElement>(null);
-  useEffect(() => (page.current ? startSureTap(page.current) : undefined), []);
+  useEffect(() => {
+    if (!page.current) return;
+    const stopStage = startStage(page.current);
+    const stopTaps = startSureTap(page.current);
+    return () => {
+      stopStage();
+      stopTaps();
+    };
+  }, []);
 
   return (
-    <div ref={page} className={`${s.page} ${workInter.variable}`}>
-      <header className={s.opening}>
-        <h1>
-          {opening.title} <span>{opening.titleGrey}</span>
-        </h1>
-        <div className={s.who}>
-          <Picture picture={opening.photo} first />
-          <p>
-            <b>{opening.introBold}</b> {opening.intro}
-          </p>
+    <div ref={page} className={`${s.page} ${navInter.variable} ${aboutSerif.variable}`} data-part="page">
+      <main className={s.main} data-part="main">
+        <div className={s.name} data-part="name">
+          <i className={s.face} data-part="face" role="img" aria-label={about.face} />
+          <h1>
+            <i>{about.name}</i>{' '}
+            <span>
+              {about.nameGrey[0]}
+              <u> </u>
+              {about.nameGrey[1]}
+            </span>
+          </h1>
         </div>
-      </header>
-      <main>
-        <section>
-          <div className={s.heading}>
-            <h2>{questions.title}</h2>
-          </div>
-          <Questions />
-        </section>
-        <section>
-          <div className={s.heading}>
-            <h2>{path.title}</h2>
-          </div>
-          <div className={s.steps}>
-            {path.steps.map((step) => (
-              <div key={step.when}>
-                <time>{step.when}</time>
-                <h3>{step.question}</h3>
-                <p>{step.text}</p>
-              </div>
+        {about.cards.map((card, k) => {
+          const Drawing = DRAWINGS[k];
+          return (
+            <button key={card.sticker} type="button" className={s.sticker} data-part="sticker" data-k={k} aria-label={card.sticker}>
+              <span className={s.turned} data-part="turned">
+                <span className={s.idle} data-part="idle">
+                  <Drawing />
+                </span>
+              </span>
+              <em className={s.bubble}>
+                {card.bubble}
+                <Line d="M2 6h8M6.8 2.8 10 6 6.8 9.2" size={12} width={1.6} />
+              </em>
+            </button>
+          );
+        })}
+        <div className={s.dots} aria-hidden="true">
+          {about.cards.map((card) => (
+            <i key={card.sticker} data-part="dot" />
+          ))}
+        </div>
+        {/* pictures of one fixed size, decoded by hand in the order in which they appear */}
+        {/* eslint-disable @next/next/no-img-element */}
+        <div className={s.deal} aria-hidden="true">
+          <div className={s.pile} data-part="pile">
+            {Array.from({ length: WORKS }, (_, i) => (
+              <img key={i} className={s.work} data-part="work" src={`${PICTURES}card-${i + 1}.webp`} alt="" fetchPriority={i < WORKS_FIRST ? 'high' : 'low'} />
             ))}
           </div>
-        </section>
-        <section>
-          <div className={s.heading}>
-            <h2>{habits.title}</h2>
-          </div>
-          <div className={s.habits}>
-            <div>
-              <div className={`${s.panel} ${s.receipt}`}>
-                <Picture picture={habits.receipt.picture} className={s.full} />
-                <div className={s.note}>
-                  <small>{habits.receipt.noteSmall}</small>
-                  {habits.receipt.note}
-                </div>
-              </div>
-              <h3>{habits.receipt.title}</h3>
-              <p>{habits.receipt.text}</p>
-            </div>
-            <div>
-              <div className={s.panel}>
-                <Picture picture={habits.rebuild.picture} className={s.full} />
-              </div>
-              <h3>{habits.rebuild.title}</h3>
-              <p>{habits.rebuild.text}</p>
-            </div>
-          </div>
-        </section>
-        <section className={s.end}>
-          <h2>
-            {end.title} <span>{end.titleGrey}</span>
-          </h2>
-          <a className={s.hello} href="#" onClick={onMailClick}>
-            {end.button}
-          </a>
-        </section>
+          <span className={s.acrossPortrait} data-part="across">
+            <span className={s.downPortrait} data-part="down">
+              <i className={s.plate} data-part="plate" />
+              <img className={s.portrait} data-part="portrait" src={`${PICTURES}portrait.webp`} alt="" fetchPriority="low" />
+            </span>
+          </span>
+        </div>
+        {/* eslint-enable @next/next/no-img-element */}
       </main>
+
+      <aside className={s.card} data-part="card" role="dialog" aria-label={about.cardName}>
+        <button type="button" className={s.close} data-part="close" aria-label={about.close}>
+          <Line d="M2 2l12 12M14 2L2 14" size={16} width={1.8} />
+        </button>
+        <div className={s.pill} data-part="pill">
+          <button type="button" data-part="previous" aria-label={about.previous}>
+            <Line d="M15 9H3M8 4L3 9l5 5" size={18} width={1.8} />
+          </button>
+          <button type="button" data-part="next" aria-label={about.next}>
+            <Line d="M3 9h12M10 4l5 5-5 5" size={18} width={1.8} />
+          </button>
+        </div>
+        <div className={s.scroller} data-part="scroller">
+          {about.cards.map((card) => (
+            <div key={card.sticker} className={s.text} data-part="text" style={{ '--colour': card.colour } as React.CSSProperties}>
+              <h2>{card.title}</h2>
+              <p className={s.lead}>{card.lead}</p>
+              {card.parts.map((part) => (
+                <React.Fragment key={part.text}>
+                  {part.label && <span className={s.label}>{part.label}</span>}
+                  <p>{part.text}</p>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+        <Hello className={s.inside} part="hello-card" />
+      </aside>
+      <i className={s.fade} />
+      <Hello className={s.outside} part="hello-phone" />
+
+      {/* the page is one screen; the bar makes room while a card is open */}
       <style jsx global>{`
-        :root { color-scheme: light dark; scroll-padding-top: 72px; }
-        html, body { background: #fff; }
-        @media (prefers-color-scheme: dark) { html, body { background: #0f0e0e; } }
+        html, body { height: 100%; overflow: hidden; background: #0b0b0a; }
+        @media screen and (prefers-color-scheme: light) { html, body { background: #f3eee5; } }
+        .gnav { transition: opacity 0.3s 0.2s, visibility 0s 0.2s; }
+        html[data-about-open] .gnav { opacity: 0; visibility: hidden; transition-delay: 0s, 0.3s; }
+        html[data-about-open] .gnav * { pointer-events: none; }
       `}</style>
     </div>
   );

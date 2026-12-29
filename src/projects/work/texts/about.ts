@@ -1,132 +1,63 @@
 /**
- * Every text, picture description and link of the About page (/about).
- * Change the words between the quotes and save.
- * In a question, the word between two * is the one that gets the orange line.
- * Pictures lie in public/images/work/about/.
+ * Every text of the About page (/about). Change the words between the quotes and save.
+ * The three cards stand in the order of the stickers: computer, green tag, record.
+ * `colour` is the colour of the small labels in the card.
+ * The words drawn on the stickers themselves ("Who I am", "What I'm looking for", "My Story") are pictures.
  */
+export type Card = {
+  sticker: string;
+  bubble: string;
+  colour: string;
+  title: string;
+  lead: string;
+  parts: { label?: string; text: string }[];
+};
+
 export const about = {
   tabTitle: 'About Ethan',
+  name: 'I’m Ethan,',
+  /** In two halves: the space between them is drawn by hand, the serif's own is too narrow after the r. */
+  nameGrey: ['a designer', 'who builds'],
+  face: 'Ethan',
+  cardName: 'About Ethan',
+  close: 'Close',
+  previous: 'Previous sticker',
+  next: 'Next sticker',
+  hello: 'Say hello',
 
-  opening: {
-    title: 'Software can now think.',
-    titleGrey: 'What should using it feel like?',
-    photo: { file: 'me.webp', width: 395, height: 395, description: 'Ethan' },
-    introBold: 'I’m Ethan, a designer who builds.',
-    intro: 'Some questions can only be answered by trying the thing.',
-  },
-
-  questions: {
-    title: 'Most of what I build starts with a question I couldn’t ignore',
-    listName: 'The questions',
-    swipeName: 'The questions, swipe for more',
-    phoneClock: '9:41',
-    list: [
-      {
-        id: 'trace',
-        question: 'My bank knows what I spent. Why not what I *bought*?',
-        answer: 'A spending journal you talk to. It remembers the milk.',
-        linkText: 'See Trace',
-        link: '/work/trace',
-        picture: {
-          file: 'q-trace.webp',
-          width: 858,
-          height: 1857,
-          description: 'Trace: a week of purchases, item by item, with one price marked as missing',
-        },
-      },
-      {
-        id: 'conf',
-        question: 'How would you know which word the machine *misheard*?',
-        answer: 'It underlines the words it isn’t sure of, before you press send.',
-        linkText: 'See AI Confidence',
-        link: '/work/ai-confidence',
-        picture: {
-          file: 'q-conf.webp',
-          width: 628,
-          height: 800,
-          description: 'please water the ferns before the greenhouse closes tonight. The words ferns and greenhouse are underlined',
-        },
-      },
-      {
-        id: 'clip',
-        question: 'Where does a voice note go when the upload *fails*?',
-        answer: 'Too often, nowhere. So this one saves first, and sends second.',
-        linkText: 'See Clipstream',
-        link: '/work/clipstream',
-        picture: {
-          file: 'q-note.webp',
-          width: 880,
-          height: 880,
-          description: 'A voice note in ChatGPT: offline, saved, waiting for the connection',
-        },
-      },
-      {
-        id: 'voice',
-        question: 'What does a machine look like while it *listens*?',
-        answer: 'Shapes that move with your voice, so you know you’re heard.',
-        linkText: 'See Voice library',
-        link: '/voiceinterface/realtime',
-        picture: {
-          file: 'q-voice.webp',
-          width: 513,
-          height: 355,
-          description: 'A soft red ring, one of the shapes that move with a voice',
-        },
-      },
-      {
-        id: 'ollama',
-        question: 'Can a llama explain *open source*?',
-        answer: 'I drew Ollama’s llama trying to, as a love letter. Their team wrote back.',
-        linkText: 'See Ollama',
-        link: '/ollama',
-        picture: {
-          file: 'q-ollama.webp',
-          width: 1000,
-          height: 1000,
-          description: 'Drawing: a llama leaning back with a drink. LLM: thinking. Me: let him cook',
-        },
-      },
-    ],
-  },
-
-  path: {
-    title: 'The question kept changing',
-    steps: [
-      { when: 'Since 2018', question: 'What should it look like?', text: 'Brand design for startups.' },
-      { when: '2020', question: 'How does it work underneath?', text: 'A master’s in AI.' },
-      { when: 'Now', question: 'What should using it feel like?', text: 'My own apps, and founding designer at COMICWOX.' },
-    ],
-  },
-
-  habits: {
-    title: 'I like pulling things apart until they make sense',
-    receipt: {
-      picture: {
-        file: 'receipt.webp',
-        width: 992,
-        height: 846,
-        description: 'A made-up receipt photographed at an angle, one line marked: bread, 1.20',
-      },
-      noteSmall: 'The first model read',
-      note: 'Bread, £2.00',
-      title: 'Nobody uses things in perfect conditions.',
-      text: 'I kept receipts until the ink faded, to see if Trace could still read them.',
+  cards: [
+    {
+      sticker: 'Who I am',
+      bubble: 'A bit about me',
+      colour: '#f3b765',
+      title: 'Who I am',
+      lead: 'I design the thing, then I make it work. Some questions can only be answered by trying.',
+      parts: [
+        { label: 'Before', text: 'Brand design for startups since 2018. Then a master’s in AI, to see how it works underneath.' },
+        { label: 'Now', text: 'My own apps, and founding designer at Comicwox, a platform for African comics.' },
+      ],
     },
-    rebuild: {
-      picture: {
-        file: 'after.webp',
-        width: 780,
-        height: 637,
-        description: 'Clipstream lists a recording as blocked by VPN, and keeps it',
-      },
-      title: 'It looked finished. I rebuilt everything underneath.',
-      text: 'Every fix to Clipstream uncovered another problem. So I kept the look, and started again inside.',
+    {
+      sticker: 'What I’m looking for',
+      bubble: 'Role preferences',
+      colour: '#4fd79b',
+      title: 'Ideal role',
+      lead: 'A team building with AI, where I can design it and build it too.',
+      parts: [
+        { text: 'A fast team that values creativity and solving real problems.' },
+        { text: 'Room to act on ideas, and to keep learning.' },
+      ],
     },
-  },
-
-  end: {
-    title: 'So, what should using it feel like?',
-    titleGrey: 'If you’re working on that too, let’s talk.',
-    button: 'Say hello',
-  },
+    {
+      sticker: 'My story',
+      bubble: 'Reason for this website',
+      colour: '#9db6ff',
+      title: 'My story',
+      lead: 'You don’t need permission to build your ideas. Forget someday, embrace now.',
+      parts: [
+        { label: 'How I work', text: 'Big change doesn’t need grand gestures. I start small, because every expert was once a beginner.' },
+        { label: 'The question I keep asking', text: 'Software can now think. What should using it feel like?' },
+      ],
+    },
+  ] as Card[],
 };
