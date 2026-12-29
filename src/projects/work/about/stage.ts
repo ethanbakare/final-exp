@@ -165,7 +165,7 @@ export function startStage(page: HTMLElement): () => void {
     closings++;
     stickers.forEach((o) => (o.style.transition = ''));
     const { w, h, phone } = room;
-    const free = phone ? w : w - card.offsetWidth - 16;
+    const free = phone ? w : card.offsetLeft;
     const centre = free / 2;
     const above = h - (phone ? trayHeight() : 0);
     const y = phone ? 14 + (above - 41) / 2 : h * 0.49;
@@ -216,6 +216,8 @@ export function startStage(page: HTMLElement): () => void {
     stickers.forEach((o, i) => {
       o.removeAttribute('data-peek');
       o.toggleAttribute('data-sel', i === current);
+      // the two at the edges are for finger and mouse; keys go on to the card
+      o.tabIndex = open && i !== current ? -1 : 0;
     });
     texts.forEach((t, i) => t.toggleAttribute('data-on', i === current));
     dots.forEach((d, i) => d.toggleAttribute('data-on', i === current));
@@ -227,6 +229,8 @@ export function startStage(page: HTMLElement): () => void {
       goHome(was);
       return;
     }
+    // arrow keys take the focus along, so that it never stays behind on a sticker at the edge
+    if (document.activeElement !== stickers[current] && stickers.some((o) => o === document.activeElement)) stickers[current].focus({ preventScroll: true });
     standBeside(was < 0 ? null : was);
     pressed = true;
     state('knows', true);

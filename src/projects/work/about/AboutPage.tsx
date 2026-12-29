@@ -117,13 +117,16 @@ export const AboutPage: React.FC = () => {
         <Hello className={s.inside} part="hello-card" />
       </aside>
       <i className={s.fade} />
+      <i className={s.edge} />
       <Hello className={s.outside} part="hello-phone" />
 
-      {/* the page is one screen; the bar makes room while a card is open */}
+      {/* the page is one screen; the bar lies on it without its glass (its open menu on a phone keeps it), and makes room while a card is open */}
       <style jsx global>{`
         html, body { height: 100%; overflow: hidden; background: #0b0b0a; }
         @media screen and (prefers-color-scheme: light) { html, body { background: #f3eee5; } }
         .gnav { transition: opacity 0.3s 0.2s, visibility 0s 0.2s; }
+        .gnav:not(:has([aria-expanded='true'])) .bar { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+        .gnav:not(:has([aria-expanded='true'])) .bar::before { display: none !important; }
         html[data-about-open] .gnav { opacity: 0; visibility: hidden; transition-delay: 0s, 0.3s; }
         html[data-about-open] .gnav * { pointer-events: none; }
       `}</style>

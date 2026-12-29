@@ -1,4 +1,6 @@
-/* The About page: one screen that never scrolls. States are attributes on .page, set by stage.ts:
+/* The About page: one screen that never scrolls. Stage, card and button are each fixed to the window by themselves:
+   Safari on the iPhone then carries the tray's colour on behind its own bar.
+   States are attributes on .page, set by stage.ts:
    data-lit (the name is there), data-landed (the portrait lies in it), data-ready (the opening is over),
    data-open (a card is open), data-knows (a sticker was pressed), data-more (the card's text is longer than its room). */
 .page {
@@ -8,7 +10,7 @@
   --share: 17%; --share-text: 100%; --share-base: #fff;
   --sans: var(--gnav-inter), system-ui, sans-serif; --serif: var(--about-serif), serif;
   --wide: 1; --tag-wide: 1; --under: -17px;
-  position: fixed; inset: 0; overflow: hidden; background: var(--bg); color: var(--fg); color-scheme: dark;
+  color: var(--fg); color-scheme: dark;
   font: 400 16px/1.55 var(--sans); letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 @media screen and (prefers-color-scheme: light) {
@@ -24,7 +26,7 @@
 .page img { max-width: none; }
 .page button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .page :focus-visible { outline: 2px solid #6f9dff; outline-offset: 3px; border-radius: 10px; }
-.main { position: absolute; inset: 0; overflow: hidden; }
+.main { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
 
 /* the name under the stickers: the portrait lands in it, then it opens to the right */
 .name { --size: 60px; --face: 44px; position: absolute; z-index: 3; left: 50%; top: var(--name-top); translate: -50% 0; display: flex; justify-content: center; align-items: center; gap: 14px; height: var(--size); padding: 0 26px 0 8px; border-radius: 99px; clip-path: inset(0 calc(100% - var(--size)) 0 0 round calc(var(--size) / 2)); transition: opacity 0.3s 0.26s; }
@@ -123,9 +125,9 @@
 .page[data-drag] .sticker { transition: none !important; }
 
 /* the card: at the right on a wide screen, a tray from below on a phone */
-.card { position: absolute; z-index: 20; background: var(--card); box-shadow: var(--card-shadow); visibility: hidden; transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s, visibility 0s 0.56s; }
+.card { position: fixed; z-index: 20; background: var(--card); box-shadow: var(--card-shadow); visibility: hidden; transition: transform 0.56s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s, visibility 0s 0.56s; }
 .page[data-open] .card { visibility: visible; transition-delay: 0s; }
-.hello.outside, .fade, .dots { display: none; }
+.hello.outside, .fade, .dots, .edge { display: none; }
 .card .close { position: absolute; width: 44px; height: 44px; border-radius: 50%; background: var(--soft); display: grid; place-items: center; z-index: 3; }
 .close svg { width: 15px; }
 .pill { position: absolute; z-index: 3; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: var(--pill); }
@@ -147,7 +149,7 @@
 
 @media (min-width: 701px) {
   .page { --wide: 0.87; --tag-wide: 0.95; }
-  .card { right: 16px; top: 50%; height: min(700px, 100vh - 32px); width: clamp(390px, 33vw, 470px); border-radius: 26px; translate: 0 -50%; transform: translateX(40px); opacity: 0; }
+  .card { right: max(16px, env(safe-area-inset-right)); top: 50%; height: min(700px, 100% - 32px); width: clamp(390px, 33vw, 470px); border-radius: 26px; translate: 0 -50%; transform: translateX(40px); opacity: 0; }
   .page[data-open] .card { transform: none; opacity: 1; }
   .card .close { left: 28px; top: 28px; }
   .pill { right: 28px; top: 24px; }
@@ -172,9 +174,13 @@
   .text .label { margin-top: 16px; }
   .text .label + p { margin-top: 8px; }
   .page .inside { display: none; }
-  .page .hello.outside { display: flex; position: absolute; z-index: 22; left: 24px; right: 24px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 54px; font-size: 17px; opacity: 0; visibility: hidden; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s, visibility 0s 0.3s; }
+  .page .hello.outside { display: flex; position: fixed; z-index: 22; left: 24px; right: 24px; bottom: calc(14px + env(safe-area-inset-bottom)); height: 54px; font-size: 17px; opacity: 0; visibility: hidden; transform: translateY(20px); transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.2s, visibility 0s 0.3s; }
   .page[data-open] .hello.outside { opacity: 1; visibility: visible; transform: none; transition-delay: 0.1s, 0.1s, 0s; }
-  .fade { display: block; position: absolute; z-index: 21; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--card) 36px); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  .fade { display: block; position: fixed; z-index: 21; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--card) 36px); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+  /* a strip of the page's own colour at the lower edge: without it Safari on the iPhone keeps the tray's colour behind
+     its bar after the tray has gone. It must be able to be touched, otherwise Safari looks past it. */
+  .edge { display: block; position: fixed; z-index: 1; left: 0; right: 0; bottom: 0; height: 12px; background: var(--bg); transition: visibility 0s 0.45s; }
+  .page[data-open] .edge { visibility: hidden; transition-delay: 0s; }
   .page[data-open][data-more] .fade { opacity: 1; transition-delay: 0.3s; }
   .dots { display: flex; position: absolute; z-index: 6; left: 0; right: 0; top: var(--dots-top); justify-content: center; gap: 6px; opacity: 0; transition: opacity 0.25s; pointer-events: none; }
   .page[data-open] .dots { opacity: 1; transition-delay: 0.25s; }
