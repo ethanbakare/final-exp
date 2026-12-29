@@ -311,8 +311,11 @@ a.sticker {
 @media (prefers-reduced-motion: reduce) {
   .gallery * { animation: none !important; }
 }
-/* too narrow for 'Clip 001 - No audio detected' in one line: two lines instead of three dots */
+/* up to 400 px 'Clip 001 - No audio detected' always takes two lines: 2 x 23 px and 16 px round them.
+   The empty place waits just as high, so nothing on the page moves when the card is drawn. */
 @media (max-width: 400px) {
-  .card.card :global(.status-no-audio-detected), .card.card :global(.status-no-audio-detected .pending-clip), .card.card :global(.status-no-audio-detected .pending-clip-title), .card.card :global(.status-no-audio-detected .pending-clip-title span) { height: auto; }
-  .card.card :global(.status-no-audio-detected .pending-clip-title span) { white-space: normal; text-wrap: balance; }
+  .card.silent { min-height: 62px; }
+  .card.card :global(.status-no-audio-detected), .card.card :global(.status-no-audio-detected .pending-clip) { height: 62px; }
+  .card.card :global(.status-no-audio-detected .pending-clip-title), .card.card :global(.status-no-audio-detected .pending-clip-title span) { height: auto; }
+  .card.card :global(.status-no-audio-detected .pending-clip-title span) { max-width: 170px; white-space: normal; text-wrap: balance; }
 }

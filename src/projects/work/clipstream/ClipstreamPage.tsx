@@ -84,7 +84,7 @@ export const ClipstreamPage: React.FC = () => (
             {wrong.cards.map((c) => (
               <div key={c.status} className={s.cardRow}>
                 <div {...({ inert: '' } as Record<string, string>)}>
-                  <NearScreen once margin="600px" className={`${s.app} ${s.card}`}>
+                  <NearScreen once margin="600px" className={`${s.app} ${s.card} ${c.status === 'no-audio-detected' ? s.silent : ''}`}>
                     <ProblemCard status={c.status} time={c.time} />
                   </NearScreen>
                 </div>
