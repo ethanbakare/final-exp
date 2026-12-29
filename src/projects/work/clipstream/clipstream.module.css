@@ -91,7 +91,7 @@ a.sticker {
 .versions img { width: min(390px, 100%); height: auto; display: block; border-radius: 22px 22px 0 0; outline: 1px solid var(--dark-edge); }
 
 /* the switch and the phone that answers it */
-.save { margin-top: 52px; height: 560px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; padding: 0 60px; }
+.save { margin-top: 52px; height: 430px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; padding: 0 60px; }
 .control { align-self: center; max-width: 380px; }
 .control p { margin-top: 20px; color: var(--soft); min-height: 54px; }
 .switch { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }

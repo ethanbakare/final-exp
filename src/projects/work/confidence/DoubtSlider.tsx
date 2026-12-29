@@ -31,15 +31,13 @@ export const DoubtSlider: React.FC = () => {
             </label>
             <output>{doubt.count.replace('{lines}', String(lines)).replace('{all}', String(words.length))}</output>
           </div>
-          <input
-            type="range"
-            id="doubt"
-            min={LEAST}
-            max={MOST}
-            value={limit}
-            onChange={(e) => setLimit(Number(e.target.value))}
-            style={{ '--filled': `${((limit - LEAST) / (MOST - LEAST)) * 100}%` } as React.CSSProperties}
-          />
+          <span className={s.slide} style={{ '--at': (limit - LEAST) / (MOST - LEAST) } as React.CSSProperties}>
+            <input type="range" id="doubt" min={LEAST} max={MOST} value={limit} onChange={(e) => setLimit(Number(e.target.value))} />
+            <span className={s.rail} aria-hidden>
+              <i className={s.filled} />
+              <i className={s.knob} />
+            </span>
+          </span>
         </div>
       </div>
     </div>

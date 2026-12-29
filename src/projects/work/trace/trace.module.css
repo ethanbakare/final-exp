@@ -159,10 +159,7 @@
 .tests > div { display: flex; flex-direction: column; justify-content: flex-start; }
 .tests b { display: block; font: 500 34px/1.15 var(--work-inter), sans-serif; letter-spacing: -0.04em; margin-bottom: 5px; }
 .tests p { color: var(--soft); }
-.few, .many { display: flex; height: 58px; flex: none; margin-bottom: 14px; align-items: flex-end; }
-.few { gap: 7px; }
-.few svg { flex: 0 1 24px; }
-.many { flex-wrap: wrap; gap: 6px; max-width: 250px; }
+.receipts { display: flex; flex-wrap: wrap; align-content: flex-end; gap: 6px; max-width: 250px; height: 58px; flex: none; margin-bottom: 14px; }
 
 /* the drawing of a receipt's way */
 .path { margin-top: 52px; padding: 40px 48px 36px; }
@@ -184,7 +181,7 @@
 
 /* heights of the panels in the pairs */
 .short.short { --panel-h: 520px; }
-.high.high { --panel-h: 612px; }
+.high.high { --panel-h: 668px; }
 
 /* the card at the end */
 .endStage.endStage { background: #f3f0eb; }
@@ -241,7 +238,7 @@
   .path { padding: 20px 14px 22px; }
   .words { min-height: 135px; padding-inline: 6px; }
   .short.short { --panel-h: 470px; }
-  .high.high { --panel-h: 556px; }
+  .high.high { --panel-h: 602px; }
   .card { max-width: 352px; }
 }
 @media (max-width: 768px) {
@@ -262,6 +259,7 @@
   .phones { width: 226px; }
   .phones .phone { --w: 226px; }
   .words { min-height: 162px; }
-  .bankRow.bankRow, .high.high { --panel-h: 440px; }
+  .bankRow.bankRow { --panel-h: 440px; }
+  .high.high { --panel-h: 520px; }
   .short.short { --panel-h: 380px; }
 }

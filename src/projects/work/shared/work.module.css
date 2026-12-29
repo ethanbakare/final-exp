@@ -107,6 +107,7 @@
 /* a heading with its paragraphs */
 .heading { max-width: 660px; }
 .text { color: var(--soft); margin-top: 18px; text-wrap: pretty; }
+.heading .text { max-width: 570px; }
 .text + .text { margin-top: 14px; }
 
 /* the pale panel; in a row or a pair --panel-h is its height */
@@ -246,6 +247,11 @@
   .phone { --w: 266px; }
   .phone.cut { top: 32px; }
   .endStage { min-height: 440px; }
+}
+@media (max-width: 430px) {
+  /* three buttons stay in one line */
+  .choices { gap: 6px; }
+  .choices button { padding: 0 11px; }
 }
 @media (max-width: 350px) {
   .row { --panel-h: 590px; }
