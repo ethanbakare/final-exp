@@ -43,31 +43,34 @@ const Sticker: React.FC<{ report: Report; index: number }> = ({ report, index })
           <path d="M7 36c1.500-8 7-11.500 13-11.500S31.500 28 33 36z" />
         </svg>
       </i>
-      <b>{report.who}</b>
-      <small>{report.where}</small>
-      <span>{report.words}</span>
-      {(report.likes || report.replies) && (
-        <em>
-          {report.likes && (
-            <>
-              <Mark d="M8.500 14.500C4 11.500 1.300 8.800 1.300 5.600A3.900 3.900 0 0 1 8.500 3.500a3.900 3.900 0 0 1 7.200 2.100c0 3.200-2.700 5.900-7.200 8.900z" />
-              {report.likes}
-            </>
+      <div className={s.said}>
+        <div className={s.sender}>
+          <b>{report.who}</b>
+          {(report.likes || report.replies) && (
+            <em>
+              {report.likes && (
+                <u>
+                  <Mark d="M8.500 14.500C4 11.500 1.300 8.800 1.300 5.600A3.900 3.900 0 0 1 8.500 3.500a3.900 3.900 0 0 1 7.200 2.100c0 3.200-2.700 5.900-7.200 8.900z" />
+                  {report.likes}
+                </u>
+              )}
+              {report.replies && (
+                <u>
+                  <Mark d="M8.500 1.300c4.200 0 7.200 2.600 7.200 6s-3 6-7.200 6c-.8 0-1.600-.1-2.300-.3L2.600 14.700l.6-3.200C2 10.400 1.300 9 1.300 7.300c0-3.400 3-6 7.200-6z" />
+                  {report.replies}
+                </u>
+              )}
+            </em>
           )}
-          {report.replies && (
-            <>
-              <Mark d="M8.500 1.300c4.200 0 7.200 2.600 7.200 6s-3 6-7.200 6c-.8 0-1.600-.1-2.300-.3L2.600 14.700l.6-3.200C2 10.400 1.300 9 1.300 7.300c0-3.400 3-6 7.200-6z" />
-              {report.replies}
-            </>
-          )}
-        </em>
-      )}
+        </div>
+        <span>{report.words}</span>
+      </div>
     </a>
   );
 };
 
 const Mark: React.FC<{ d: string }> = ({ d }) => (
-  <svg width="17" height="16" viewBox="0 0 17 16" fill="none" stroke="currentColor" strokeWidth="1.500" strokeLinejoin="round">
+  <svg viewBox="0 0 17 16" fill="none" stroke="currentColor" strokeWidth="1.400" aria-hidden="true" strokeLinejoin="round">
     <path d={d} />
   </svg>
 );
