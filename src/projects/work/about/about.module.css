@@ -98,7 +98,7 @@
 .steps { margin-top: 44px; display: grid; gap: clamp(30px, 3.6vw, 48px); }
 .steps > div { display: grid; grid-template-columns: 150px minmax(0, 1.9fr) minmax(0, 1fr); gap: 24px; align-items: baseline; }
 .steps time { color: var(--mute); }
-.steps h3 { font-size: clamp(26px, 3vw, 40px); line-height: 1.1; letter-spacing: -0.035em; color: var(--mute); }
+.steps h3 { font-size: clamp(26px, 2vw, 28px); line-height: 1.2; letter-spacing: -0.028em; color: var(--mute); }
 .steps > div:last-child h3 { color: var(--ink); }
 
 /* The habits */

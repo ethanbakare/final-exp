@@ -91,7 +91,7 @@ export const clipstream = {
 
   save: {
     title: 'Save first, send second',
-    text: ['The recording is kept before anything is sent, so losing the connection only means waiting. Turn aeroplane mode off to see.'],
+    text: ['The recording is kept before anything is sent, so losing the connection only means waiting.'],
     switchName: 'Aeroplane mode',
     tapHere: 'Tap here',
     whenOn: { todo: 'Turn it off', then: ' and the waiting note sends itself.' },
