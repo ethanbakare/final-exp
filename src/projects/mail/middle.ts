@@ -88,8 +88,10 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
   const slice = Math.max(6, Math.round((4 * h) / H)); // whole pixels: otherwise each strip's text would be rounded to another place
   const COUNT = Math.ceil(h / slice);
   const at = (i: number) => Math.min(1, (i * slice) / h);
+  // the envelope and what is in it: they rise together as one thing. Moved each for itself, the letter came a frame late on a phone
+  const whole = layer(4, { inset: '0' });
   // there from the beginning, all but unseen: drawn only when they are needed they would hold up a phone in that moment
-  const bundle = layer(5, { inset: '0' });
+  const bundle = layer(5, { inset: '0' }, whole);
   const strips = Array.from({ length: COUNT }, (_, i) => {
     const strip = layer(0, { left: '0', top: '0', width: `${w}px`, height: `${slice + 2}px`, overflow: 'hidden', transformOrigin: '0 0', opacity: '0' }, bundle);
     picture(strip).style.top = `${lip - i * slice}px`;
@@ -99,7 +101,7 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
 
   // the envelope in two layers: what is behind the letter in the end, and what is before it
   const half = (order: number) => {
-    const el = layer(order, { left: `${(w - 48 * z) / 2}px`, top: '0', width: `${48 * z}px`, height: `${60 * z}px`, opacity: '0' });
+    const el = layer(order, { left: `${(w - 48 * z) / 2}px`, top: '0', width: `${48 * z}px`, height: `${60 * z}px`, opacity: '0' }, whole);
     const art = layer(0, { left: '0', top: '0', width: '48px', height: '60px', transformOrigin: '24px 43px' }, el);
     art.style.setProperty('zoom', String(z)); // laid out at its size, so that it stays sharp
     const take = (node: Element) => {
@@ -136,12 +138,12 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
       el,
       run(...COME, (p) => stands(mix(mid - 26 * z, mid, 1 - Math.pow(1 - p, 3)), mix(0.4, 1, 1 - Math.pow(1 - p, 3)) + 0.06 * Math.sin(Math.PI * within((p - 0.4) / 0.6)), within(p * 2.6))),
       run(...RISE, (p) => stands(mix(mid, low, soft(p)))),
-      run(...UP, (p) => stands(mix(low, mid, soft(p)))),
-      run(...LEAVE, (p) => stands(mix(mid, mid - 22 * z, p * p), mix(1, 0.45, p * p), 1 - within((p - 0.35) / 0.65))),
+      run(...LEAVE, (p) => stands(low - 22 * z * p * p, mix(1, 0.45, p * p), 1 - within((p - 0.35) / 0.65))),
     );
     // pressed like a button, just as the one at the top
     track(art, { at: PRESS, transform: 'scale(1)', easing: 'cubic-bezier(.3,0,.5,1)' }, { at: PRESS + 130, transform: 'scale(.8)', easing: 'cubic-bezier(.3,0,.3,1)' }, { at: PRESS + 310, transform: 'scale(1.07)', easing: 'ease-in-out' }, { at: PRESS + 440, transform: 'scale(1)' });
   }
+  track(whole, run(...UP, (p) => ({ transform: `translateY(${(mid - low) * soft(p)}px)` })));
   const shown = (from: number, to: number): Frame[] => [{ at: 0, opacity: 0, easing: 'steps(1,end)' }, { at: from, opacity: 1, easing: 'steps(1,end)' }, { at: to, opacity: 0 }];
   track(backBody, shown(OPEN[0], SHUT[1] + 20));
   track(frontHolder, shown(OPEN[0], SHUT[1] + 20));
@@ -193,8 +195,6 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
         const slant = (50 * (1 - wide(b) / width)).toFixed(3); // each strip is cut along the curve, so its edge has no steps
         return { transform: `translate(${(w - width) / 2}px, ${a}px) scale(${width / w}, ${(b - a) / slice})`, clipPath: `polygon(0% 0%, 100% 0%, ${100 - +slant}% 100%, ${slant}% 100%)`, opacity: 1, easing: 'linear' };
       }),
-      // closed in, it goes along with the envelope
-      run(UP[0] + 1, UP[1], (p) => ({ transform: `translate(${(w - FITS * z) / 2}px, ${edge(at(i), 1) + mix(0, mid - low, soft(within((p * (UP[1] - UP[0] - 1) + 1) / (UP[1] - UP[0]))))}px) scale(${(FITS * z) / w}, ${(edge(1, 1) - edge(0, 1)) / h})`, clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1, easing: 'steps(1,end)' })),
     );
   });
   // gone before the flap lies on it: a last sliver would look out along the flap's edge
