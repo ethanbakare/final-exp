@@ -40,7 +40,7 @@
 }
 .hero.hero { --w: 330px; top: 44px; border-radius: 52px; padding-bottom: 7px; }
 .hero.hero > div { border-radius: 45px; }
-.source.source { margin-bottom: -32px; }
+.source.source { margin-bottom: -32px; padding-inline: 14px; }
 
 /* people's reports, landing one after the other */
 a.sticker {
