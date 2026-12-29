@@ -78,7 +78,7 @@ export const clipstream = {
 
   draft: {
     title: 'A typed draft waits. A\u00a0spoken one is gone',
-    text: ['Leave ChatGPT half way through typing, and your words wait for you. Speak them, lose the connection, and they can be gone.'],
+    text: ['Leave ChatGPT halfway through typing, and your words wait for you. Speak them, lose the connection, and they can be gone.'],
     typed: {
       picture: { file: 'typed.webp', width: 786, height: 1520, description: 'ChatGPT on a phone with a long typed draft waiting in the message box' },
       caption: 'Typed, and still there',
@@ -91,9 +91,10 @@ export const clipstream = {
 
   save: {
     title: 'Save first, send second',
-    text: ['The recording is kept before anything is sent, so losing the connection only means waiting. Turn aeroplane mode off to see.'],
+    text: ['The recording is kept before anything is sent, so losing the connection only means waiting.'],
     switchName: 'Aeroplane mode',
-    whenOn: 'The voice note is saved and waiting. Switch it off to send it.',
+    tapHere: 'Tap here',
+    whenOn: { todo: 'Turn it off', then: ' and the waiting note sends itself.' },
     whenOff: 'Back online. It goes by itself, and turns into your message.',
     phoneDescription: 'Clipstream inside ChatGPT: a voice note waits for the connection, then becomes a message',
   },
@@ -130,7 +131,7 @@ export const clipstream = {
         button: 'VPN in the way',
         words: 'The service can’t be reached through the VPN, so the app says so. The recording stays saved. Switch the VPN off and tap the clip to send it.',
       },
-      { id: 'mute', button: 'Silence', words: 'There was nothing to hear. It says so once and stops, instead of trying for ever.' },
+      { id: 'mute', button: 'Silence', words: 'There was nothing to hear. It says so once and stops, instead of trying forever.' },
     ],
     /* the boxes of the drawing, two lines each */
     boxes: {
@@ -151,16 +152,16 @@ export const clipstream = {
   },
 
   wrong: {
-    title: 'So I told people what went wrong',
-    text: ['Behind a VPN, my app said it heard nothing, and lost the note. Two weeks later it said what was wrong, and kept it.'],
+    title: 'Now it says what went wrong',
+    text: ['Behind a VPN, the first version said it heard nothing, and lost the note. Two weeks later it named the problem, and kept the recording.'],
     pictures: [
       {
-        picture: { file: 'before.webp', width: 780, height: 820, description: 'The app says No audio detected. Nothing else is on the screen' },
-        caption: '31 December 2025',
+        picture: { file: 'before-full.webp', width: 786, height: 1704, description: 'The app on a phone. It says No audio detected, and the screen above the Record button is empty' },
+        caption: 'Before',
       },
       {
-        picture: { file: 'after.webp', width: 780, height: 820, description: 'The list of clips. Recording 01 is kept and marked Blocked by VPN' },
-        caption: '14 January 2026',
+        picture: { file: 'after-full.webp', width: 786, height: 1704, description: 'The app on a phone. In the list of clips, Recording 01 is kept and marked Blocked by VPN' },
+        caption: 'Two weeks later',
       },
     ],
     cardsTitle: 'Now each problem has its own card',
@@ -175,7 +176,7 @@ export const clipstream = {
 
   again: {
     title: 'You’ll want to read it again',
-    text: ['The answers have paragraphs and lists. What you dictated is one long jumble. Clipstream tidies it, and means to keep every word, even the “um”.'],
+    text: ['ChatGPT answers in paragraphs and lists. What you dictated is one long jumble. Clipstream tidies it, and is built to keep every word, even the “um”.'],
     phones: [
       {
         picture: { file: 'raw.webp', width: 786, height: 1520, description: 'ChatGPT with a dictated message: one long sentence without commas' },

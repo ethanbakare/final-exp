@@ -1,6 +1,5 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
 import { NearScreen } from '../shared/NearScreen';
 import { Heading, Opening } from '../shared/Texts';
 import { WorkPage } from '../shared/WorkPage';
@@ -8,7 +7,6 @@ import shared from '../shared/work.module.css';
 import { clipstream } from '../texts/clipstream';
 import { mono } from '../trace/mono';
 import { ChatPhone } from './ChatPhone';
-import { PICTURES } from './pictures';
 import { RecordingPath } from './RecordingPath';
 import { Reports } from './Reports';
 import { SaveFirst } from './SaveFirst';
@@ -66,11 +64,16 @@ export const ClipstreamPage: React.FC = () => (
           {wrong.pictures.map((p) => (
             <div key={p.caption}>
               <div className={shared.panel}>
-                <Image src={PICTURES + p.picture.file} width={p.picture.width} height={p.picture.height} alt={p.picture.description} unoptimized />
+                <ChatPhone picture={p.picture} whole />
               </div>
               <p className={shared.caption}>{p.caption}</p>
             </div>
           ))}
+          <span className={s.thenArrow} aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </svg>
+          </span>
         </div>
         <div className={`${shared.heading} ${s.cardsHeading}`}>
           <h3>{wrong.cardsTitle}</h3>

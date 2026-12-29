@@ -12,7 +12,7 @@ export const about = {
     titleGrey: 'What should using it feel like?',
     photo: { file: 'me.webp', width: 395, height: 395, description: 'Ethan' },
     introBold: 'I’m Ethan, a designer who builds.',
-    intro: 'Some questions can only be answered by trying the thing.',
+    intro: 'Some questions can only be answered by building something and trying it.',
   },
 
   questions: {
@@ -37,7 +37,7 @@ export const about = {
       {
         id: 'conf',
         question: 'How would you know which word the machine *misheard*?',
-        answer: 'It underlines the words it isn’t sure of, before you press send.',
+        answer: 'Speech-to-text that underlines the words it isn’t sure of, before you press send.',
         linkText: 'See AI Confidence',
         link: '/work/ai-confidence',
         picture: {
@@ -50,7 +50,7 @@ export const about = {
       {
         id: 'clip',
         question: 'Where does a voice note go when the upload *fails*?',
-        answer: 'Too often, nowhere. So this one saves first, and sends second.',
+        answer: 'Too often, nowhere. Clipstream saves first, and sends second.',
         linkText: 'See Clipstream',
         link: '/work/clipstream',
         picture: {
@@ -94,7 +94,7 @@ export const about = {
     steps: [
       { when: 'Since 2018', question: 'What should it look like?', text: 'Brand design for startups.' },
       { when: '2020', question: 'How does it work underneath?', text: 'A master’s in AI.' },
-      { when: 'Now', question: 'What should using it feel like?', text: 'My own apps, and founding designer at COMICWOX.' },
+      { when: 'Now', question: 'What should using it feel like?', text: 'Building my own apps, and founding designer at Comicwox, a platform for African comics.' },
     ],
   },
 

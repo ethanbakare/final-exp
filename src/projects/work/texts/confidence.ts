@@ -25,7 +25,7 @@ export const confidence = {
 
   wrong: {
     title: 'The wrong word\nlooks right',
-    text: ['The machine’s guess is a real word, spelled correctly, so your eye slides over it. Say Worcester out loud, and see where you end up.'],
+    text: ['The machine’s guess is a real word, spelled correctly, so your eye slides over it. Say Worcester, and you may end up in Wooster, Ohio.'],
     picture: {
       ...screen,
       light: 'sent-light.webp',
@@ -44,7 +44,7 @@ export const confidence = {
 
   first: {
     title: 'My first design coloured everything',
-    text: ['Everything had a colour, so nothing stood out. Thirteen days later, only the doubtful words had a line.'],
+    text: ['So nothing stood out. Thirteen days later, only the doubtful words had a line.'],
     picture: {
       file: 'first.webp',
       width: 716,
@@ -58,7 +58,7 @@ export const confidence = {
 
   mark: {
     title: 'I borrowed a mark everyone can read',
-    text: ['A new symbol needs explaining. This one Microsoft Word taught us long ago.'],
+    text: ['A new symbol needs explaining. Microsoft Word taught us this one long ago.'],
     typed: {
       picture: {
         ...screen,
@@ -70,7 +70,7 @@ export const confidence = {
     },
     spoken: {
       description: 'A message being dictated to ChatGPT. The doubtful word Wooster gets a red line',
-      caption: 'Spoken, and perhaps heard wrong',
+      caption: 'Spoken, and possibly misheard',
     },
   },
 

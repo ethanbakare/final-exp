@@ -80,6 +80,8 @@
 .kept { width: 100%; max-width: 452px; cursor: default; }
 .kept * { cursor: default !important; }
 .kept.kept.kept button { opacity: 0.45; }
+/* standing still, the words that explain the colours have to be read */
+.kept.kept.kept.kept :global(.transcript-microcopy) span, .kept.kept.kept.kept :global(.legend) span { color: #5f5f63; }
 @media screen and (prefers-color-scheme: dark) {
   .designs > div > div { filter: brightness(0.88); }
 }
@@ -104,7 +106,8 @@
   .byDay { display: none !important; }
   .byNight { display: block !important; }
 }
-.low { bottom: 36px; border-radius: 0 0 47px 47px; padding-top: 0; }
+/* larger than the other phones, so that the marked word can be read */
+.low.low { --larger: 1.35; bottom: 36px; border-radius: 0 0 47px 47px; padding-top: 0; transform: translateX(-50%) scale(var(--larger)); transform-origin: 50% 100%; }
 .low > div { border-radius: 0 0 40px 40px; }
 .tryPanel.tryPanel.tryPanel { height: auto; padding: 44px 0; }
 .whole.whole { position: relative; }
@@ -134,10 +137,35 @@
 .chat :global(.cc-root) { font-family: var(--work-inter), -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; }
 .chat :global(.cc-root:has(.cc-turn) .cc-dock) { opacity: 0.4; }
 .chat :global(.cc-window) { position: relative; width: 393px; height: 764px; overflow: hidden; background: #000; }
+/* the message box floats clear of the curve of the screen, above the home bar */
+.chat { --box: #fff; --box-edge: 0 0 0 0.5px #0000000f, 0 4px 24px #00000017; --home-bar: #0b0b0b; }
+@media screen and (prefers-color-scheme: dark) {
+  .chat { --box: #212121; --box-edge: 0 0 0 0.5px #ffffff2e, 0 4px 24px #0009; --home-bar: #f2f2f2; }
+}
+.chat.chat.chat :global(.cc-dock) { padding: 0 12px 35px; }
+.chat.chat.chat :global(.cc-dock:has([data-composer='recording'])) { padding: 0 20px 35px; }
+.chat.chat.chat :global(.cc-pill), .chat.chat.chat :global(.cc-wave-pill) { background: var(--box); border-color: transparent; box-shadow: var(--box-edge); }
+.chat.chat.chat :global(.cc-pill-card) { border: 0; border-radius: 28px; padding: 14px 9px 9px 16px; }
+.chat.chat.chat :global(.cc-pill-card .cc-text) { padding-bottom: 14px; }
+/* the plus stands under the first letter, the send button has 9 px round it */
+.chat.chat.chat :global(.cc-pill-card .cc-tools) { height: 32px; align-items: center; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > *) { flex: none; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-tools-gap) { flex: 1; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-pop-wrap) { margin: -6px 0 -6px -14px; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-mic-more) { margin: -6px 0; }
+.chat.chat.chat :global(.cc-send) { width: 32px; height: 32px; min-width: 32px; }
+.chat.chat.chat :global(.cc-send svg) { width: 18px; height: 18px; }
+.chat.chat.chat :global(.cc-send-blue:not(:disabled)) { background: #2f86f6; }
+.chat.chat.chat :global(.cc-wave-pill) { border: 0; height: 44px; min-height: 44px; padding: 0 6px 0 2px; box-sizing: border-box; }
+.chat.chat.chat :global(.cc-row.cc-ios) { align-items: center; gap: 10px; }
+.chat.chat.chat :global(.cc-stop-white) { position: relative; width: 32px; height: 32px; min-width: 32px; }
+.chat.chat.chat :global(.cc-stop-white .cc-stop-sq) { width: 10px; height: 10px; }
+.chatTry :global(.cc-stop-white)::after { content: ''; position: absolute; inset: -6px; }
+.chat :global(.cc-window)::after { content: ''; position: absolute; left: 50%; bottom: 9px; z-index: 9; width: 140px; height: 5px; margin-left: -70px; border-radius: 9px; background: var(--home-bar); pointer-events: none; }
 .chat :global(.cc-window main.cc-main) { padding: 0; margin: 0; max-width: none; }
 .chatTry :global(.cc-sumchip-x), .chatTry :global(.cc-send) { position: relative; }
 .chatTry :global(.cc-sumchip-x)::after, .chatTry :global(.cc-send)::after { content: ''; position: absolute; inset: -14px; }
-.chatTry :global(.cc-send)::after { inset: -8px; }
+.chatTry :global(.cc-send)::after { inset: -6px; }
 @media (pointer: coarse) {
   .chatTry :global(.ce-opt) { height: 52px; line-height: 52px; font-size: 17px; padding: 0 16px; }
   .chatTry :global(.ce-none) { height: 52px; line-height: 52px; font-size: 15px; }
@@ -202,12 +230,25 @@
 .word.plain { cursor: default; }
 .plain::before, .plain::after { display: none; }
 
-.letter input { appearance: none; width: calc(100% - 56px); height: 44px; background: none; margin: 2px 28px 12px; cursor: pointer; }
-.letter input::-webkit-slider-runnable-track { height: 6px; border-radius: 9px; background: linear-gradient(90deg, var(--ink) var(--filled), var(--track) var(--filled)); }
-.letter input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0000001f, 0 3px 8px #00000030; }
-.letter input::-moz-range-track { height: 6px; border-radius: 9px; background: var(--track); }
-.letter input::-moz-range-progress { height: 6px; border-radius: 9px; background: var(--ink); }
-.letter input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 0 0 1px #0000001f, 0 3px 8px #00000030; }
+/* the browser's own slider lies unseen on top and does the work; what one sees is drawn here, the same in every browser */
+.slide { --knob: 34px; --glide: 0.32s cubic-bezier(0.3, 1.3, 0.5, 1); position: relative; display: block; height: 44px; margin: 2px 28px 12px; }
+.slide input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; appearance: none; cursor: grab; touch-action: pan-y; }
+.slide input:active { cursor: grabbing; }
+.slide input::-webkit-slider-thumb { appearance: none; width: 34px; height: 44px; }
+.slide input::-moz-range-thumb { width: 34px; height: 44px; border: 0; }
+.rail { position: absolute; left: 0; right: 0; top: 19px; height: 6px; border-radius: 6px; background: var(--track); }
+.rail i { position: absolute; }
+.filled { left: 0; top: 0; bottom: 0; width: calc(var(--knob) / 2 + var(--at) * (100% - var(--knob))); border-radius: 6px; background: var(--ink); transition: width var(--glide); }
+.knob { top: -8px; left: calc(var(--at) * (100% - var(--knob))); width: var(--knob); height: 22px; border-radius: 11px; background: #fff; box-shadow: 0 0 0 1px #00000014, 0 1px 2px #0000001f, 0 4px 10px #00000024; transition: left var(--glide), transform 0.2s; }
+.slide input:hover + .rail .knob { transform: scale(1.06); }
+.slide input:active + .rail .knob { transform: scale(1.14, 1.08); }
+/* under the finger it keeps up, and only glides when it is let go or moved by a key */
+.slide input:active + .rail .filled { transition-duration: 0s; }
+.slide input:active + .rail .knob { transition-duration: 0s, 0.2s; }
+.slide input:focus-visible + .rail .knob { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .filled, .knob { transition: none; }
+}
 
 /* the end of the page */
 .endStage.endStage { background: #f9dfe4 url('/images/work/confidence/watercolour.webp') center 78%/cover; }
@@ -228,13 +269,19 @@
 
 @media (max-width: 860px) {
   .scores { inset-inline: 20px; }
-  .low { bottom: 30px; }
+  .low.low { --larger: 1.15; bottom: 30px; }
   .tryPanel.tryPanel.tryPanel { padding: 30px 0; }
   .mailWindow { grid-template-columns: minmax(0, 1fr); }
   .people { display: none; }
   .to, .message, .sliderText { padding-inline: 20px; }
-  .letter input { width: calc(100% - 40px); margin-inline: 20px; }
+  .slide { margin-inline: 20px; }
   .card { padding-inline: 22px; }
+}
+@media (min-width: 861px) and (max-width: 1099px) {
+  .low.low { --larger: 1.2; }
+}
+@media (max-width: 389px) {
+  .low.low { --larger: 1.08; }
 }
 @media (max-width: 350px) {
   .wrongRow.wrongRow { --panel-h: 430px; }

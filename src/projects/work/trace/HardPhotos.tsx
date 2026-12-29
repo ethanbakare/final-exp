@@ -82,20 +82,17 @@ const Read: React.FC<{ reading: Reading }> = ({ reading }) => (
 /** The two tests: a small receipt for each photo, orange where a price was wrong. */
 export const Tests: React.FC = () => (
   <div className={s.tests}>
-    {photos.tests.map((t) => {
-      const few = t.receipts <= 10;
-      return (
-        <div key={t.result}>
-          <span className={few ? s.few : s.many} aria-hidden="true">
-            {Array.from({ length: t.receipts }, (_, i) => (
-              <SmallReceipt key={i} wrong={i < t.wrong} width={few ? 24 : 15} height={few ? 40 : 25} />
-            ))}
-          </span>
-          <b>{t.result}</b>
-          <p>{t.text}</p>
-        </div>
-      );
-    })}
+    {photos.tests.map((t) => (
+      <div key={t.result}>
+        <span className={s.receipts} aria-hidden="true">
+          {Array.from({ length: t.receipts }, (_, i) => (
+            <SmallReceipt key={i} wrong={i < t.wrong} width={15} height={25} />
+          ))}
+        </span>
+        <b>{t.result}</b>
+        <p>{t.text}</p>
+      </div>
+    ))}
   </div>
 );
 
