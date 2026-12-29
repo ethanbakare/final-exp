@@ -1052,22 +1052,6 @@
   letter-spacing: 1px;
 }
 
-@font-face {
-  font-family: 'Open Runde';
-  src: url('/fonts/OpenRunde/OpenRunde-Medium.woff2') format('woff2'),
-       url('/fonts/OpenRunde/OpenRunde-Medium.woff') format('woff');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* on the light card of the character bible the names are dark, and faint on purpose */
-.ollama-charbible-content .ollama-expression-label {
-  font-family: 'Open Runde', 'Inter', sans-serif;
-  font-weight: 500;
-  color: rgba(32, 31, 30, 0.19);
-}
-
 /* --- Expression Selector --- */
 
 .expr-selector {
