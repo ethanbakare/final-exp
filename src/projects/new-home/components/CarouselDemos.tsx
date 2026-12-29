@@ -6,7 +6,7 @@ import DemoCard from './DemoCard';
 const PreviewOllama = dynamic(() => import('./previews/PreviewOllama'), { ssr: false });
 const PreviewTrace = dynamic(() => import('./previews/PreviewTraceAnimated'), { ssr: false });
 const PreviewAIConfidence = dynamic(() => import('./previews/PreviewAIConfidence'), { ssr: false });
-const PreviewVoice = dynamic(() => import('./previews/PreviewVoiceAnimated'), { ssr: false });
+const PreviewComicwox = dynamic(() => import('./previews/PreviewComicwox'), { ssr: false });
 const PreviewClipstream = dynamic(() => import('./previews/PreviewClipstream'), { ssr: false });
 
 const CarouselDemos: React.FC = () => {
@@ -55,7 +55,22 @@ const CarouselDemos: React.FC = () => {
           <PreviewTrace />
         </DemoCard>
 
-        {/* card-2: Voice UI — col 1, row 2, label bottom-center */}
+        {/* card-2: COMICWOX — col 1, row 2, label bottom-center */}
+        <DemoCard
+          label="AI Brand Design"
+          href="/work/comicwox"
+          labelBg="rgba(113, 113, 113, 0.50)"
+          labelTextColor="rgba(255, 255, 255, 0.80)"
+          labelPosition="bottom-center"
+          innerBg="#f3f1ef"
+          navTone="light"
+          className="card card-comicwox"
+        >
+          <PreviewComicwox />
+        </DemoCard>
+
+        {/* The Voice UI card rests until there is a next row. Its styles (.card-voice) are still below;
+            PreviewVoice = dynamic(() => import('./previews/PreviewVoiceAnimated'), { ssr: false })
         <DemoCard
           label="Voice UI Library"
           href="/voiceinterface/realtime"
@@ -68,6 +83,7 @@ const CarouselDemos: React.FC = () => {
         >
           <PreviewVoice />
         </DemoCard>
+        */}
 
         {/* card-5: Clipstream — col 2-3, row 2 (wide), label bottom-center */}
         <DemoCard
@@ -138,6 +154,7 @@ const CarouselDemos: React.FC = () => {
           grid-row: 1 / span 2;
         }
 
+        .container :global(.card-comicwox),
         .container :global(.card-voice) {
           grid-column: 1;
           grid-row: 2;
@@ -200,6 +217,7 @@ const CarouselDemos: React.FC = () => {
             grid-row: 2 / span 2;
           }
 
+          .container :global(.card-comicwox),
           .container :global(.card-voice) {
             grid-column: 1;
             grid-row: 3;
@@ -222,6 +240,7 @@ const CarouselDemos: React.FC = () => {
           .container :global(.card-ai-confidence),
           .container :global(.card-ollama),
           .container :global(.card-trace),
+          .container :global(.card-comicwox),
           .container :global(.card-voice),
           .container :global(.card-clipstream) {
             grid-column: 1;
@@ -237,7 +256,8 @@ const CarouselDemos: React.FC = () => {
 
           /* Standard cards on mobile should widen without deriving extra height from width */
           .container :global(.card-ollama),
-          .container :global(.card-voice) {
+          .container :global(.card-comicwox),
+        .container :global(.card-voice) {
             aspect-ratio: auto;
             height: 321px;
           }

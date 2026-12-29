@@ -8,8 +8,8 @@
  * gradient background (styles.pageContainer).
  *
  * Cards (curated, one per project, with the chosen treatments):
- *   • 5 AI demos — Trace AI / Clipstream / Voice UI / Ollama /
- *     AI Confidence — each with the exact chrome treatment finalised
+ *   • 6 AI projects — AI Confidence / Trace AI / Ollama / COMICWOX /
+ *     Clipstream / Voice UI — each with the exact chrome treatment finalised
  *     on the projects-component scaffold + its bottom tag, linking to
  *     its real project page.
  *   • 6 brand-portfolio cards — image cards, their /portfolio2025/*
@@ -26,6 +26,7 @@ import React, { useEffect, useState } from 'react';
 import styles from '@/projects/new-home/styles/new-home.module.css';
 import DemoCard from '@/projects/new-home/components/DemoCard';
 import TraceWidget from '@/projects/trace/components/TraceWidget';
+import PreviewComicwox from '@/projects/new-home/components/previews/PreviewComicwox';
 import PreviewClipstream from '@/projects/new-home/components/previews/PreviewClipstream';
 import PreviewAIConfidence from '@/projects/new-home/components/previews/PreviewAIConfidence';
 import PreviewOllama from '@/projects/new-home/components/previews/PreviewOllama';
@@ -98,6 +99,17 @@ const PROJECTS: Project[] = [
     labelBg: 'rgba(255, 255, 255, 0.30)',
     href: '/ollama',
     content: <PreviewOllama />,
+  },
+  {
+    id: 'comicwox',
+    navTone: 'light',
+    className: 'projects-card-comicwox',
+    innerBg: '#f3f1ef',
+    label: 'AI Brand Design',
+    labelBg: 'rgba(113, 113, 113, 0.50)',
+    labelTextColor: 'rgba(255, 255, 255, 0.80)',
+    href: '/work/comicwox',
+    content: <PreviewComicwox />,
   },
   {
     id: 'clipstream',
@@ -368,6 +380,7 @@ export default function ProjectsPage() {
         .proj-cell > .projects-card-glass-bordered,
         .proj-cell > .projects-card-aiconf,
         .proj-cell > .projects-card-voice,
+        .proj-cell > .projects-card-comicwox,
         .proj-cell > .projects-card-clipgreige,
         .proj-cell > .projects-card-ollamaborder,
         .proj-cell > .projects-card-brand {
@@ -414,6 +427,7 @@ export default function ProjectsPage() {
         .projects-card-glass-bordered .card-outer,
         .projects-card-aiconf .card-outer,
         .projects-card-voice .card-outer,
+        .projects-card-comicwox .card-outer,
         .projects-card-clipgreige .card-outer,
         .projects-card-ollamaborder .card-outer {
           background: transparent !important;
@@ -438,6 +452,7 @@ export default function ProjectsPage() {
         .projects-card-glass-bordered .card-inner,
         .projects-card-aiconf .card-inner,
         .projects-card-voice .card-inner,
+        .projects-card-comicwox .card-inner,
         .projects-card-clipgreige .card-inner,
         .projects-card-ollamaborder .card-inner {
           border: none !important;
