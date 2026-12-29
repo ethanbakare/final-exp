@@ -1179,12 +1179,10 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
         signal: abortControllerRef.current?.signal
       });
 
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-      const data = await response.json();
-      const formattedText = data.formattedText || data.formatted || rawText;
-
-      console.info('[Formatting] Received formatted text for clip:', clipId);
+      // Not tidied: the words stay as they were spoken, and everything after goes on as usual
+      const data = response.ok ? await response.json() : {};
+      if (!response.ok) log.warn(`Formatting failed (${response.status}), keeping the words as spoken`, { clipId });
+      const formattedText = data.formattedText || rawText;
 
       // Read again after formatting: a waiting note may have joined this clip meanwhile
       const textSoFar = getClipById(clipId)?.formattedText;

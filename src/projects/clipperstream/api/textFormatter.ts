@@ -5,7 +5,6 @@
 import { generateText } from 'ai';
 import { createOpenAI } from '@ai-sdk/openai';
 import { logger } from '../utils/logger';
-import { errorSummary } from '@/lib/safeError';
 
 const log = logger.scope('TextFormatter');
 
@@ -57,99 +56,43 @@ Return ONLY the formatted text with no explanation.`;
 
 /* ============================================
    FORMAT TRANSCRIPTION
-   Main formatting function with context support
+   Main formatting function with context support. Throws when no usable
+   text came: the caller then keeps the words as they were spoken.
    ============================================ */
+
+const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 export async function formatTranscription(
   rawText: string,
   apiKey: string,
   existingFormattedContext?: string
 ): Promise<string> {
-  log.debug('Starting text formatting', {
-    rawLength: rawText.length,
-    hasContext: !!existingFormattedContext
+  // Build prompt with context if provided
+  let userPrompt = '';
+  if (existingFormattedContext) {
+    // Include last ~500 chars of existing formatted text for context
+    const contextWindow = existingFormattedContext.slice(-500);
+    userPrompt = `Existing formatted text (for context only, DO NOT include this in your response):\n${contextWindow}\n\n---END OF CONTEXT---\n\nNew raw text to format (return ONLY the formatted version of THIS text, nothing else):\n${rawText}\n\nREMINDER: Return ONLY the formatted version of the new text above. Do NOT include the existing context in your response.`;
+  } else {
+    userPrompt = `Text to format:\n${rawText}`;
+  }
+
+  const { text } = await generateText({
+    model: createOpenAI({ apiKey })('gpt-4o-mini'),
+    system: FORMATTING_SYSTEM_PROMPT,
+    prompt: userPrompt,
+    temperature: 0.2, // Low temp for consistent formatting
   });
 
-  try {
-    // Validate inputs
-    if (!rawText || rawText.trim().length === 0) {
-      log.warn('Empty raw text provided');
-      return rawText;
-    }
+  const formattedText = text.trim();
+  const said = wordsIn(rawText);
+  const kept = wordsIn(formattedText);
+  log.debug('Formatted text came', { said, kept });
 
-    if (!apiKey) {
-      log.error('OpenAI API key is required');
-      return rawText; // Fallback to unformatted
-    }
+  // More than a tenth of the words is gone (an empty answer too): something was left out
+  if (kept === 0 || kept < said * 0.9) throw new Error('Formatting left words out');
+  // Far more than was said: the earlier text came back with it
+  if (existingFormattedContext && kept > said * 2) throw new Error('Formatting returned the earlier text too');
 
-    // Configure OpenAI client with API key
-    const openaiClient = createOpenAI({
-      apiKey: apiKey,
-    });
-
-    // Build prompt with context if provided
-    let userPrompt = '';
-    if (existingFormattedContext) {
-      // Include last ~500 chars of existing formatted text for context
-      const contextWindow = existingFormattedContext.slice(-500);
-      userPrompt = `Existing formatted text (for context only, DO NOT include this in your response):\n${contextWindow}\n\n---END OF CONTEXT---\n\nNew raw text to format (return ONLY the formatted version of THIS text, nothing else):\n${rawText}\n\nREMINDER: Return ONLY the formatted version of the new text above. Do NOT include the existing context in your response.`;
-    } else {
-      userPrompt = `Text to format:\n${rawText}`;
-    }
-
-    log.debug('Calling OpenAI generateText API');
-    const { text } = await generateText({
-      model: openaiClient('gpt-4o-mini'),
-      system: FORMATTING_SYSTEM_PROMPT,
-      prompt: userPrompt,
-      temperature: 0.2, // Low temp for consistent formatting
-      // Note: maxTokens not available in this AI SDK version
-      // Model will naturally limit output based on prompt length
-    });
-
-    const formattedText = text.trim();
-
-    if (!formattedText || formattedText.length === 0) {
-      log.warn('OpenAI returned empty formatted text, using raw');
-      return rawText;
-    }
-
-    log.info('Text formatted successfully', {
-      rawLength: rawText.length,
-      formattedLength: formattedText.length
-    });
-
-    // Validate word count to detect AI censorship/modification
-    const rawWordCount = rawText.split(/\s+/).filter(w => w.length > 0).length;
-    const formattedWordCount = formattedText.split(/\s+/).filter(w => w.length > 0).length;
-
-    if (formattedWordCount < rawWordCount * 0.9) {
-      // AI removed more than 10% of words - likely censorship
-      log.warn('AI may have removed words, falling back to raw text', {
-        rawWordCount,
-        formattedWordCount,
-        difference: rawWordCount - formattedWordCount
-      });
-      return rawText;
-    }
-
-    // Validate AI didn't include context in response (append mode only)
-    if (existingFormattedContext && formattedWordCount > rawWordCount * 2) {
-      // AI returned way more text than expected - likely included context
-      log.warn('AI may have included context in response, falling back to raw text', {
-        rawWordCount,
-        formattedWordCount,
-        expectedMax: rawWordCount * 1.5
-      });
-      return rawText;
-    }
-
-    return formattedText;
-
-  } catch (error) {
-    // Name + status only: SDK errors carry the provider's response body.
-    log.error('Text formatting failed', errorSummary(error));
-    return rawText; // Always fallback to raw text
-  }
+  return formattedText;
 }
-
