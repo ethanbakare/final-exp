@@ -1,7 +1,8 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { NearScreen } from '../shared/NearScreen';
 import shared from '../shared/work.module.css';
 import { clipstream } from '../texts/clipstream';
+import { hand } from './hand';
 import { VoicePhone } from './VoicePhone';
 import s from './clipstream.module.css';
 
@@ -10,10 +11,32 @@ const { save } = clipstream;
 /** The switch for aeroplane mode, and the phone that answers it. */
 export const SaveFirst: React.FC = () => {
   const [offline, setOffline] = useState(true);
+  const [seen, setSeen] = useState(false);
+  const [inSight, setInSight] = useState(false);
+  const control = useRef<HTMLDivElement>(null);
   const id = useId();
+
+  /* the handwritten hint appears once the switch is well on the screen, and moves only while in sight */
+  useEffect(() => {
+    if (!control.current) return;
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        setInSight(entry.isIntersecting);
+        if (entry.intersectionRatio > 0.95) setSeen(true);
+      },
+      { threshold: [0, 0.96] },
+    );
+    watch.observe(control.current);
+    return () => watch.disconnect();
+  }, []);
+
   return (
-    <div className={`${shared.panel} ${s.save}`}>
-      <div className={s.control}>
+    <div className={`${shared.panel} ${s.save} ${hand.variable}`}>
+      <div className={s.control} ref={control}>
+        <div className={`${s.tapHere} ${seen ? s.seen : ''} ${inSight ? s.inSight : ''}`} aria-hidden="true">
+          <span>{save.tapHere}</span>
+          <i />
+        </div>
         <div className={s.switch}>
           <label htmlFor={id}>
             <i>
@@ -25,7 +48,16 @@ export const SaveFirst: React.FC = () => {
           </label>
           <input type="checkbox" role="switch" id={id} checked={offline} onChange={(e) => setOffline(e.target.checked)} />
         </div>
-        <p aria-live="polite">{offline ? save.whenOn : save.whenOff}</p>
+        <p aria-live="polite">
+          {offline ? (
+            <>
+              <b>{save.whenOn.todo}</b>
+              {save.whenOn.then}
+            </>
+          ) : (
+            save.whenOff
+          )}
+        </p>
       </div>
       <div className={`${shared.phone} ${shared.cut} ${s.savePhone}`}>
         <div className={shared.screen} role="img" aria-label={save.phoneDescription}>

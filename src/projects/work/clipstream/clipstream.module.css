@@ -94,8 +94,29 @@ a.sticker {
 
 /* the switch and the phone that answers it */
 .save { margin-top: 52px; height: 430px; display: grid; grid-template-columns: minmax(0, 1fr) 420px; padding: 0 60px; }
-.control { align-self: center; max-width: 380px; }
+.control { align-self: center; max-width: 380px; position: relative; }
 .control p { margin-top: 20px; color: var(--soft); min-height: 54px; }
+.control b { font-weight: 500; color: var(--ink); }
+/* the hint: first the words, then the arrow draws itself, and from then on both live: four drawings of the
+   same arrow, one after the other. They stay after the switch was pressed */
+.tapHere { position: absolute; right: 19px; bottom: calc(100% - 6px); width: 200px; height: 72px; color: var(--ink); pointer-events: none; }
+.tapHere span { position: absolute; right: 98px; top: 0; font: 500 24px/1 var(--work-hand), cursive; letter-spacing: 0; white-space: nowrap; rotate: -4deg; opacity: 0; transition: opacity 0.35s; }
+.tapHere i { position: absolute; right: 0; top: 0; width: 99px; height: 72px; background: currentColor; -webkit-mask: url('/images/work/clipstream/arrow-pencil.png') 0 0 / 396px 72px no-repeat; mask: url('/images/work/clipstream/arrow-pencil.png') 0 0 / 396px 72px no-repeat; clip-path: polygon(0 0, 0 0, 0 0); transition: clip-path 0.6s 0.4s ease-in-out; }
+.seen span { opacity: 1; animation: words 0.533s 1s step-end infinite; }
+.seen i { clip-path: polygon(0 0, 210% 0, 0 210%); animation: arrows 0.533s 1s steps(4) infinite; }
+.tapHere:not(.inSight) :is(span, i) { animation-play-state: paused; }
+@keyframes arrows { to { -webkit-mask-position: -396px 0; mask-position: -396px 0; } }
+@keyframes words {
+  0% { transform: none; }
+  25% { transform: translate(0.4px, -0.3px) rotate(-0.6deg); }
+  50% { transform: translate(-0.3px, 0.4px) rotate(0.4deg); }
+  75% { transform: translate(0.2px, 0.3px) rotate(-0.3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tapHere span, .tapHere i { transition: none; animation: none; }
+  .tapHere span { opacity: 1; }
+  .tapHere i { clip-path: none; }
+}
 .switch { background: var(--card); border-radius: 18px; box-shadow: var(--shadow); padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; }
 .switch label { display: flex; align-items: center; gap: 13px; font-size: 18px; min-height: 44px; flex: 1; cursor: pointer; }
 .switch i { width: 34px; height: 34px; border-radius: 9px; background: #ff9500; display: grid; place-items: center; }
@@ -250,7 +271,7 @@ a.sticker {
   .versions > div:first-child { order: -2; }
   .versions .thenArrow { position: static; order: -1; margin: 0 auto; rotate: 90deg; }
   .save { grid-template-columns: minmax(0, 1fr); height: auto; padding: 16px 16px 0; gap: 0; }
-  .control { max-width: none; width: 100%; }
+  .control { max-width: none; width: 100%; margin-top: 70px; }
   .control p { margin-top: 14px; min-height: 56px; }
   .savePhone.savePhone { --w: 282px; --inner: 268; position: relative; top: 0; right: auto; margin: 26px auto 0; height: 430px; overflow: hidden; }
   .gallery { min-height: 908px; }

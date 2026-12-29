@@ -142,16 +142,30 @@
 @media screen and (prefers-color-scheme: dark) {
   .chat { --box: #212121; --box-edge: 0 0 0 0.5px #ffffff2e, 0 4px 24px #0009; --home-bar: #f2f2f2; }
 }
-.chat.chat.chat :global(.cc-dock) { padding: 0 12px 33px; }
-.chat.chat.chat :global(.cc-dock:has([data-composer='recording'])) { padding: 0 20px 34px; }
+.chat.chat.chat :global(.cc-dock) { padding: 0 12px 35px; }
+.chat.chat.chat :global(.cc-dock:has([data-composer='recording'])) { padding: 0 20px 35px; }
 .chat.chat.chat :global(.cc-pill), .chat.chat.chat :global(.cc-wave-pill) { background: var(--box); border-color: transparent; box-shadow: var(--box-edge); }
-.chat.chat.chat :global(.cc-pill-card) { border-radius: 30px; padding: 15px 10px 10px 20px; }
+.chat.chat.chat :global(.cc-pill-card) { border: 0; border-radius: 28px; padding: 14px 9px 9px 16px; }
+.chat.chat.chat :global(.cc-pill-card .cc-text) { padding-bottom: 14px; }
+/* the plus stands under the first letter, the send button has 9 px round it */
+.chat.chat.chat :global(.cc-pill-card .cc-tools) { height: 32px; align-items: center; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > *) { flex: none; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-tools-gap) { flex: 1; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-pop-wrap) { margin: -6px 0 -6px -14px; }
+.chat.chat.chat :global(.cc-pill-card .cc-tools > .cc-mic-more) { margin: -6px 0; }
+.chat.chat.chat :global(.cc-send) { width: 32px; height: 32px; min-width: 32px; }
+.chat.chat.chat :global(.cc-send svg) { width: 18px; height: 18px; }
 .chat.chat.chat :global(.cc-send-blue:not(:disabled)) { background: #2f86f6; }
+.chat.chat.chat :global(.cc-wave-pill) { border: 0; height: 44px; min-height: 44px; padding: 0 6px 0 2px; box-sizing: border-box; }
+.chat.chat.chat :global(.cc-row.cc-ios) { align-items: center; gap: 10px; }
+.chat.chat.chat :global(.cc-stop-white) { position: relative; width: 32px; height: 32px; min-width: 32px; }
+.chat.chat.chat :global(.cc-stop-white .cc-stop-sq) { width: 10px; height: 10px; }
+.chatTry :global(.cc-stop-white)::after { content: ''; position: absolute; inset: -6px; }
 .chat :global(.cc-window)::after { content: ''; position: absolute; left: 50%; bottom: 9px; z-index: 9; width: 140px; height: 5px; margin-left: -70px; border-radius: 9px; background: var(--home-bar); pointer-events: none; }
 .chat :global(.cc-window main.cc-main) { padding: 0; margin: 0; max-width: none; }
 .chatTry :global(.cc-sumchip-x), .chatTry :global(.cc-send) { position: relative; }
 .chatTry :global(.cc-sumchip-x)::after, .chatTry :global(.cc-send)::after { content: ''; position: absolute; inset: -14px; }
-.chatTry :global(.cc-send)::after { inset: -8px; }
+.chatTry :global(.cc-send)::after { inset: -6px; }
 @media (pointer: coarse) {
   .chatTry :global(.ce-opt) { height: 52px; line-height: 52px; font-size: 17px; padding: 0 16px; }
   .chatTry :global(.ce-none) { height: 52px; line-height: 52px; font-size: 15px; }
