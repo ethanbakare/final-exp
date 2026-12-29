@@ -110,11 +110,33 @@ export const comicwox = {
     ],
   },
 
-  editor: {
-    wide: { film: 'editor', width: 1440, height: 900 },
-    narrow: { film: 'editor-s', width: 780, height: 818 },
-    description: 'The editor: a hand is moved on a cover and put back',
-    text: 'Every part stays movable. I designed this editor with the AI, and each arm, phone and sticker we make stays in its library.',
+  tools: {
+    title: 'So I built the tools',
+    label: 'Which tool',
+    /* every film in two shapes: wide for a computer, narrow for a phone */
+    list: [
+      {
+        name: 'Posters',
+        wide: { film: 'editor', width: 1440, height: 900 },
+        narrow: { film: 'editor-s', width: 780, height: 818 },
+        description: 'The editor: a hand is moved on a cover and put back',
+        text: 'Every part stays movable. I designed this editor with the AI, and each arm, phone and sticker we make stays in its library.',
+      },
+      {
+        name: 'Interviews',
+        wide: { film: 'ti', width: 1440, height: 900 },
+        narrow: { film: 'ti-s', width: 780, height: 818 },
+        description: 'The interview editor: the size of every question changes at once, and the next slide has it too',
+        text: 'One change reaches every slide. I built it so that the team can edit an interview without me.',
+      },
+      {
+        name: 'Films',
+        wide: { film: 'tm', width: 1440, height: 900 },
+        narrow: { film: 'tm-s', width: 780, height: 818 },
+        description: 'The film tool: a film is paused, its title is circled on the picture and a comment is sent',
+        text: 'Pause a film, draw on the picture and leave a comment on that exact moment.',
+      },
+    ],
   },
 
   refinement: {
@@ -340,8 +362,9 @@ export const comicwox = {
     text: 'Twenty-six posts. The system brings the options, and I choose what goes out.',
     more: { text: 'See more projects', href: '/projects' },
     read: { text: 'readcomicwox.com', href: 'https://readcomicwox.com' },
-    pause: 'Pause',
-    play: 'Play',
+    /* spoken by screen readers; the button itself shows a sign */
+    pause: 'Pause the moving posters',
+    play: 'Play the moving posters',
     /* the three rows of posters that pass behind */
     rows: [
       ['t6.webp', 'x1.webp', 't2.webp', 'x4.webp', 't24.webp', 't11.webp', 't15.webp', 't10.webp', 't20.webp'],

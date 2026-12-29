@@ -2,18 +2,18 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { WorkPage } from '../shared/WorkPage';
 import { comicwox } from '../texts/comicwox';
-import { Film } from './Film';
 import { Films } from './Films';
 import { hand } from './hand';
 import { Opening } from './Opening';
 import { PICTURES } from './pictures';
 import { Sets } from './Sets';
 import { Shares, StagesStep, StepHead } from './Step';
+import { Tools } from './Tools';
 import { Versions } from './Versions';
 import { Wall } from './Wall';
 import s from './comicwox.module.css';
 
-const { brief, research, concept, composition, editor, refinement, sticker, rules, review, production, months, end } = comicwox;
+const { brief, research, concept, composition, refinement, sticker, rules, review, production, months, end } = comicwox;
 
 const STEPS = [
   { id: 'brief', name: brief.step },
@@ -36,14 +36,7 @@ export const ComicwoxPage: React.FC = () => (
       <StagesStep id="concept" number={3} texts={concept} waits={CONCEPT_WAITS} className={s.large} />
       <StagesStep id="composition" number={4} texts={composition} waits={1700} className={s.pictureFirst} />
 
-      <section className={s.part}>
-        <div className={s.editor}>
-          <Film className={s.onWide} film={{ ...editor.wide, description: editor.description }} />
-          <Film className={s.onNarrow} film={{ ...editor.narrow, description: editor.description }} />
-        </div>
-        <p className={s.under}>{editor.text}</p>
-      </section>
-
+      <Tools />
       <Versions number={5} />
 
       <section className={s.part}>

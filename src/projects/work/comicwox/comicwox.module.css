@@ -192,8 +192,9 @@
 .open dl div:nth-child(4) { transition-delay: 1.93s; }
 .open dl div:nth-child(5) { transition-delay: 2.35s; }
 
-/* the editor */
-.editor { border-radius: 16px; overflow: hidden; overflow: clip; }
+/* the tools */
+.tools .buttons { margin-top: 20px; }
+.editor { margin-top: 20px; border-radius: 16px; overflow: hidden; overflow: clip; }
 .editor video { display: block; width: 100%; height: auto; }
 .editor .onNarrow { display: none; }
 
@@ -299,6 +300,8 @@
   .beside:has(.frame) { grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: start; }
   .beside .frame { order: 0; height: calc(100svh - 84px - var(--bar)); aspect-ratio: 4 / 5; position: sticky; top: calc(var(--bar) + 64px); }
   .corner .frame { aspect-ratio: 11 / 10; }
+  /* and the film of a tool fits the height */
+  .editor { width: min(100%, calc((100svh - 96px - var(--bar)) * 0.953)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .piece, .sketch, .ground { display: none; }
