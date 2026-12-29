@@ -82,7 +82,7 @@ export const AboutPage: React.FC = () => {
         </section>
       </main>
       <style jsx global>{`
-        :root { color-scheme: light dark; }
+        :root { color-scheme: light dark; scroll-padding-top: 72px; }
         html, body { background: #fff; }
         @media (prefers-color-scheme: dark) { html, body { background: #0f0e0e; } }
       `}</style>

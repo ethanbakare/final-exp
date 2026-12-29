@@ -1,5 +1,4 @@
 import React from 'react';
-import Link from 'next/link';
 import { Phone, StatusIcons, type Picture } from '../shared/Phone';
 import { Heading, Opening } from '../shared/Texts';
 import { WorkPage } from '../shared/WorkPage';
@@ -67,7 +66,7 @@ export const TracePage: React.FC = () => (
       <Heading title={end.title} text={end.text} />
       <div className={`${shared.endStage} ${s.endStage}`}>
         <EndCard />
-        <Link className={shared.go} href={end.link.href}>{end.link.text}</Link>
+        <a className={shared.go} href={end.link.href}>{end.link.text}</a>
       </div>
     </section>
     <p className={shared.small}>{end.small}</p>
@@ -114,7 +113,7 @@ const BankPhone: React.FC = () => (
 
 /** The demo's card once more, drawn, as a way in. The button below it is the same link. */
 const EndCard: React.FC = () => (
-  <Link className={s.cardLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
+  <a className={s.cardLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
     <div className={s.card}>
       <div className={s.cardTotal}>
         <span>{end.card.label}</span>
@@ -139,5 +138,5 @@ const EndCard: React.FC = () => (
         </span>
       </div>
     </div>
-  </Link>
+  </a>
 );

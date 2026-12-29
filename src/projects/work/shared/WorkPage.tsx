@@ -23,10 +23,10 @@ export const WorkPage: React.FC<{ tabTitle: string; className?: string; children
   );
 };
 
-/** What shows when the page is pulled past its end. Gone when the page is left. */
+/** What shows when the page is pulled past its end, and the room the bar needs when the keyboard moves up. Gone when the page is left. */
 const Behind: React.FC = () => (
   <style jsx global>{`
-    html { color-scheme: light dark; }
+    html { color-scheme: light dark; scroll-padding-top: 72px; }
     body { background: #fff; }
     @media screen and (prefers-color-scheme: dark) { body { background: #0f0e0e; } }
   `}</style>

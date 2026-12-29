@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { about } from '../texts/about';
 import { Picture } from './Picture';
 import { SmallPhone } from './SmallPhone';
@@ -45,7 +44,7 @@ const QuestionList: React.FC = () => {
         </div>
         <div className={s.answer} aria-live="polite">
           <p>{chosen.answer}</p>
-          <Link href={chosen.link}>{chosen.linkText}</Link>
+          <a href={chosen.link}>{chosen.linkText}</a>
         </div>
       </div>
     </div>
@@ -64,7 +63,7 @@ const QuestionCards: React.FC = () => (
           <Question text={entry.question} />
         </h3>
         <p>{entry.answer}</p>
-        <Link href={entry.link}>{entry.linkText}</Link>
+        <a href={entry.link}>{entry.linkText}</a>
       </article>
     ))}
   </div>

@@ -1,6 +1,5 @@
 import React from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { Heading, Opening } from '../shared/Texts';
 import { WorkPage } from '../shared/WorkPage';
 import shared from '../shared/work.module.css';
@@ -107,7 +106,7 @@ export const ConfidencePage: React.FC = () => (
       <Heading title={end.title} text={end.text} />
       <div className={`${shared.endStage} ${s.endStage}`}>
         <EndCard />
-        <Link className={shared.go} href={end.link.href}>{end.link.text}</Link>
+        <a className={shared.go} href={end.link.href}>{end.link.text}</a>
       </div>
     </section>
     <p className={shared.small}>{end.small}</p>
@@ -129,7 +128,7 @@ const Scores: React.FC = () => (
 
 /** The demo's card once more, drawn, as a way in. The button below it is the same link. */
 const EndCard: React.FC = () => (
-  <Link className={s.cardLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
+  <a className={s.cardLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
     <div className={s.card}>
       <p>{end.card}</p>
       <span className={s.microphone}>
@@ -139,5 +138,5 @@ const EndCard: React.FC = () => (
         </svg>
       </span>
     </div>
-  </Link>
+  </a>
 );
