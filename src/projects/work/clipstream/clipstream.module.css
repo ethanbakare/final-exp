@@ -70,6 +70,8 @@ a.sticker {
 /* never fully unseen: an iPhone drops a tap when something becomes visible during it */
 @keyframes land { from { opacity: 0.011; transform: translateY(26px) scale(1.18); } }
 .sticker:not(.landed) { pointer-events: none; }
+/* once it lies still */
+a.landed { margin: 8px 10px 10px; border: 1px solid #d6d5d8; line-height: 1.42; }
 @media (hover: hover) {
   a.sticker:hover { rotate: 0deg; scale: 1.03; z-index: 5; }
 }
@@ -120,10 +122,13 @@ a.sticker {
 
 /* Clipstream's own components, in the letters and spaces they are made for */
 .app { letter-spacing: normal; }
-.app * { letter-spacing: normal !important; }
+.gallery * { letter-spacing: normal !important; }
 :where(.app) * { min-width: auto; }
 
 /* the parts, one recording going through them */
+.gallery > div { display: flow-root; }
+/* only to look at: no menu dots, on phones either */
+.gallery.gallery :global(.list-dot) { display: none !important; }
 .gallery {
   margin-top: 52px;
   min-height: 678px;
@@ -165,6 +170,7 @@ a.sticker {
 .voice { display: flex; gap: 4px; align-items: center; height: 52px; }
 .voice s { width: 4px; height: calc(var(--h) * 1px); border-radius: 4px; background: #fff; animation: speak 0.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -110ms); }
 @keyframes speak { to { transform: scaleY(0.35); } }
+.turning svg, .ready svg { display: inline; vertical-align: baseline; }
 .turning svg { animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 .ready { color: #5fd08f; }
@@ -197,7 +203,7 @@ a.sticker {
 .cardRow + .cardRow { border-top: 1px solid #2f2e2d; }
 .cardRow p { font-size: 16px; line-height: 1.45; color: #b9b6b3; }
 .cardRow b { color: #fff; font-size: 17px; font-weight: 500; display: block; }
-.card { font: 400 16px/24px -apple-system, system-ui, sans-serif; }
+.card { min-height: 40px; font: 400 16px/24px -apple-system, system-ui, sans-serif; }
 
 /* the end */
 .endStage.endStage { height: 470px; min-height: 0; padding: 20px; background: #fce9ea url('/images/work/clipstream/scribble.webp') center / cover; }
@@ -241,7 +247,7 @@ a.sticker {
   .control { max-width: none; width: 100%; }
   .control p { margin-top: 14px; min-height: 56px; }
   .savePhone.savePhone { --w: 282px; --inner: 268; position: relative; top: 0; right: auto; margin: 26px auto 0; height: 430px; overflow: hidden; }
-  .gallery { min-height: 909px; }
+  .gallery { min-height: 908px; }
   .steps { padding: 6px 8px; gap: 0; justify-content: space-between; }
   .steps button { padding: 0 7px; font-size: 14px; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
