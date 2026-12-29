@@ -1110,7 +1110,11 @@ export const ClipMasterScreen: React.FC<ClipMasterScreenProps> = ({
   // Auto-trigger transcription when audioBlob is ready
   // GUARD: Don't re-trigger after definitive failure (transcriptionError set)
   // Background title generation with opacity fade
+  // Asked for once per recording: here when it is done, and by useParentTitleGenerator for those that waited
+  const titleAskedFor = useRef(new Set<string>());
   const generateTitleInBackground = useCallback(async (clipId: string, transcriptionText: string) => {
+    if (titleAskedFor.current.has(clipId)) return;
+    titleAskedFor.current.add(clipId);
     const startTime = performance.now();
     log.debug('Starting background title generation', {
       clipId,
