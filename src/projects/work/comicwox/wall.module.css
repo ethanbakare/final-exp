@@ -1,0 +1,86 @@
+/* The last panel, the same in light and dark: posters pass sideways, the dark rises, then the words come. */
+.wall {
+  position: relative;
+  overflow: hidden;
+  overflow: clip;
+  height: 560px;
+  margin: 96px 20px 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 24px;
+  display: grid;
+  place-items: center;
+  background: #141210;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff1f;
+}
+/* twice as high as the panel: its lower half is the dark, its upper half almost nothing */
+.wall::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 200%;
+  background: linear-gradient(
+    rgb(16 14 13 / 0) 0%, rgb(16 14 13 / 0.002) 5%, rgb(16 14 13 / 0.008) 10%, rgb(16 14 13 / 0.017) 15%,
+    rgb(16 14 13 / 0.028) 20%, rgb(16 14 13 / 0.04) 25%, rgb(16 14 13 / 0.052) 30%, rgb(16 14 13 / 0.063) 35%,
+    rgb(16 14 13 / 0.072) 40%, rgb(16 14 13 / 0.078) 45%, rgb(16 14 13 / 0.08) 50%, rgb(16 14 13 / 0.111) 52.5%,
+    rgb(16 14 13 / 0.193) 55%, rgb(16 14 13 / 0.308) 57.5%, rgb(16 14 13 / 0.44) 60%, rgb(16 14 13 / 0.572) 62.5%,
+    rgb(16 14 13 / 0.687) 65%, rgb(16 14 13 / 0.769) 67.5%, rgb(16 14 13 / 0.8) 70%, rgb(16 14 13 / 0.8) 72.5%,
+    rgb(16 14 13 / 0.8) 75%, rgb(16 14 13 / 0.8) 77.5%, rgb(16 14 13 / 0.8) 80%, rgb(16 14 13 / 0.8) 82.5%,
+    rgb(16 14 13 / 0.798) 85%, rgb(16 14 13 / 0.773) 87.5%, rgb(16 14 13 / 0.73) 90%, rgb(16 14 13 / 0.68) 92.5%,
+    rgb(16 14 13 / 0.631) 95%, rgb(16 14 13 / 0.594) 97.5%, rgb(16 14 13 / 0.58) 100%
+  );
+}
+.behind { position: absolute; inset: 0; display: grid; gap: 14px; align-content: center; }
+.posters { display: flex; width: max-content; animation: pass 120s linear infinite paused; }
+.back { animation-direction: reverse; animation-duration: 140s; }
+.posters > div { display: flex; gap: 14px; padding-right: 14px; }
+.posters img { width: 184px; height: 230px; border-radius: 10px; flex: none; }
+/* two pale posters, so that they don't shine through the words */
+.posters img[src$='/x6.webp'] { filter: brightness(0.72); }
+.posters img[src$='/x1.webp'] { filter: brightness(0.82); }
+.moving .posters { animation-play-state: running; }
+@keyframes pass { to { transform: translate3d(-50%, 0, 0); } }
+
+.last { position: relative; z-index: 1; box-sizing: border-box; width: min(860px, 100%); padding: 0 24px; text-align: center; }
+.last h2 { font-size: clamp(32px, 3.9vw, 50px); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
+.last p { margin: 16px 0 0; font-size: clamp(16px, 1.5vw, 20px); line-height: 1.5; text-wrap: balance; }
+.go { display: inline-flex; align-items: center; height: 48px; padding: 0 24px; border-radius: 99px; background: #fff; color: #141210; text-decoration: none; font-weight: 500; margin-top: 28px; }
+.read { display: block; width: max-content; margin: 6px auto -10px; padding: 12px; color: #fff; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.wall .pause {
+  position: absolute;
+  z-index: 1;
+  right: 16px;
+  bottom: 16px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: #141210b3;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px #ffffff24;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wall::after, .last { will-change: transform; }
+  .wall::after { transition: transform 1.15s cubic-bezier(0.4, 0, 0.15, 1); }
+  .last { transition: opacity 0.6s cubic-bezier(0.3, 0, 0.3, 1) 0.42s, transform 0.75s cubic-bezier(0.2, 0.6, 0.2, 1) 0.4s; }
+  .waiting::after { transform: translate3d(0, 50%, 0); transition: none; }
+  .waiting .last { opacity: 0; transform: translate3d(0, 14px, 0); transition: none; }
+}
+@media (max-width: 860px) {
+  .wall { height: 520px; margin: 64px 10px 10px; border-radius: 20px; }
+  .posters img { width: 140px; height: 175px; }
+}
+@media (min-width: 1700px) {
+  .wall { height: 640px; }
+  .posters img { width: 224px; height: 280px; }
+}
+@media (min-width: 2100px) {
+  .wall { width: 2060px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .posters { animation: none !important; }
+  .wall .pause { display: none; }
+}

@@ -175,6 +175,7 @@ const PAGE_NAMES: [string, string][] = [
   ['/work/trace', 'Trace'],
   ['/work/ai-confidence', 'AI Confidence'],
   ['/work/clipstream', 'Clipstream'],
+  ['/work/comicwox', 'COMICWOX'],
 ];
 const pageNameFor = (pathname: string) => PAGE_NAMES.find(([r]) => underRoute(pathname, r))?.[1] ?? 'Menu';
 
