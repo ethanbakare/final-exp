@@ -21,7 +21,7 @@ export const MAIL_WORDS = {
   noText: 'The message is still empty',
   sent: 'On its way. I’ll write back soon',
   failed: 'That didn’t go through. Your text is still here.',
-  tooMany: 'That’s a lot of messages at once. Your text is still here.',
+  tooMany: 'Too many messages for now. Your text is still here.',
   otherWay: 'Use your mail app',
 };
 /** The longest message, in the field and on the server. */
