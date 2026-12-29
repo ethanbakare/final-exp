@@ -2,7 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { NearScreen } from '../shared/NearScreen';
 import shared from '../shared/work.module.css';
 import { clipstream } from '../texts/clipstream';
-import { hand } from './hand';
+import { hand } from '../shared/hand';
 import { VoicePhone } from './VoicePhone';
 import s from './clipstream.module.css';
 

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { WorkPage } from '../shared/WorkPage';
 import { comicwox } from '../texts/comicwox';
 import { Films } from './Films';
-import { hand } from './hand';
+import { hand } from '../shared/hand';
 import { Opening } from './Opening';
 import { PICTURES } from './pictures';
 import { Sets } from './Sets';
