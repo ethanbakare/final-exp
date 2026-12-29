@@ -180,7 +180,7 @@
 /* the brief */
 .brief { background: var(--panel); border-radius: 16px; padding: 22px 24px; }
 .part .brief p { display: flex; gap: 12px; align-items: center; font-size: 16px; color: var(--ink); margin: 0; }
-.brief b { font-weight: 500; font-size: 14px; background: var(--tag-bg); color: var(--tag-ink); border-radius: 7px; padding: 4px 9px; white-space: nowrap; }
+.brief b { flex: none; font-weight: 500; font-size: 14px; background: var(--tag-bg); color: var(--tag-ink); border-radius: 7px; padding: 4px 9px; white-space: nowrap; }
 .brief dl { margin: 14px 0 0; }
 .brief dl div { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); opacity: 0; transform: translateY(8px); transition: opacity 0.45s, transform 0.45s; }
 .brief dt { color: var(--mute); font-size: 15px; }
@@ -268,6 +268,8 @@
 
   .brief { padding: 18px; }
   .part .brief p { font-size: 15px; gap: 8px; }
+  /* two lines or three: the page below stays where it is */
+  .tools .under { min-height: 4.6em; }
   .brief dl div { grid-template-columns: 50px 1fr; }
   .brief dd { font-size: 15px; }
   .editor .onWide { display: none; }
@@ -287,6 +289,8 @@
 @media (max-width: 389px) {
   .calendarLine { font-size: 13px; gap: 8px; padding: 7px 10px 7px 7px; }
   .calendarLine b { padding-inline: 7px; }
+  /* the day above its line, so that it keeps its box */
+  .part .brief p { flex-direction: column; align-items: flex-start; }
 }
 @media (max-width: 345px) {
   .calendarLine { font-size: 11px; gap: 6px; }

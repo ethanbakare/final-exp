@@ -106,8 +106,8 @@ const PROJECTS: Project[] = [
     className: 'projects-card-comicwox',
     innerBg: '#f3f1ef',
     label: 'AI Brand Design',
-    labelBg: 'rgba(113, 113, 113, 0.50)',
-    labelTextColor: 'rgba(255, 255, 255, 0.80)',
+    labelBg: 'rgba(34, 34, 34, 0.82)',
+    labelTextColor: 'rgba(255, 255, 255, 0.90)',
     href: '/work/comicwox',
     content: <PreviewComicwox />,
   },
@@ -312,6 +312,8 @@ export default function ProjectsPage() {
         html {
           margin: 0;
           padding: 0;
+          /* as on the home page; without it Safari on the iPhone paints a grey strip behind the clock */
+          background-color: #0a0a09;
         }
         .projects-wrap {
           display: flex;
@@ -348,7 +350,8 @@ export default function ProjectsPage() {
         }
         @media (max-width: 800px) {
           .projects-grid {
-            grid-template-columns: 1fr;
+            /* 0, not auto: a wide preview must not push the cards past the window */
+            grid-template-columns: minmax(0, 1fr);
             grid-auto-rows: auto;
             /* Give the grid a definite width so the 1fr column fills the
                row instead of collapsing to the card's content width. */

@@ -59,8 +59,8 @@ const CarouselDemos: React.FC = () => {
         <DemoCard
           label="AI Brand Design"
           href="/work/comicwox"
-          labelBg="rgba(113, 113, 113, 0.50)"
-          labelTextColor="rgba(255, 255, 255, 0.80)"
+          labelBg="rgba(34, 34, 34, 0.82)"
+          labelTextColor="rgba(255, 255, 255, 0.90)"
           labelPosition="bottom-center"
           innerBg="#f3f1ef"
           navTone="light"
