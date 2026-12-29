@@ -1,7 +1,6 @@
 import React from 'react';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import Link from 'next/link';
 import { NearScreen } from '../shared/NearScreen';
 import { Heading, Opening } from '../shared/Texts';
 import { WorkPage } from '../shared/WorkPage';
@@ -114,10 +113,10 @@ export const ClipstreamPage: React.FC = () => (
     <section className={`${shared.wide} ${shared.end}`}>
       <Heading title={end.title} text={end.text} />
       <div className={`${shared.endStage} ${s.endStage}`}>
-        <Link className={s.barLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
+        <a className={s.barLink} href={end.link.href} tabIndex={-1} aria-hidden="true">
           <RecordingBar />
-        </Link>
-        <Link className={shared.go} href={end.link.href}>{end.link.text}</Link>
+        </a>
+        <a className={shared.go} href={end.link.href}>{end.link.text}</a>
       </div>
     </section>
     <p className={shared.small}>{end.small}</p>
