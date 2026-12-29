@@ -16,6 +16,7 @@
   --tag-ink: #7c3f14;
   --frame-edge: transparent;
   --passed: #bdb7b0;
+  --disc: #ebe8e4;
   /* the site's bar without its 8px of air: the row of steps sticks right below it */
   --bar: calc(var(--site-nav-h, 8px) - 8px);
 }
@@ -35,6 +36,7 @@
     --tag-ink: #d6cfc7;
     --frame-edge: #ffffff24;
     --passed: #55514d;
+    --disc: #2b2927;
   }
 }
 
@@ -153,8 +155,8 @@ div + .main > .part:first-child { border-top: 1px solid var(--line); }
 .next { margin-top: 72px; }
 .part .under { font-size: 16px; max-width: 36em; }
 
-.part .kicker { font-size: 16px; line-height: 1.5; color: var(--soft); margin: 0 0 8px; }
-.kicker span { opacity: 0.6; margin-right: 0.5em; }
+.part .kicker { display: flex; align-items: center; gap: 10px; font-size: 16px; line-height: 1.5; color: var(--soft); margin: 0 0 12px; }
+.kicker span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-size: 14px; font-weight: 500; line-height: 1; color: var(--ink); background: var(--disc); }
 
 .part .share { font-size: 16px; color: var(--ink); margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); }
 .part .share { color: var(--soft); }
