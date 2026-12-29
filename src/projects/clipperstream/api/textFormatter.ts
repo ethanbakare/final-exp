@@ -1,9 +1,8 @@
 // Text Formatter Service
-// AI-powered text formatting using GPT-4o-mini
+// AI-powered text formatting 
 // Preserves all original words while adding punctuation, capitalization, and structure
 
-import { generateText } from 'ai';
-import { createOpenAI } from '@ai-sdk/openai';
+import { askTextMakers } from './textMakers';
 import { logger } from '../utils/logger';
 
 const log = logger.scope('TextFormatter');
@@ -64,7 +63,6 @@ const wordsIn = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
 export async function formatTranscription(
   rawText: string,
-  apiKey: string,
   existingFormattedContext?: string
 ): Promise<string> {
   // Build prompt with context if provided
@@ -77,22 +75,19 @@ export async function formatTranscription(
     userPrompt = `Text to format:\n${rawText}`;
   }
 
-  const { text } = await generateText({
-    model: createOpenAI({ apiKey })('gpt-4o-mini'),
-    system: FORMATTING_SYSTEM_PROMPT,
-    prompt: userPrompt,
-    temperature: 0.2, // Low temp for consistent formatting
-  });
-
-  const formattedText = text.trim();
   const said = wordsIn(rawText);
-  const kept = wordsIn(formattedText);
-  log.debug('Formatted text came', { said, kept });
+  return askTextMakers(
+    { system: FORMATTING_SYSTEM_PROMPT, prompt: userPrompt, temperature: 0.2, maxTokens: 12_000 },
+    (answer) => {
+      const formattedText = answer.trim();
+      const kept = wordsIn(formattedText);
+      log.debug('Formatted text came', { said, kept });
 
-  // More than a tenth of the words is gone (an empty answer too): something was left out
-  if (kept === 0 || kept < said * 0.9) throw new Error('Formatting left words out');
-  // Far more than was said: the earlier text came back with it
-  if (existingFormattedContext && kept > said * 2) throw new Error('Formatting returned the earlier text too');
-
-  return formattedText;
+      // More than a tenth of the words is gone (an empty answer too): something was left out
+      if (kept === 0 || kept < said * 0.9) throw new Error('Formatting left words out');
+      // Far more than was said: the earlier text came back with it
+      if (existingFormattedContext && kept > said * 2) throw new Error('Formatting returned the earlier text too');
+      return formattedText;
+    },
+  );
 }

@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
+import { hasTextMaker } from '../../../projects/clipperstream/api/textMakers';
 import { generateClipTitle } from '../../../projects/clipperstream/api/titleGenerator';
 import { logger } from '../../../projects/clipperstream/utils/logger';
 import { errorSummary, upstreamStatusOf } from '@/lib/safeError';
@@ -7,7 +8,7 @@ import { countTry, TRIES_PER_DAY, withinLimits } from '@/lib/demoLimits';
 const log = logger.scope('API/generate-title');
 
 // Clipperstream Title Generation API Route
-// Generates AI-powered titles using OpenAI GPT-3.5
+// Generates AI-powered titles
 // Following transcribe.ts pattern
 
 /* ============================================
@@ -52,15 +53,11 @@ export default async function handler(
   if (!withinLimits(req, res, 'generate-title', TEXT_LIMITS)) return;
 
   try {
-    // Check for OpenAI API key
-    const apiKey = process.env.OPENAI_API_KEY;
-    log.debug('API key check', { hasKey: !!apiKey });
-    
-    if (!apiKey || apiKey === 'your_api_key_here') {
-      log.error('Missing or invalid OpenAI API key');
-      return res.status(500).json({ 
+    if (!hasTextMaker()) {
+      log.error('No key for a text maker is set');
+      return res.status(500).json({
         error: 'Configuration error',
-        details: 'OpenAI API key is not properly configured. Please add a valid API key to your .env.local file.',
+        details: 'The text service is not set up.',
         success: false
       });
     }
@@ -86,9 +83,9 @@ export default async function handler(
       });
     }
 
-    // Generate title using OpenAI
+    // Generate title
     log.debug('Calling title generator service');
-    const title = await generateClipTitle(transcription, apiKey);
+    const title = await generateClipTitle(transcription);
     
     countTry(req, 'generate-title');
     log.info('Title generated successfully', { title });
@@ -112,7 +109,7 @@ export default async function handler(
         errorType = 'API key error';
       } else if (error.message.includes('timeout') || error.message.includes('ETIMEDOUT')) {
         errorType = 'Connection timeout';
-        details = 'The request to OpenAI API timed out. Please check your internet connection and try again.';
+        details = 'The title service took too long. Please try again.';
       } else if (error.message.includes('rate limit') || error.message.includes('quota')) {
         errorType = 'Rate limit exceeded';
       }

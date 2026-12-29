@@ -1,7 +1,8 @@
 // Format Text API Route
-// Handles text formatting requests using OpenAI GPT-4o-mini
+// Handles text formatting requests
 
 import { NextApiRequest, NextApiResponse } from 'next';
+import { hasTextMaker } from '../../../projects/clipperstream/api/textMakers';
 import { formatTranscription } from '../../../projects/clipperstream/api/textFormatter';
 import { logger } from '../../../projects/clipperstream/utils/logger';
 import { errorSummary } from '@/lib/safeError';
@@ -48,15 +49,11 @@ export default async function handler(
   if (!withinLimits(req, res, 'format-text', TEXT_LIMITS)) return;
 
   try {
-    // Check for OpenAI API key
-    const apiKey = process.env.OPENAI_API_KEY;
-    log.debug('API key check', { hasKey: !!apiKey });
-
-    if (!apiKey || apiKey === 'your_api_key_here') {
-      log.error('Missing or invalid OpenAI API key');
+    if (!hasTextMaker()) {
+      log.error('No key for a text maker is set');
       return res.status(500).json({
         error: 'Configuration error',
-        details: 'OpenAI API key is not properly configured',
+        details: 'The text service is not set up.',
         success: false
       });
     }
@@ -90,7 +87,6 @@ export default async function handler(
     // Format the transcription
     const formattedText = await formatTranscription(
       rawText,
-      apiKey,
       existingFormattedContext
     );
 
