@@ -69,8 +69,8 @@ interface ProjectConfig {
   label: string;
   headline: string;
   headlineSuffix?: string;
-  /** Where "View Case Study" goes. Currently each project's standalone
-   *  page (/ai-confidence-tracker, /trace, /clipperstream). */
+  /** Where "View Case Study" goes. Each project's case study
+   *  (/work/ai-confidence, /work/trace, /work/clipstream). */
   caseStudyUrl: string;
   simDuration: number;
   canvasProps: React.ComponentProps<typeof DemoCanvas>;
@@ -85,7 +85,7 @@ const PROJECTS: ProjectConfig[] = [
     label: 'AI Confidence tracker',
     headline: 'A grammar checker, but for how confident AI is',
     headlineSuffix: ' in what it heard',
-    caseStudyUrl: '/ai-confidence-tracker',
+    caseStudyUrl: '/work/ai-confidence',
     simDuration: SIM_DURATION,
     needsMic: true,
     canvasProps: {
@@ -97,7 +97,7 @@ const PROJECTS: ProjectConfig[] = [
   {
     label: 'Trace',
     headline: 'Voice-powered finance journal',
-    caseStudyUrl: '/trace',
+    caseStudyUrl: '/work/trace',
     simDuration: TRACE_SIM_DURATION,
     needsMic: true,
     canvasProps: {
@@ -114,7 +114,7 @@ const PROJECTS: ProjectConfig[] = [
     // ('Recording while offline', 'Online — transcribing') during
     // its scripted loop — see ClipStreamSim's onNarrativeChange.
     headline: 'Voice notes that work offline',
-    caseStudyUrl: '/clipperstream',
+    caseStudyUrl: '/work/clipstream',
     simDuration: CLIPSTREAM_SIM_DURATION,
     // Warm pink variation from the lab — same colour family we proved
     // out there (#F09294 tint, flipped texture for pattern variety,
