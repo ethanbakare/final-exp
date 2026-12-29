@@ -1054,7 +1054,7 @@
 
 /* on the light card of the character bible the names are dark, and faint on purpose */
 .ollama-charbible-content .ollama-expression-label {
-  color: rgba(32, 31, 30, 0.40);
+  color: rgba(32, 31, 30, 0.34);
 }
 
 /* --- Expression Selector --- */
