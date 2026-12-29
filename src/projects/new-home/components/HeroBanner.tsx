@@ -2,6 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import styles from '../styles/new-home.module.css';
 
+/** \u00a0 holds the last words of each line together: no word stands alone on a phone. */
+const HEADLINE = 'Software can now\u00a0think\nwhat should using it\u00a0feel\u00a0like?';
+
 const HeroBanner: React.FC = () => {
   return (
     <section className="hero-banner">
@@ -9,7 +12,7 @@ const HeroBanner: React.FC = () => {
         <div className="hero-text-group">
           <div className="hero-headlines">
             <h1 className={styles.FrankRuhlLibre30}>
-              Software can now think{'\n'}what should using it feel like?
+              {HEADLINE}
             </h1>
             <p className={`${styles.InterRegular16} hero-subtitle`}>
               I build prototypes that make interacting with thinking software (AI) feel intuitive
