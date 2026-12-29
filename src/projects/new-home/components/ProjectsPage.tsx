@@ -74,7 +74,7 @@ const PROJECTS: Project[] = [
     label: 'AI Confidence tracker',
     labelBg: 'rgba(128, 34, 63, 0.40)',
     labelPosition: 'bottom-left',
-    href: '/ai-confidence-tracker',
+    href: '/work/ai-confidence',
     content: <PreviewAIConfidence />,
   },
   {
@@ -86,7 +86,7 @@ const PROJECTS: Project[] = [
     labelBg: 'rgba(113, 113, 113, 0.50)',
     labelTextColor: 'rgba(255, 255, 255, 0.80)',
     labelPosition: 'bottom-left',
-    href: '/trace',
+    href: '/work/trace',
     content: traceSlot,
   },
   {
@@ -107,7 +107,7 @@ const PROJECTS: Project[] = [
     label: 'Clipstream',
     labelBg: 'rgba(113, 113, 113, 0.50)',
     labelTextColor: 'rgba(255, 255, 255, 0.80)',
-    href: '/clipperstream',
+    href: '/work/clipstream',
     content: <PreviewClipstream />,
   },
   {
