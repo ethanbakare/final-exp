@@ -79,17 +79,21 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   const letter = layer(3, { left: '0', top: `${-lip}px`, width: `${w}px`, height: `${h}px`, transformOrigin: '0 0', borderRadius: '0 0 8px 8px', boxShadow: '0 6px 24px #0003' });
   picture(letter);
-  // on the dark tray a dark letter needs a fine edge
-  const rim = layer(0, { inset: '0', zIndex: '2', borderRadius: '0 0 8px 8px', boxShadow: 'inset 0 0 0 2.5px #ffffff24', opacity: '0' }, letter);
+  // small, it needs a fine edge against the tray; the strips have the same one, so that nobody sees the one become the other
+  const edged = (parent: HTMLElement, y = 0) => layer(0, { left: '0', top: `${y}px`, width: `${w}px`, height: `${h}px`, zIndex: '2', borderRadius: '0 0 8px 8px', boxShadow: `inset 0 0 0 2.5px ${dark ? '#ffffff24' : '#0000001c'}` }, parent);
+  const rim = edged(letter);
+  rim.style.opacity = '0';
 
   // the same letter in strips, so that it can get narrow at the envelope's mouth
-  const COUNT = Math.max(12, Math.round(H / 4));
-  const slice = h / COUNT;
-  // one shadow around all of them: on the light tray the white letter would hardly be seen
-  const bundle = layer(5, { inset: '0', filter: dark ? 'drop-shadow(0 0 0.7px #fff8)' : 'drop-shadow(0 0 0.6px #0005) drop-shadow(0 3px 5px #0002)' });
+  const slice = Math.max(6, Math.round((4 * h) / H)); // whole pixels: otherwise each strip's text would be rounded to another place
+  const COUNT = Math.ceil(h / slice);
+  const at = (i: number) => Math.min(1, (i * slice) / h);
+  // there from the beginning, all but unseen: drawn only when they are needed they would hold up a phone in that moment
+  const bundle = layer(5, { inset: '0' });
   const strips = Array.from({ length: COUNT }, (_, i) => {
     const strip = layer(0, { left: '0', top: '0', width: `${w}px`, height: `${slice + 2}px`, overflow: 'hidden', transformOrigin: '0 0', opacity: '0' }, bundle);
     picture(strip).style.top = `${lip - i * slice}px`;
+    edged(strip, -i * slice);
     return strip;
   });
 
@@ -165,7 +169,8 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
     { at: IN[0] - 1, transform: `translate(${(w - W) / 2}px, ${restTop + lip}px) scale(${W / w})`, opacity: 1, easing: 'steps(1,end)' },
     { at: IN[0], transform: `translate(${(w - W) / 2}px, ${restTop + lip}px) scale(${W / w})`, opacity: 0 },
   );
-  if (dark) track(rim, { at: RISE[0], opacity: 0 }, { at: RISE[0] + 300, opacity: 1 });
+  track(letter, { at: RISE[1] - 260, boxShadow: '0 6px 24px #0003' }, { at: RISE[1], boxShadow: '0 6px 24px #0000' });
+  track(rim, { at: RISE[0], opacity: 0 }, { at: RISE[0] + 300, opacity: 1 });
 
   /* and is drawn into it: the lower edge first, narrow where it passes the mouth */
   const mouth = low + MOUTH * z;
@@ -178,20 +183,22 @@ function draw(root: HTMLElement, all: HTMLElement, track: ReturnType<typeof trac
   strips.forEach((strip, i) => {
     track(
       strip,
-      { at: 0, opacity: 0, easing: 'steps(1,end)' },
+      { at: 0, opacity: 0.004, transform: `translate(${(w - W) / 2}px, ${edge(at(i), 0)}px) scale(${W / w}, ${H / h})`, easing: 'steps(1,end)' },
       run(...IN, (t) => {
         const p = mix(t, t * t, 0.35);
-        const a = edge(i / COUNT, p);
-        const b = edge((i + 1) / COUNT, p);
+        const a = edge(at(i), p);
+        const b = edge(at(i) + slice / h, p);
         const wide = (y: number) => mix(mix(W, FITS * z * 1.12, soft(p)), FITS * z, soft(within((y - (mouth - 30 * z)) / (28 * z))) * within(p * 4));
         const width = wide(a);
         const slant = (50 * (1 - wide(b) / width)).toFixed(3); // each strip is cut along the curve, so its edge has no steps
         return { transform: `translate(${(w - width) / 2}px, ${a}px) scale(${width / w}, ${(b - a) / slice})`, clipPath: `polygon(0% 0%, 100% 0%, ${100 - +slant}% 100%, ${slant}% 100%)`, opacity: 1, easing: 'linear' };
       }),
       // closed in, it goes along with the envelope
-      run(UP[0] + 1, UP[1], (p) => ({ transform: `translate(${(w - FITS * z) / 2}px, ${edge(i / COUNT, 1) + mix(0, mid - low, soft(within((p * (UP[1] - UP[0] - 1) + 1) / (UP[1] - UP[0]))))}px) scale(${(FITS * z) / w}, ${(edge(1, 1) - edge(0, 1)) / h})`, clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: UP[0] + p * (UP[1] - UP[0]) < SHUT[1] - 60 ? 1 : 0, easing: 'steps(1,end)' })),
+      run(UP[0] + 1, UP[1], (p) => ({ transform: `translate(${(w - FITS * z) / 2}px, ${edge(at(i), 1) + mix(0, mid - low, soft(within((p * (UP[1] - UP[0] - 1) + 1) / (UP[1] - UP[0]))))}px) scale(${(FITS * z) / w}, ${(edge(1, 1) - edge(0, 1)) / h})`, clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', opacity: 1, easing: 'steps(1,end)' })),
     );
   });
+  // gone before the flap lies on it: a last sliver would look out along the flap's edge
+  track(bundle, { at: SHUT[1] - 125, opacity: 1 }, { at: SHUT[1] - 65, opacity: 0 });
   track(part('slot'), { at: RISE[0], opacity: 0 }, { at: RISE[0] + 300, opacity: 1 }, { at: BACK + 60, opacity: 1 }, { at: BACK + 300, opacity: 0 });
   // should the envelope at the top be seen after all, it is gone meanwhile: there is only one
   track(part('fly'), { at: 0, opacity: 1 }, { at: 150, opacity: 0 }, { at: LEAVE[1] - 80, opacity: 0 }, { at: LEAVE[1] + 120, opacity: 1 });
