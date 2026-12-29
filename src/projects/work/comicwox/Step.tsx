@@ -7,11 +7,11 @@ import s from './comicwox.module.css';
 
 type StepText = { step: string; title: string; text: string; built: string; able: string };
 
-/** Number, name, heading and text of a step. */
+/** Number, name, heading and text of a step; number and name are written as in the row of steps. */
 export const StepHead: React.FC<{ number: number; texts: StepText }> = ({ number, texts }) => (
   <>
     <p className={s.kicker}>
-      <b>{number}</b>
+      <span>{number}</span>
       {texts.step}
     </p>
     <h2>{texts.title}</h2>
@@ -19,14 +19,14 @@ export const StepHead: React.FC<{ number: number; texts: StepText }> = ({ number
   </>
 );
 
-/** What was built for a step, and what stays with a person. */
+/** What was built for a step, and what the system can do since then. */
 export const Shares: React.FC<{ texts: StepText }> = ({ texts }) => (
   <>
     <p className={s.share}>
       <span>{comicwox.built}</span>
       {texts.built}
     </p>
-    <p className={`${s.share} ${s.mine}`}>
+    <p className={`${s.share} ${s.able}`}>
       <span>{comicwox.able}</span>
       {texts.able}
     </p>

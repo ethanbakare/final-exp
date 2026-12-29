@@ -29,79 +29,129 @@ const CONCEPT_WAITS = [1700, 1300, 1100, 1000, 900, 900, 900, 2600];
 export const ComicwoxPage: React.FC = () => (
   <WorkPage tabTitle={comicwox.tabTitle} className={`${s.page} ${hand.variable}`}>
     <Opening />
-    <StepsRow />
-    <main className={s.main}>
-      <Brief />
-      <StagesStep id="research" number={2} texts={research} waits={1700} className={s.pictureFirst} />
-      <StagesStep id="concept" number={3} texts={concept} waits={CONCEPT_WAITS} className={s.large} />
-      <StagesStep id="composition" number={4} texts={composition} waits={1700} className={s.pictureFirst} />
-      <Versions number={5} />
+    <main>
+      {/* the row follows as far as the steps go, and stays behind with them */}
+      <div>
+        <StepsRow />
+        <div className={s.main}>
+          <Brief />
+          <StagesStep id="research" number={2} texts={research} waits={1700} className={s.pictureFirst} />
+          <StagesStep id="concept" number={3} texts={concept} waits={CONCEPT_WAITS} className={s.large} />
+          <StagesStep id="composition" number={4} texts={composition} waits={1700} className={s.pictureFirst} />
+          <Versions number={5} />
 
-      <section className={s.part}>
-        <div className={s.stickers}>
-          {sticker.steps.map((p) => (
-            <figure key={p.file}>
-              <Image src={PICTURES + p.file} width={600} height={456} alt={p.description} unoptimized />
-              <figcaption>{p.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <p className={s.under}>{sticker.text}</p>
-        <div className={`${s.words} ${s.next}`}>
-          <h2>{rules.title}</h2>
-          <p>{rules.text}</p>
-        </div>
-        <div className={`${s.stickers} ${s.rules}`}>
-          {rules.list.map((r) => (
-            <figure key={r.file}>
-              <Image src={PICTURES + r.file} width={600} height={456} alt={r.description} unoptimized />
-              <figcaption>
-                <b>{r.day}</b>
-                {r.rule}
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
+          <section className={s.part}>
+            <div className={s.words}>
+              <h2>{sticker.title}</h2>
+              <p>{sticker.text}</p>
+            </div>
+            <div className={`${s.stickers} ${s.tries}`}>
+              {sticker.steps.map((p) => (
+                <figure key={p.file}>
+                  <Image src={PICTURES + p.file} width={600} height={456} alt={p.description} unoptimized />
+                  <figcaption>{p.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className={`${s.words} ${s.next}`}>
+              <h2>{rules.title}</h2>
+              <p>{rules.text}</p>
+            </div>
+            <div className={`${s.stickers} ${s.rules}`}>
+              {rules.list.map((r) => (
+                <figure key={r.file}>
+                  <Image src={PICTURES + r.file} width={600} height={456} alt={r.description} unoptimized />
+                  <figcaption>
+                    <b>{r.day}</b>
+                    {r.rule}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
 
-      <StagesStep id="review" number={6} texts={review} waits={2300} className={`${s.pictureFirst} ${s.corner}`} />
-      <Sets number={7} />
-      <Tools />
-      <Films />
-
-      <section className={s.part}>
-        <div className={s.words}>
-          <h2>{months.title}</h2>
-          <p>{months.text}</p>
+          <StagesStep id="review" number={6} texts={review} waits={2300} className={`${s.pictureFirst} ${s.corner}`} />
+          <Sets number={7} />
+          <Tools />
+          <Films />
         </div>
-        <ol className={s.months}>
-          {months.list.map((m) => (
-            <li key={m.day}>
-              <div>
-                <b>{m.day}</b>
-                <span>{m.built}</span>
-              </div>
-              <div className={s.posts}>
-                {m.posts.map((p) => (
-                  <figure key={p.file}>
-                    <Image src={PICTURES + p.file} width={280} height={350} alt={p.description} unoptimized />
-                    <figcaption>{p.day}</figcaption>
-                  </figure>
-                ))}
-              </div>
-            </li>
-          ))}
-        </ol>
-      </section>
+      </div>
+
+      <div className={s.main}>
+        <section className={s.part}>
+          <div className={s.words}>
+            <h2>{months.title}</h2>
+            <p>{months.text}</p>
+          </div>
+          <ol className={s.months}>
+            {months.list.map((m) => (
+              <li key={m.day}>
+                <div>
+                  <b>{m.day}</b>
+                  <span>{m.built}</span>
+                </div>
+                <div className={s.posts}>
+                  {m.posts.map((p) => (
+                    <figure key={p.file}>
+                      <Image src={PICTURES + p.file} width={280} height={350} alt={p.description} unoptimized />
+                      <figcaption>{p.day}</figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
     </main>
     <Wall />
     <p className={s.credits}>{end.small}</p>
+    <style jsx global>{`
+      .gnav { transition: translate 0.32s cubic-bezier(0.3, 0.7, 0.2, 1); }
+      html[data-menu='away'] .gnav { translate: 0 -120%; }
+      @media (prefers-reduced-motion: reduce) { .gnav { transition: none; } }
+    `}</style>
   </WorkPage>
 );
 
+/**
+ * Once the row of steps sticks, the site's menu gives its place to it on the way down and comes back on the way up.
+ * It stays while its phone panel is open or a key has reached it.
+ */
+const useMenuGivesWay = (row: React.RefObject<HTMLElement | null>) => {
+  useEffect(() => {
+    const root = document.documentElement;
+    let last = window.scrollY;
+    const show = () => delete root.dataset.menu;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const way = y - last;
+      if (Math.abs(way) < 8) return;
+      last = y;
+      const menu = document.querySelector('.gnav');
+      const inUse = !!menu?.querySelector('[aria-expanded="true"], :focus-visible');
+      const start = (row.current?.parentElement?.getBoundingClientRect().top ?? 0) + y;
+      if (way > 0 && y > start && !inUse) root.dataset.menu = 'away';
+      else if (way < 0 || y <= start) show();
+    };
+    const onFocus = (e: FocusEvent) => {
+      if (e.target instanceof Element && e.target.closest('.gnav')) show();
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    document.addEventListener('focusin', onFocus);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      document.removeEventListener('focusin', onFocus);
+      show();
+    };
+  }, [row]);
+};
+
 /** The seven steps in a row that follows down the page and says where the reader is. */
 const StepsRow: React.FC = () => {
+  const row = useRef<HTMLElement>(null);
   const [now, setNow] = useState(-1);
+  useMenuGivesWay(row);
   useEffect(() => {
     const parts = STEPS.map((step) => document.getElementById(step.id));
     let frame = 0;
@@ -124,11 +174,16 @@ const StepsRow: React.FC = () => {
     };
   }, []);
   return (
-    <nav className={s.steps} aria-label={comicwox.stepsLabel}>
+    <nav ref={row} className={s.steps} aria-label={comicwox.stepsLabel}>
       <ol>
         {STEPS.map((step, i) => (
           <li key={step.id} className={i < now ? s.done : i === now ? s.current : undefined}>
-            <a href={`#${step.id}`} aria-current={i === now ? 'step' : undefined} data-sure>{step.name}</a>
+            <a href={`#${step.id}`} aria-current={i === now ? 'step' : undefined} data-sure>
+              <bdi>
+                <span>{i + 1}</span>
+                {step.name}
+              </bdi>
+            </a>
           </li>
         ))}
       </ol>
@@ -142,11 +197,14 @@ const Brief: React.FC = () => {
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!card.current) return;
-    const watch = new IntersectionObserver((e) => {
-      const { isIntersecting, intersectionRatio } = e[e.length - 1];
-      if (intersectionRatio >= 0.35) setOpen(true);
-      else if (!isIntersecting) setOpen(false);
-    }, { threshold: [0, 0.35] });
+    const watch = new IntersectionObserver(
+      (e) => {
+        const { isIntersecting, intersectionRatio } = e[e.length - 1];
+        if (intersectionRatio >= 0.35) setOpen(true);
+        else if (!isIntersecting) setOpen(false);
+      },
+      { threshold: [0, 0.35] },
+    );
     watch.observe(card.current);
     return () => watch.disconnect();
   }, []);

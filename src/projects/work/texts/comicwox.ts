@@ -42,7 +42,7 @@ export const comicwox = {
   research: {
     step: 'Research',
     title: '481 references, one idea',
-    text: 'The system looks for designs that solved the same problem. It collected and sorted 481 pictures in under five minutes, and we took one idea from them: words on leaning blocks.',
+    text: 'The system looks for designs that solved the same problem. It collected and sorted 481 pictures in under five minutes, and we took one idea from them: words on slanted blocks.',
     built: 'A collector that gathers and sorts references.',
     able: 'Find references by itself, and say what is worth taking.',
     stagesLabel: 'Stages of the research',
@@ -161,6 +161,7 @@ export const comicwox = {
   },
 
   sticker: {
+    title: 'One sticker, six tries',
     steps: [
       { caption: 'Typed', file: 'k1.webp', description: 'The lettering sticker, step 1: Typed' },
       { caption: 'Drawn from words', file: 'k2.webp', description: 'The lettering sticker, step 2: Drawn from words' },
@@ -291,7 +292,7 @@ export const comicwox = {
     list: [
       { caption: 'The movement, in plain cards', film: 'st-a', width: 608, height: 1080, description: 'A plain coloured card grows between the letters of a word and shrinks again' },
       { caption: 'She Becomes', film: 'st-b', width: 608, height: 1080, description: 'The same movement with drawings from She Becomes' },
-      { caption: 'Origin Wars, with its own movement', film: 'st-c', width: 608, height: 1080, description: 'Two fighters from Origin Wars slide in side by side, a versus mark between them' },
+      { caption: 'Origin Wars', film: 'st-c', width: 608, height: 1080, description: 'Two fighters from Origin Wars slide in side by side, a versus mark between them' },
       { caption: 'The bingo, as a film', film: 'f1', width: 640, height: 800, description: 'The bingo poster: the television flickers, everything around it stays still' },
       { caption: 'One template, a new creator', film: 'f2', width: 608, height: 1080, description: 'Covers by David Maforh slide past, the middle one larger' },
       { caption: 'The closing film', film: 'f3', width: 608, height: 1080, description: 'The closing film: comics, then a card that asks what you are loving' },
