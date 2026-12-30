@@ -15,7 +15,7 @@ export const confidence = {
     title: 'AI Confidence',
     lead: 'Speech-to-text that underlines the words it may have misheard, so you can catch them before you press send.',
     state: 'Personal experiment, started in 2025',
-    link: { text: 'Try it live', href: '/ai-confidence-tracker' },
+    link: { text: 'Try demo', href: '/ai-confidence-tracker' },
     answers: [
       { title: 'What I noticed', text: 'Mistype a word and it gets underlined. Say one the machine mishears, and nothing tells you.' },
       { title: 'What I was looking for', text: 'A way to see where the machine had doubts, right there in the message.' },
@@ -106,7 +106,7 @@ export const confidence = {
     title: 'Next, a second opinion',
     text: ['When the machine is wrong and sure of it, no line appears. Next I’d ask several models, and mark where they disagree.'],
     card: 'Record something: AI flags every word it may have misheard.',
-    link: { text: 'Try it with your voice', href: '/ai-confidence-tracker' },
+    link: { text: 'Try demo', href: '/ai-confidence-tracker' },
     small:
       'ChatGPT is rebuilt here to show the idea. OpenAI had no part in it. Messages, names and scores are examples. The first design is the original code, run again with an example sentence and one fault mended, so that the result stays on screen.',
   },

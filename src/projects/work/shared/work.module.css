@@ -233,10 +233,30 @@
   text-decoration: none;
   font-weight: 500;
 }
+.stageLink {
+  position: absolute;
+  z-index: 20;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 44px;
+  padding: 0 18px 0 13px;
+  border-radius: 99px;
+  background: #131211;
+  color: #fff;
+  box-shadow: 0 0 0 1px #ffffff2e;
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
 .small { max-width: 760px; margin: auto; text-wrap: balance; padding: 28px 24px 44px; text-align: center; font-size: 14px; color: var(--mute); }
 
 @media (max-width: 860px) {
   .stage { margin: 0 10px; min-height: 404px; height: min(640px, calc(100svh - 84px)); border-radius: 20px; }
+  .stageLink { right: 14px; bottom: 14px; }
   .answers { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 36px; }
   .textFirst > div:last-child { order: -1; }

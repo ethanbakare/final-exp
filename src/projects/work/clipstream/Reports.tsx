@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { clipstream } from '../texts/clipstream';
 import { ChatPhone } from './ChatPhone';
+import { StageLink } from '../shared/Texts';
 import shared from '../shared/work.module.css';
 import s from './clipstream.module.css';
 
@@ -15,6 +16,7 @@ export const Reports: React.FC = () => (
       {top.reports.map((r, i) => (
         <Sticker key={r.href} report={r} index={i} />
       ))}
+      <StageLink link={clipstream.opening.link} />
     </div>
     <p className={`${shared.caption} ${s.source}`}>{top.caption}</p>
   </>

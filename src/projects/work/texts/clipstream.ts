@@ -63,7 +63,7 @@ export const clipstream = {
     title: 'Clipstream',
     lead: 'You talk to an AI app for five minutes, the connection drops, and it’s all gone. Clipstream keeps what you said.',
     state: 'Working prototype',
-    link: { text: 'Try it live', href: '/clipperstream' },
+    link: { text: 'Try demo', href: '/clipperstream' },
     answers: [
       { title: 'What I noticed', text: 'People keep losing minutes of speech to one failed upload, with nothing to go back to.' },
       { title: 'What I was looking for', text: 'Spoken words as safe as typed ones, inside the apps people already talk to.' },
@@ -188,7 +188,7 @@ export const clipstream = {
     title: 'Try it in a tunnel',
     text: ['Switch your connection off, record something, and switch it back on.'],
     bar: { time: '0:42', done: 'DONE' },
-    link: { text: 'Open Clipstream', href: '/clipperstream' },
+    link: { text: 'Try demo', href: '/clipperstream' },
     small:
       'ChatGPT is rebuilt here to show the idea. OpenAI had no part in it. Messages, clips and times are examples. The two older versions are the original code, run again in December 2026 with example notes, so the dates in the list are from that day.',
   },

@@ -219,7 +219,7 @@
   .waysButtons.waysButtons button { padding: 0 11px; }
 }
 @media (max-width: 860px) {
-  .stage.stage { height: auto; min-height: 640px; padding-block: 28px; }
+  .stage.stage { height: auto; min-height: min(640px, calc(100svh - 84px)); padding-block: 28px 72px; }
   .bankPhone { width: 266px; top: 32px; }
   .bankStatus { padding: 6px 17px 0 26px; }
   .bankStatus::before { height: 25px; }

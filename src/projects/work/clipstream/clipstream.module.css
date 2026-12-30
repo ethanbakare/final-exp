@@ -261,10 +261,10 @@ a.sticker {
   .sender em { display: flex; gap: 10px; font-size: 12.5px; }
   .sender svg { width: 14px; height: 13px; }
   .said span { margin-top: 2px; font-size: 15px; line-height: 20.5px; }
-  .sticker0 { --r: -1.5deg; left: 8px; top: 172px; }
-  .sticker1 { --r: 1.2deg; left: 16px; top: 284px; }
-  .sticker2 { --r: -1deg; left: 9px; top: 396px; }
-  .sticker3 { --r: 1.5deg; left: 15px; top: 508px; }
+  .sticker0 { --r: -1.5deg; left: 8px; top: 162px; }
+  .sticker1 { --r: 1.2deg; left: 16px; top: 270px; }
+  .sticker2 { --r: -1deg; left: 9px; top: 378px; }
+  .sticker3 { --r: 1.5deg; left: 15px; top: 486px; }
   a.sticker4 { display: none; }
   .chats.chats { --panel-h: 470px; }
   .low { bottom: 30px; }
@@ -292,11 +292,11 @@ a.sticker {
   .recordButton { transform: translate(-50%, -50%) scale(0.74); }
 }
 @media (max-width: 374px) {
-  .stage.stage { height: 700px; }
-  .sticker0 { top: 166px; }
-  .sticker1 { top: 288px; }
-  .sticker2 { top: 410px; }
-  .sticker3 { top: 532px; }
+  .stage.stage { height: 712px; }
+  .sticker0 { top: 160px; }
+  .sticker1 { top: 280px; }
+  .sticker2 { top: 400px; }
+  .sticker3 { top: 520px; }
   .flow { padding-inline: 8px; }
   .drawing text { font-size: 16px; }
   .switch label { font-size: 16px; }
@@ -321,4 +321,26 @@ a.sticker {
   .card.card :global(.status-no-audio-detected), .card.card :global(.status-no-audio-detected .pending-clip) { height: 62px; }
   .card.card :global(.status-no-audio-detected .pending-clip-title), .card.card :global(.status-no-audio-detected .pending-clip-title span) { height: auto; }
   .card.card :global(.status-no-audio-detected .pending-clip-title span) { max-width: 170px; white-space: normal; text-wrap: balance; }
+}
+/* a phone whose window is low: three reports, or two, so the way to the demo is seen at once */
+@media (max-width: 860px) and (max-height: 725px) {
+  .stage.stage { height: 580px; }
+  .hero.hero { --w: 232px; }
+  .sticker0 { top: 148px; }
+  .sticker1 { top: 249px; }
+  .sticker2 { top: 361px; }
+  a.sticker3 { display: none; }
+}
+@media (max-width: 860px) and (max-height: 640px) {
+  .stage.stage { height: max(440px, calc(100svh - 84px)); }
+  .hero.hero { --w: 200px; }
+  .sticker0 { top: 134px; }
+  .sticker1 { top: 246px; }
+  a.sticker2 { display: none; }
+}
+/* a low window on a computer: the fourth report makes room for the way to the demo, the fifth would be cut off */
+@media (min-width: 861px) and (max-height: 760px) {
+  .stage.stage { min-height: 560px; }
+  .sticker3 { top: 344px; }
+  a.sticker4 { display: none; }
 }

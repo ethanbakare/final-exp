@@ -29,6 +29,16 @@ export const Opening: React.FC<{ texts: OpeningText }> = ({ texts }) => (
   </section>
 );
 
+/** The way to the demo on the stage itself, in its lower right corner: there from the first moment. */
+export const StageLink: React.FC<{ link: OpeningText['link'] }> = ({ link }) => (
+  <a className={s.stageLink} href={link.href} data-sure>
+    <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
+      <path d="M6.5 4.5L15.5 10L6.5 15.5V4.5Z" fill="currentColor" />
+    </svg>
+    {link.text}
+  </a>
+);
+
 /** A heading with its paragraphs. In a row beside a panel it is not `narrow`. */
 export const Heading: React.FC<{ title: string; text: string[]; narrow?: boolean }> = ({ title, text, narrow = true }) => (
   <div className={narrow ? s.heading : undefined}>

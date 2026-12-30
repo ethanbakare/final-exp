@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { SimWord } from '@/projects/demo-showcase/components/simulations/AIConfidenceSim';
 import { NearScreen } from '../shared/NearScreen';
+import { StageLink } from '../shared/Texts';
 import shared from '../shared/work.module.css';
 import { confidence } from '../texts/confidence';
 import { scored, VERY_DOUBTFUL } from './words';
@@ -32,6 +33,7 @@ export const LiveCard: React.FC = () => (
         <Playing />
       </NearScreen>
     </div>
+    <StageLink link={confidence.opening.link} />
   </div>
 );
 

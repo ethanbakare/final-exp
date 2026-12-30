@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { NearScreen } from '../shared/NearScreen';
+import { StageLink } from '../shared/Texts';
 import shared from '../shared/work.module.css';
 import { trace } from '../texts/trace';
 import { Pattern } from './Pattern';
@@ -24,6 +25,7 @@ export const LiveCard: React.FC = () => {
           </NearScreen>
         </div>
       </div>
+      <StageLink link={trace.opening.link} />
     </div>
   );
 };

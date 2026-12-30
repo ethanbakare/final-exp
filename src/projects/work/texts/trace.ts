@@ -15,7 +15,7 @@ export const trace = {
     title: 'Trace',
     lead: 'A spending journal you talk to. It lists every item, and it shows you what’s missing or doesn’t add up.',
     state: 'First version on the web. The full app, with everything below, is being built now',
-    link: { text: 'Try the first version', href: '/trace' },
+    link: { text: 'Try V1 demo', href: '/trace' },
     answers: [
       { title: 'What I noticed', text: 'My bank knows I spent £47. It has no idea what I bought, and a few hours later neither do I.' },
       { title: 'What I was looking for', text: 'Every item, remembered while I still know it, without turning it into homework.' },
@@ -191,7 +191,7 @@ export const trace = {
     title: 'Try it on your next shop',
     text: ['The first version is open on the web. Say what you bought, and watch the list appear.'],
     card: { label: 'Total Amount Spent', currency: '£', sum: '0.00', upload: 'Upload', speak: 'Speak' },
-    link: { text: 'Try the first version', href: '/trace' },
+    link: { text: 'Try V1 demo', href: '/trace' },
     small:
       'The phone screens are the real app, filled with invented purchases. The receipts pictured here are made up. The ones in the tests were real, placed in mocked-up scenes: ten photos with the first model, then 24 readings of others with the new one, on 25 December 2026.',
   },
