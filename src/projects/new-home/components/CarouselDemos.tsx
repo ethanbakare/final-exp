@@ -20,7 +20,7 @@ const CarouselDemos: React.FC = () => {
         {/* card-4: AI Confidence — col 1-2, row 1 (wide), label top-right */}
         <DemoCard
           label="AI Confidence tracker"
-          href="/ai-confidence-tracker"
+          href="/work/ai-confidence"
           labelBg="rgba(128, 34, 63, 0.40)"
           labelPosition="top-right"
           navTone="light"
@@ -44,7 +44,7 @@ const CarouselDemos: React.FC = () => {
         {/* card-3: Trace AI — col 4, row 1-2 (tall), label top-left */}
         <DemoCard
           label="Trace AI"
-          href="/trace"
+          href="/work/trace"
           labelBg="rgba(255, 255, 255, 0.30)"
           labelTextColor="rgba(49, 49, 49, 0.70)"
           labelPosition="top-left"
@@ -88,7 +88,7 @@ const CarouselDemos: React.FC = () => {
         {/* card-5: Clipstream — col 2-3, row 2 (wide), label bottom-center */}
         <DemoCard
           label="Clipstream"
-          href="/clipperstream"
+          href="/work/clipstream"
           labelBg="rgba(113, 113, 113, 0.50)"
           labelTextColor="rgba(255, 255, 255, 0.80)"
           labelPosition="bottom-center"
