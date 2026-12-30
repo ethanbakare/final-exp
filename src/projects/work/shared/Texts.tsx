@@ -29,9 +29,14 @@ export const Opening: React.FC<{ texts: OpeningText }> = ({ texts }) => (
   </section>
 );
 
+/** The colours of StageLink, all four kept to come back to. Each page sets its own tint, strong and ink (--demo-...).
+ *  black: the same everywhere. tint: a very dark tone of the scene (chosen). strong: more colour. white: with dark letters. */
+export type StageLinkTone = 'black' | 'tint' | 'strong' | 'white';
+const TONES: Record<StageLinkTone, string> = { black: '', tint: s.toneTint, strong: s.toneStrong, white: s.toneWhite };
+
 /** The way to the demo on the stage itself, in its lower right corner: there from the first moment. */
-export const StageLink: React.FC<{ link: OpeningText['link'] }> = ({ link }) => (
-  <a className={s.stageLink} href={link.href} data-sure>
+export const StageLink: React.FC<{ link: OpeningText['link']; tone?: StageLinkTone }> = ({ link, tone = 'tint' }) => (
+  <a className={`${s.stageLink} ${TONES[tone]}`} href={link.href} data-sure>
     <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
       <path d="M6.5 4.5L15.5 10L6.5 15.5V4.5Z" fill="currentColor" />
     </svg>

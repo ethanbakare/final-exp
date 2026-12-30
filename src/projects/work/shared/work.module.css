@@ -228,7 +228,7 @@
   height: 52px;
   padding: 0 24px;
   border-radius: 99px;
-  background: #131211;
+  background: var(--demo-tint, #131211);
   color: #fff;
   text-decoration: none;
   font-weight: 500;
@@ -252,6 +252,9 @@
   text-decoration: none;
   white-space: nowrap;
 }
+.toneTint { background: var(--demo-tint, #131211); }
+.toneStrong { background: var(--demo-strong, #131211); }
+.toneWhite { background: #fff; color: var(--demo-ink, #131211); box-shadow: 0 1px 2px #0000000f, 0 6px 18px -6px #00000026; }
 .small { max-width: 760px; margin: auto; text-wrap: balance; padding: 28px 24px 44px; text-align: center; font-size: 14px; color: var(--mute); }
 
 @media (max-width: 860px) {

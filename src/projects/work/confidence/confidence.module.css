@@ -2,6 +2,10 @@
    shared rule of the same strength, whichever file comes first. */
 
 .page {
+  /* the way to the demo: see StageLink */
+  --demo-tint: #4a1428;
+  --demo-strong: #8a2a4a;
+  --demo-ink: #5c1a33;
   --rule: #eeecea;
   --bar: #efedeb;
   --bar-fill: #b9b4b0;
